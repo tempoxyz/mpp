@@ -11257,7 +11257,8 @@ export const services: ServiceDef[] = [
         route: "GET /api/agent-pay/company",
         desc: "Full company records by website (domain=hubspot.com, or domains=a.com,b.com for several). Websites with no record are not charged.",
         dynamic: true,
-        amountHint: "$0.10 per company, $0.50 minimum (covers up to 5 companies)",
+        amountHint:
+          "$0.10 per company, $0.50 minimum (covers up to 5 companies)",
         unitType: "request",
       },
     ],
