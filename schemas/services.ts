@@ -11238,7 +11238,7 @@ export const services: ServiceDef[] = [
     serviceUrl: "https://api.engagemii.com",
     description:
       "Company records with an AI visibility score: how visible each of 82 million companies is to AI assistants, with category, location, platform and AI crawler reads.",
-
+    icon: "https://api.engagemii.com/icon-512.png",
     categories: ["data"],
     integration: "first-party",
     tags: ["company-data", "firmographics", "ai-visibility", "enrichment"],
