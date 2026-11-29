@@ -88,7 +88,7 @@ jobs:
       # identity playground's issuer key) across broker deploys. It is managed in the broker
       # dashboard; see workers/playground/README.md.
       - name: Deploy through the broker
-        uses: tempoxyz/gh-actions/actions/cloudflare-deploy-broker@1a535d662a51f211d750307541069cb849535414 # 2026-11-19T07-33-38Z-1a535d66
+        uses: tempoxyz/gh-actions/actions/cloudflare-deploy-broker@3b48f6372c71d89bb4f9b581ba523f9537dc56eb # 2026-11-29T00-40-38Z-3b48f637
         with:
           deployment-id: mpp-playground
           artifact-id: ${{ needs.build.outputs.artifact-id }}
