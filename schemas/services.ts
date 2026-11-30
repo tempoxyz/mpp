@@ -1794,7 +1794,7 @@ export const services: ServiceDef[] = [
     id: "boundless",
     name: "Boundless",
     url: "https://inference.boundless.network",
-    serviceUrl: "https://api.inference.boundless.network/mpp",
+    serviceUrl: "https://api.inference.boundless.network",
     description:
       "Inference for open-weight and frontier models over OpenAI-compatible Chat Completions and Codex-compatible Responses APIs, paid per token through an MPP session.",
 
@@ -1815,24 +1815,23 @@ export const services: ServiceDef[] = [
     realm: "api.inference.boundless.network",
     intent: "session",
     payments: [TEMPO_PAYMENT],
-    docsBase: "https://inference.boundless.network/docs",
     endpoints: [
       {
-        route: "POST /v1/chat/completions",
+        route: "POST /mpp/v1/chat/completions",
         desc: "Chat completions (OpenAI-compatible)",
         dynamic: true,
         amountHint:
           "Model + token dependent, see inference.boundless.network/pricing",
       },
       {
-        route: "POST /v1/responses",
+        route: "POST /mpp/v1/responses",
         desc: "Responses (Codex-compatible subset)",
         dynamic: true,
         amountHint:
           "Model + token dependent, see inference.boundless.network/pricing",
       },
       {
-        route: "GET /v1/models",
+        route: "GET /mpp/v1/models",
         desc: "List models with per-token prices",
         docs: "https://inference.boundless.network/models",
       },
