@@ -11229,6 +11229,54 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── FastGPU ──────────────────────────────────────────────────────────
+  {
+    id: "fastgpu",
+    name: "FastGPU",
+    url: "https://fastgpu.co",
+    serviceUrl: "https://fastgpu.co",
+    description:
+      "Raw GPU cloud rental price observations: every reading of one GPU across the GPU clouds FastGPU tracks (provider, offer type, region, posted hourly price, stock signal, and the moment it was read), sold one page at a time.",
+    icon: "https://fastgpu.co/brand/icon.svg",
+    categories: ["data", "compute"],
+    integration: "first-party",
+    tags: [
+      "gpu",
+      "gpu-prices",
+      "cloud-compute",
+      "price-history",
+      "market-data",
+      "base",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://fastgpu.co/docs#pay-per-call",
+      llmsTxt: "https://fastgpu.co/llms.txt",
+      apiReference: "https://fastgpu.co/openapi.json",
+    },
+    provider: { name: "FastGPU", url: "https://fastgpu.co" },
+    realm: "fastgpu.co",
+    intent: "charge",
+    payments: [
+      TEMPO_PAYMENT,
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: { path: "/api/v1/pay/observations?gpu=h100-sxm" },
+        route: "GET /api/v1/pay/observations",
+        desc: "One page of up to 1,000 raw price readings for one GPU. Pass ?gpu=<slug> (from the free GET /api/v1/gpus), optional from, to (ISO 8601 UTC, up to 7 days a call), provider, limit and cursor.",
+        amount: "50000",
+        unitType: "request",
+        docs: "https://fastgpu.co/docs#pay-per-call",
+      },
+    ],
+  },
 ];
 
 export {
