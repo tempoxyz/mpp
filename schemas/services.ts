@@ -136,6 +136,89 @@ export interface ServiceDef {
 
 // prettier-ignore
 export const services: ServiceDef[] = [
+  {
+    id: "gt-experimental",
+    name: "GT Experimental API",
+    url: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us",
+    serviceUrl: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us",
+    description:
+      "Pay-per-request utility APIs for AI agents, computed locally with no upstream dependency and no API key: text sentiment analysis, checksum and HMAC generation, YAML/JSON/CSV/TOML conversion, EXIF metadata extraction with a privacy verdict, and readability statistics. Every endpoint returns a complete JSON verdict rather than a raw blob, and every call is $0.01 charged over the Machine Payments Protocol on Base USDC.",
+    icon: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us/favicon.ico",
+    categories: ["data", "web"],
+    integration: "third-party",
+    tags: [
+      "sentiment",
+      "checksum",
+      "hash",
+      "hmac",
+      "json",
+      "yaml",
+      "toml",
+      "csv",
+      "exif",
+      "metadata",
+      "readability",
+      "text",
+      "utilities",
+      "x402",
+      "mpp",
+      "usdc",
+      "base",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us/",
+      llmsTxt: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us/llms.txt",
+      apiReference: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us/openapi.json",
+    },
+    provider: { name: "GT Experimental", url: "https://gobvantage.com" },
+    realm: "6xrkjcfa3yrzvefcpvanurzou4.srv.us",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        route: "GET /api/text-sentiment",
+        desc: "Text sentiment analysis: polarity, subjectivity, emotion mix and confidence, computed locally with no upstream and no key.",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us/openapi.json",
+      },
+      {
+        route: "GET /api/checksum",
+        desc: "CRC32, Adler32, MD5, SHA-1/256/512, SHA3 and BLAKE2 checksums plus optional keyed HMAC, computed locally.",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us/openapi.json",
+      },
+      {
+        route: "GET /api/data-convert",
+        desc: "YAML, JSON, CSV and TOML converter with safe-load only, delimiter sniffing and a round-trip check that refuses lossy conversions.",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us/openapi.json",
+      },
+      {
+        route: "GET /api/exif",
+        desc: "EXIF metadata reader: camera, capture time, exposure, aperture, focal length and signed GPS coordinates, with a privacy verdict on location leakage.",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us/openapi.json",
+      },
+      {
+        route: "GET /api/text-stats",
+        desc: "Readability metrics: word and sentence counts, reading time, Flesch reading ease, Flesch-Kincaid grade and lexical diversity.",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://6xrkjcfa3yrzvefcpvanurzou4.srv.us/openapi.json",
+      },
+    ],
+  },
   // AIsa: fixed-price read-only operations from the public OpenAPI catalog.
   {
     id: "aisa",
