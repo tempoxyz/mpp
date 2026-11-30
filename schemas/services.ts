@@ -11229,6 +11229,40 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Engagemii ───────────────────────────────────────────────────────────
+  {
+    id: "engagemii",
+    name: "Engagemii",
+    url: "https://engagemii.com",
+    serviceUrl: "https://api.engagemii.com",
+    description:
+      "Company records with an AI visibility score: how visible each of 82 million companies is to AI assistants, with category, location, platform and AI crawler reads.",
+    icon: "https://api.engagemii.com/icon-512.png",
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["company-data", "firmographics", "ai-visibility", "enrichment"],
+    docs: {
+      homepage: "https://engagemii.com/agents",
+      llmsTxt: "https://api.engagemii.com/llms.txt",
+      apiReference: "https://api.engagemii.com/openapi.json",
+    },
+    provider: { name: "Engagemii", url: "https://engagemii.com" },
+    realm: "api.engagemii.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: { path: "/api/agent-pay/company?domain=hubspot.com" },
+        route: "GET /api/agent-pay/company",
+        desc: "Full company records by website (domain=hubspot.com, or domains=a.com,b.com for several). Websites with no record are not charged.",
+        dynamic: true,
+        amountHint:
+          "$0.10 per company, $0.50 minimum (covers up to 5 companies)",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
