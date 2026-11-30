@@ -736,6 +736,26 @@ export default defineConfig({
                 ],
               },
               {
+                text: "Budget",
+                collapsed: true,
+                items: [
+                  {
+                    text: ".create",
+                    link: "/sdk/typescript/client/Budget.create",
+                  },
+                ],
+              },
+              {
+                text: "Spend",
+                collapsed: true,
+                items: [
+                  {
+                    text: ".readReceipt",
+                    link: "/sdk/typescript/client/Spend.readReceipt",
+                  },
+                ],
+              },
+              {
                 text: "Mppx",
                 collapsed: true,
                 items: [
@@ -1111,6 +1131,10 @@ export default defineConfig({
                     link: "/sdk/typescript/core/Identity.Rejection",
                   },
                   {
+                    text: ".Server.headersOf",
+                    link: "/sdk/typescript/core/Identity.Server.headersOf",
+                  },
+                  {
                     text: ".SigningKey",
                     link: "/sdk/typescript/core/Identity.SigningKey",
                   },
@@ -1462,6 +1486,10 @@ export default defineConfig({
                   {
                     text: ".postgres",
                     link: "/sdk/typescript/core/Store.postgres",
+                  },
+                  {
+                    text: ".releaseClaim",
+                    link: "/sdk/typescript/core/Store.releaseClaim",
                   },
                   {
                     text: ".sql",

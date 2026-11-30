@@ -105,6 +105,8 @@ Tempo Sessions support the split Credential lifecycle used by [`mppx.validateCre
 
 Content requests require a voucher that advances the accepted cumulative amount before the server charges for another response. Management updates remain idempotent. An opening Credential’s declared `source`, when present, must match the channel payer and be authenticated by its transaction signature, including an active access-key authorization when applicable. Treat the verified payer as identity, not an unchecked `source` field.
 
+Voucher and close authorization verification rejects secp256k1 signatures with a high `s` value, matching Tempo's on-chain rules. Signing normalizes high-`s` signatures before submission.
+
 Use the split lifecycle for custom transports or background workflows. Normal route handlers invoke it automatically.
 
 ## Return type

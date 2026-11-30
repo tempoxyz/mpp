@@ -42,7 +42,7 @@ pnpm check:sdk-drift --output results.json
 
 | Output | Description |
 |--------|-------------|
-| `status` | Check status (`passed` or `failed`) |
+| `status` | Check status (`passed`, `drift-detected`, or `error`) |
 | `total` | Total references checked |
 | `valid` | Valid references |
 | `invalid` | Invalid references |

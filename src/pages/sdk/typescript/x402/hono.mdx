@@ -62,7 +62,7 @@ MPP Challenge and optional x402 paywall settings. `secretKey` must contain at le
 
 - **Type:** `RoutesConfig`
 
-Existing x402 route configuration. Compatible extension-free EIP-3009 `exact` requirements also produce MPP Tempo and source-chain EVM Challenges.
+Existing x402 route configuration. Compatible extension-free EIP-3009 `exact` requirements also produce MPP Tempo and source-chain EVM Challenges. A compatible Solana `exact` requirement also offers `solana/charge`, which clients pay with `@solana/mpp`'s `solana.charge`. The facilitator verifies and settles the partially signed transfer and pays its network fee. Solana offers require a supported mainnet or devnet network, a facilitator fee payer, and no seller memo.
 
 ### server
 

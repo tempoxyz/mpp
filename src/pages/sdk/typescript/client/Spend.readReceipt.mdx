@@ -1,0 +1,42 @@
+---
+description: "Read payment settlement details from a paid response."
+imageDescription: "Inspect receipts from paid API responses"
+---
+
+# `Spend.readReceipt` [Read a payment response]
+
+Reads an MPP or successful x402 Receipt from a paid HTTP response.
+
+## Usage
+
+```ts twoslash
+import { Spend } from 'mppx/client'
+
+const response = await fetch('https://api.example.com/paid')
+const receipt = Spend.readReceipt(response)
+console.log(receipt?.transactionHash)
+// @log: 0x...
+```
+
+The function returns `undefined` when the response has no valid receipt header. A Receipt is server-provided evidence, not independent proof of settlement.
+
+## Return type
+
+```ts
+type PaymentReceipt = Readonly<{
+  protocol: 'mpp' | 'x402'
+  raw: Readonly<Record<string, unknown>>
+  reference?: string
+  transactionHash?: `0x${string}`
+}> | undefined
+```
+
+`transactionHash` appears only when the settlement reference is a 32-byte hex hash.
+
+## Parameters
+
+### response
+
+- **Type:** `Response`
+
+The paid HTTP response containing `Payment-Receipt` or a successful `PAYMENT-RESPONSE` header.

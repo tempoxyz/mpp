@@ -94,6 +94,7 @@ type Page =
   | { path: '/sdk/typescript/Method.from'; render: 'static' }
   | { path: '/sdk/typescript/cli'; render: 'static' }
   | { path: '/sdk/typescript/client/Attestation.prover'; render: 'static' }
+  | { path: '/sdk/typescript/client/Budget.create'; render: 'static' }
   | { path: '/sdk/typescript/client/EmailOtp.EmailOtpError'; render: 'static' }
   | { path: '/sdk/typescript/client/EmailOtp.prover'; render: 'static' }
   | { path: '/sdk/typescript/client/EmailOtp.sendCode'; render: 'static' }
@@ -120,6 +121,7 @@ type Page =
   | { path: '/sdk/typescript/client/Mppx.preparePayment'; render: 'static' }
   | { path: '/sdk/typescript/client/Mppx.restore'; render: 'static' }
   | { path: '/sdk/typescript/client/Poppy.prover'; render: 'static' }
+  | { path: '/sdk/typescript/client/Spend.readReceipt'; render: 'static' }
   | { path: '/sdk/typescript/client/TempoId.attestations'; render: 'static' }
   | { path: '/sdk/typescript/client/TempoId.prover'; render: 'static' }
   | { path: '/sdk/typescript/client/Transport.from'; render: 'static' }
@@ -157,6 +159,7 @@ type Page =
   | { path: '/sdk/typescript/core/Expires'; render: 'static' }
   | { path: '/sdk/typescript/core/Identity.Headers'; render: 'static' }
   | { path: '/sdk/typescript/core/Identity.Rejection'; render: 'static' }
+  | { path: '/sdk/typescript/core/Identity.Server.headersOf'; render: 'static' }
   | { path: '/sdk/typescript/core/Identity.SigningKey'; render: 'static' }
   | { path: '/sdk/typescript/core/Identity.Status'; render: 'static' }
   | { path: '/sdk/typescript/core/Identity.Verifier'; render: 'static' }
@@ -182,6 +185,7 @@ type Page =
   | { path: '/sdk/typescript/core/Store.d1'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.durableObject'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.postgres'; render: 'static' }
+  | { path: '/sdk/typescript/core/Store.releaseClaim'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.sql'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.sqlite'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.tryClaim'; render: 'static' }

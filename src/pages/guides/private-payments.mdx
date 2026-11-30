@@ -107,7 +107,7 @@ export async function handler(request: Request) {
 - **No splits**: a withdrawal pays one recipient, so charges with `splits` don't accept Zone Credentials.
 - **Store**: replay protection claims each `senderTag` in the method's `store`. Use a shared atomic store in production.
 
-A Credential that fails verification gets a `402` with a fresh Challenge. A replayed `senderTag` gets a `403`.
+A Credential that fails verification gets a `402` with a fresh Challenge. A replayed `senderTag` gets `402` with an `invalid-challenge` problem and a fresh Challenge.
 
 ## Client
 

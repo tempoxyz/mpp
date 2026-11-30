@@ -46,7 +46,7 @@ MPP uses `402` when a server offers a payment Challenge, including retryable Cre
 
 - **`402`** = Payment barrier (initial Challenge or retry needed)
 - **`401`** = Authentication failure unrelated to payment
-- **`403`** = Payment already consumed or access denied by policy; no new Challenge
+- **`403`** = Access denied by policy after payment verification; no new Challenge
   :::
 
 | Condition                                          | Status                               | Response                                         |
@@ -56,10 +56,9 @@ MPP uses `402` when a server offers a payment Challenge, including retryable Cre
 | Unknown, expired, or already-used Challenge id     | <Badge variant="danger">402</Badge>  | Fresh Challenge + `invalid-challenge` problem    |
 | Payment proof invalid or verification failed       | <Badge variant="danger">402</Badge>  | Fresh Challenge + `verification-failed` problem  |
 | Payment verified, access granted                   | <Badge variant="success">200</Badge> | Resource + optional `Payment-Receipt`            |
-| Tempo charge Credential already consumed or claimed | <Badge variant="warning">403</Badge> | No Challenge + `verification-failed` problem     |
 | Payment verified, but policy denies access         | <Badge variant="warning">403</Badge> | No Challenge (payment was valid)                 |
 
-For Tempo charges, `mppx` also returns `403` when a settled transfer is bound to another Challenge. This final response avoids prompting an automatic client to pay again. Invalid or already-used Challenge IDs still receive a fresh `402` Challenge.
+For Tempo charges, replayed Credentials and settled transfers bound to another Challenge receive a fresh `402` Challenge with `invalid-challenge`. Reconcile an uncertain payment before paying the fresh Challenge.
 
 See [HTTP 402](/protocol/http-402) for details on when to return each status code.
 

@@ -20,6 +20,7 @@ declare function verifyToken(value: string): Promise<{ customerId: string } | un
 // [!code hl:start]
 const customer: Identity.Verifier<{ customerId: string }> = {
   authorization: true,
+  headers: { request: ['Authorization'] },
   async verify(request) {
     const token = request.headers.get('Authorization')
     if (!token) return { reason: 'Authentication required.', status: 'missing' }
@@ -73,6 +74,12 @@ Declares that `verify` reads `Authorization`. Set `requiresAuth: true` on `Mppx.
 - **Type:** `(request: Request, context: { readonly nonce: string }) => unknown`
 
 Ignored. Payment-stage verifiers were replaced by the route's experimental `identity: { payment }` check, whose `requires` values are sent in `Identity-Required`.
+
+### headers (optional)
+
+- **Type:** `{ request?: readonly string[]; response?: readonly string[] }`
+
+Identity protocol headers. The proxy strips declared request headers before forwarding to an upstream service and strips declared response headers before returning its response. Declare any proof or challenge header your verifier sends. Payment checks use the same property, and `Identity.anyOf` combines member declarations.
 
 ### stage (optional, deprecated)
 

@@ -4,6 +4,8 @@ Creates a Tempo subscription method for server-side activation, access reuse, an
 
 Activation verifies that the signed Tempo key authorization witness matches the server-issued Challenge ID, preventing reuse across equivalent Challenges.
 
+Verification rejects secp256k1 signatures with a high `s` value, matching Tempo's on-chain rules.
+
 Anonymous setup carries an authenticated encrypted key token in the Challenge. A successful payment retains the billing key; abandoned Challenges do not create pending key records. A new Challenge can activate an expired subscription for the same payer.
 
 Composed routes keep their configured dispatch terms across requests, including rejected Credentials. An identity-checked offer can't overlap an unchecked offer, even when one chain is unresolved and could match the other. See [`Mppx.compose`](/sdk/typescript/server/Mppx.compose#behavior).

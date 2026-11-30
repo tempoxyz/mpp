@@ -108,11 +108,31 @@ type CallToolResult = Awaited<ReturnType<Client['callTool']>> & {
 
 ## Parameters
 
+Spending options apply to `charge` Challenges only. A wrapped tool call fails with `PaymentLimitExceededError` for Session or subscription Challenges.
+
 ### client
 
 - **Type:** `Pick<Client, 'callTool'>`
 
 The MCP SDK client instance to wrap. Must have a `callTool` method—typically an instance of `Client` from `@modelcontextprotocol/sdk/client`.
+
+### config.authorize (optional)
+
+- **Type:** `Spend.Authorize`
+
+Approves each charge after `maxPayment` and before funding and signing. Pass `Budget.create({ total })` for a shared cap.
+
+### config.funders (optional)
+
+- **Type:** `readonly Spend.Funder[]`
+
+Funding hooks run in order before Credential signing.
+
+### config.maxPayment (optional)
+
+- **Type:** `Spend.Money | readonly Spend.AssetLimit[]`
+
+Caps each charge in a trusted reference currency or asset atomic units.
 
 ### config.methods
 
@@ -137,6 +157,12 @@ Filters or sorts supported Challenges before approval and Credential creation.
 - **Type:** `AcceptPayment.Config<methods>`
 
 Client payment-method preferences used during selection.
+
+### config.tokens (optional)
+
+- **Type:** `readonly Spend.Token[]`
+
+Additional tokens trusted for currency limits. Tempo's built-in stablecoins are already known.
 
 ### config.trustedTempoProofRealms (optional)
 
