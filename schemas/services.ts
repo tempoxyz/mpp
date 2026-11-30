@@ -11269,15 +11269,8 @@ export const services: ServiceDef[] = [
       },
       {
         healthCheck: false,
-        route: "POST /v1/resumes",
-        desc: "Write a resume tailored to a job",
-        dynamic: true,
-        unitType: "request",
-      },
-      {
-        healthCheck: false,
-        route: "POST /v1/cover-letters",
-        desc: "Write a cover letter tailored to a job",
+        route: "PATCH /v1/apply-settings",
+        desc: "Turn on auto-apply so Worklittle applies to matching jobs for the user",
         dynamic: true,
         unitType: "request",
       },
