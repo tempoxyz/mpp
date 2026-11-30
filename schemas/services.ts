@@ -11237,7 +11237,7 @@ export const services: ServiceDef[] = [
     url: "https://worklittle.com",
     serviceUrl: "https://api.worklittle.com",
     description:
-      "Job search and job applications for agents. Search 7.5M+ open jobs pulled from company career pages, then have Worklittle apply to jobs for the user and write tailored resumes and cover letters. When a key runs out of credit, the 402 carries an MPP card charge for Worklittle Pro and the request runs once it is paid.",
+      "Job search and job applications for agents. Search 7.5M+ open jobs pulled from company career pages, then have Worklittle apply to jobs for the user and write tailored resumes and cover letters. When a key is out of credit to apply or to turn on auto-apply, the 402 carries an MPP card charge for Worklittle Pro and the request runs once it is paid.",
     icon: "https://worklittle.com/logo.png",
     categories: ["ai", "data", "search"],
     integration: "first-party",
