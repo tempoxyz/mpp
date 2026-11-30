@@ -11229,6 +11229,60 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── Worklittle ─────────────────────────────────────────────────────────
+  // MPP challenges go to API keys that are out of credit. Keyless calls get 401, so endpoints are not probed.
+  {
+    id: "worklittle",
+    name: "Worklittle",
+    url: "https://worklittle.com",
+    serviceUrl: "https://api.worklittle.com",
+    description:
+      "Job search and job applications for agents. Search 7.5M+ open jobs pulled from company career pages, then have Worklittle apply to jobs for the user and write tailored resumes and cover letters. When a key runs out of credit, the 402 carries an MPP card charge for Worklittle Pro and the request runs once it is paid.",
+    icon: "https://worklittle.com/logo.png",
+    categories: ["ai", "data", "search"],
+    integration: "first-party",
+    tags: [
+      "jobs",
+      "job-search",
+      "job-applications",
+      "resumes",
+      "careers",
+      "hiring",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://docs.worklittle.com",
+      llmsTxt: "https://docs.worklittle.com/llms.txt",
+      apiReference: "https://api.worklittle.com/openapi.json",
+    },
+    provider: { name: "Worklittle", url: "https://worklittle.com" },
+    realm: "api.worklittle.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: false,
+        route: "POST /v1/apply-with-ai",
+        desc: "Apply to a job for the user with Apply with AI",
+        dynamic: true,
+        unitType: "request",
+      },
+      {
+        healthCheck: false,
+        route: "POST /v1/resumes",
+        desc: "Write a resume tailored to a job",
+        dynamic: true,
+        unitType: "request",
+      },
+      {
+        healthCheck: false,
+        route: "POST /v1/cover-letters",
+        desc: "Write a cover letter tailored to a job",
+        dynamic: true,
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
