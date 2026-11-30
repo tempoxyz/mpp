@@ -61,7 +61,7 @@
     "@testing-library/react": "^16.3.2",
     "@types/estree-jsx": "1.0.5",
     "@types/mdast": "4.0.4",
-    "@types/node": "^25",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vercel/speed-insights": "^2.0.0",
