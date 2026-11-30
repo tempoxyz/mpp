@@ -27,7 +27,7 @@ Pass `human` in client `Mppx.create({ identity: [human], methods })`. Pair it wi
 
 ## Return type
 
-`Identity.Prover`. It caches audience-bound attestations through [`Attestation.Client.prover`](/sdk/typescript/client/Attestation.prover). Concurrent acquisitions for the same audience and issuer share one attempt. A failure or decline suppresses new attempts for `60` seconds. Paid requests are never retried to acquire identity.
+`Identity.Prover`. It caches audience-bound attestations through [`Attestation.Client.prover`](/sdk/typescript/client/Attestation.prover). Concurrent acquisitions for the same audience and issuer share one attempt. A failure or decline suppresses new attempts for `60` seconds. After a paid request receives `401`, a prover can refresh identity and resend once with the same Payment Credential while its Challenge remains valid. A `403` or a response with a Receipt is never resent.
 
 ## Parameters
 

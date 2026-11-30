@@ -40,7 +40,7 @@ Pair it with [`Link.Server.claims`](/sdk/typescript/server/Link.claims). Claims 
 - Answers an unpaid `401` with `WWW-Authenticate: Identity-Presentation` and a valid [`claimsChallenge`](/sdk/typescript/client/Link.claimsChallenge) body.
 - Requires the challenged audience to equal the request's origin after trailing slashes are removed, at least one challenged issuer to match `issuers`, format `dc+sd-jwt` to be offered, and every requested claim to appear in `claims`.
 - Caches one presentation per origin in memory until that origin challenges again. Later requests, including paid retries, carry it in `Identity-Presentation`.
-- Preserves a presentation supplied by the caller and never answers a rejection on its behalf. Paid attempts are never resent.
+- Preserves a presentation supplied by the caller and never answers a rejection on its behalf. After a paid request receives `401`, a prover can refresh identity and resend once with the same Payment Credential while its Challenge remains valid. A `403` or a response with a Receipt is never resent.
 
 ## Parameters
 

@@ -52,6 +52,12 @@ Registry and payment chain. Defaults to Tempo mainnet; use `42431` for Moderato.
 
 Viem client for the registry chain. Defaults to an HTTP client using `rpcUrl`.
 
+### origin (optional)
+
+- **Type:** `string`
+
+Trusted receiving origin for signed requests, such as `https://api.example.com`. Set this when an adapter builds request URLs from the `Host` header. Otherwise, trusted ingress must reject foreign hosts.
+
 ### registry (optional)
 
 - **Type:** `Address`

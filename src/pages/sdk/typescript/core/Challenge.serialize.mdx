@@ -33,7 +33,7 @@ A string suitable for the WWW-Authenticate header value.
 
 The serialized string includes optional fields when present: `description`, `digest`, `expires`, `header`, and `opaque` (server-defined correlation data set via `meta` in `Challenge.from`). `header="Authorization"` is omitted because `Authorization` is the protocol default. In HTTP headers, `request` and `opaque` are emitted as base64url-encoded JCS JSON strings.
 
-Characters above Latin-1 in auth-param values are escaped as `\uXXXX`, so descriptions containing smart quotes, em dashes, emoji, or other Unicode remain valid Fetch API header values. `Challenge.deserialize` restores the original text.
+Only `description` escapes characters above Latin-1 as `\uXXXX`, so its Unicode text remains valid in Fetch API headers. Other auth-param values with characters above Latin-1 are rejected. Method IDs must contain only lowercase `a`–`z`.
 
 ## Parameters
 

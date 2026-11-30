@@ -54,6 +54,8 @@ The payment handler function returned by calling an intent on the payment object
 
 - **Type:** `{ host?: string; maxBodySize?: number; protocol?: string }`
 
+Set `host` to the trusted public host when routes accept signed identity headers. Without a fixed host, signed identity requests return `421 Misdirected Request`.
+
 Configures Node-to-Fetch request conversion. `maxBodySize` defaults to `10_485_760` bytes (10 MiB).
 
 ```ts twoslash

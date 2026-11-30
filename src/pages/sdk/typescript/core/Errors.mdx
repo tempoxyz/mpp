@@ -27,7 +27,15 @@ client.onPaymentFailed(({ error }) => {
 
 `PaymentOutcomeUnknownError` is emitted when a paid retry returns `5xx` or throws. It retains the Challenge and serialized Credential; `transactionHash` is available for push and unsponsored Tempo charges when the final hash can be derived. A thrown retry is still thrown to the caller, with its original error available as `cause` on the event error.
 
-`CredentialReplayedError` extends `VerificationFailedError`. Tempo charge servers return it for consumed or concurrently claimed Credentials and transfers bound to another Challenge. HTTP clients receive `403` Problem Details with type `verification-failed` and no new `WWW-Authenticate` Challenge.
+`CredentialReplayedError` extends `VerificationFailedError`. Replayed Credentials receive `402` with an `invalid-challenge` Problem Detail and a fresh Challenge. Reconcile an uncertain outcome before paying that Challenge.
+
+### PaymentLimitExceededError
+
+Client spending controls refuse a payment before creating a Credential. `limit` is `'maxPayment'` for a per-payment cap or `'budget'` for a shared budget. `reason` is `'amount'` when the payment exceeds the cap, `'asset'` when its asset can't be counted, `'intent'` for a Session or subscription, or `'credential'` when a supplied Credential can't be matched to one offered Challenge. See [`Budget.create`](/sdk/typescript/client/Budget.create).
+
+### LegacyUnicodeEscapedChallengeError
+
+The server escaped a Challenge ID-bound parameter as `\\uXXXX`. Upgrade the server; the client refuses the offer before signing because its Credential would fail verification.
 
 `InternalPaymentError.cause` holds the original server error for hooks. The cause is never serialized into Problem Details. Avoid logging raw upstream errors or serialized Credentials.
 

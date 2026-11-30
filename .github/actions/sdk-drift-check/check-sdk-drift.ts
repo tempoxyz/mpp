@@ -198,9 +198,27 @@ export function parseLink(
     };
   }
 
+  if (relativePath === "cloudflare") {
+    return {
+      link,
+      area: "cloudflare",
+      namespace: "cloudflare",
+      entrypoint: "cloudflare",
+    };
+  }
+
   if (relativePath.startsWith("x402/")) {
     const namespace = relativePath.slice("x402/".length);
     if (!namespace) return null;
+    if (namespace === "assets" || namespace === "Siwx") {
+      return {
+        link,
+        area: "x402",
+        namespace: "x402",
+        member: namespace,
+        entrypoint: "x402",
+      };
+    }
     return {
       link,
       area: "x402",
@@ -290,13 +308,87 @@ export function parseLink(
     };
   }
 
+  const identityExtensions = {
+    Erc8004: "erc8004",
+    Link: "link",
+    Persona: "persona",
+    Poppy: "poppy",
+    TempoId: "tempo",
+    World: "world",
+  } as const;
+  const extensionName = Object.keys(identityExtensions).find((name) =>
+    symbolPart.startsWith(`${name}.`),
+  ) as keyof typeof identityExtensions | undefined;
+  if (extensionName) {
+    const member = symbolPart.slice(extensionName.length + 1);
+    const entrypoint = `extensions/identity/${identityExtensions[extensionName]}`;
+    const docsOnly =
+      member === "Types" ||
+      (extensionName === "Persona" &&
+        ["paymentCheck", "startInquiry", "verifier"].includes(member));
+
+    if (area === "client" || area === "server") {
+      return {
+        link,
+        area,
+        namespace: area === "client" ? "Client" : "Server",
+        member,
+        entrypoint,
+        docsOnly,
+      };
+    }
+
+    const [namespace, ...rest] = member.split(".");
+    return {
+      link,
+      area,
+      namespace: rest.length > 0 ? namespace : extensionName,
+      member: rest.length > 0 ? rest.join(".") : member,
+      entrypoint,
+      docsOnly,
+    };
+  }
+
   if (area === "core" && symbolPart.startsWith("Identity.")) {
+    const member = symbolPart.slice("Identity.".length);
+    if (member === "SigningKey" || member === "Verifier") {
+      return {
+        link,
+        area,
+        namespace: "Identity",
+        member,
+        entrypoint: "identity",
+        docsOnly: true,
+      };
+    }
+    if (member.startsWith("Server.")) {
+      return {
+        link,
+        area,
+        namespace: "Server",
+        member: member.slice("Server.".length),
+        entrypoint: "identity",
+        docsOnly: false,
+      };
+    }
     return {
       link,
       area,
       namespace: "Identity",
-      member: symbolPart.slice("Identity.".length),
+      member,
       entrypoint: "identity",
+    };
+  }
+
+  if (area === "core" && symbolPart.startsWith("Discovery.")) {
+    const member = symbolPart.slice("Discovery.".length);
+    return {
+      link,
+      area,
+      namespace: "Discovery",
+      member,
+      entrypoint: "discovery",
+      docsOnly: member === "Types",
     };
   }
 
@@ -403,6 +495,8 @@ export async function getSdkExports(
     { area: "core", path: packageName },
     { area: "client", path: `${packageName}/client` },
     { area: "server", path: `${packageName}/server` },
+    { area: "cloudflare", path: `${packageName}/cloudflare` },
+    { area: "discovery", path: `${packageName}/discovery` },
     {
       area: "extensions/identity/attestation",
       path: `${packageName}/extensions/identity/attestation`,
@@ -411,10 +505,17 @@ export async function getSdkExports(
       area: "extensions/identity/email-otp",
       path: `${packageName}/extensions/identity/email-otp`,
     },
+    ...["erc8004", "link", "persona", "poppy", "tempo", "world"].map(
+      (extension) => ({
+        area: `extensions/identity/${extension}`,
+        path: `${packageName}/extensions/identity/${extension}`,
+      }),
+    ),
     { area: "identity", path: `${packageName}/identity` },
     { area: "html", path: `${packageName}/html` },
     { area: "mcp-sdk/client", path: `${packageName}/mcp-sdk/client` },
     { area: "tempo", path: `${packageName}/tempo` },
+    { area: "x402", path: `${packageName}/x402` },
   ];
 
   for (const { area, path } of entrypoints) {

@@ -342,6 +342,8 @@ Maximum amount per charge in the currency's base units. Requires `currencies`. T
 
 Controls how non-zero charge transactions are submitted. Zero-amount Challenges ignore this option and always use a `proof` payload.
 
+A Challenge with a server memo uses pull mode. Explicit `mode: 'push'` fails for that Challenge.
+
 - `'push'`: the client broadcasts the transaction and sends the transaction hash to the server for verification.
 - `'pull'`: the client signs the transaction and sends the serialized transaction to the server, which broadcasts it. This is required for server-side [fee sponsorship](/quickstart/server#fee-sponsorship).
 

@@ -56,7 +56,7 @@ app.get(
 )
 ```
 
-The optional adapter config accepts `allowedHosts`, an exact list of incoming hosts including ports. Requests outside the list return `421 Misdirected Request`; an empty list rejects every host. Enforce the same list at trusted ingress because forwarded host headers aren't trusted.
+The adapter config accepts `allowedHosts`, an exact list of incoming hosts including ports. Requests outside the list return `421 Misdirected Request`; an empty list rejects every host. Signed identity requests also return `421` when no allowlist is configured. Enforce the same list at trusted ingress because forwarded host headers aren't trusted.
 
 ### Body-bearing requests
 

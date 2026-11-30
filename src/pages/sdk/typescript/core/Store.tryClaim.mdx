@@ -30,16 +30,17 @@ console.log(replayed)
 
 ### Support replay claims in a custom store
 
-Implement optional `AtomicStore.tryClaim` as one insert-if-absent-with-expiry operation. Reject non-finite expiries and check `expires <= Date.now()` inside it, not just before asynchronous work. Without this fast path, include `ReplayMarker` in the store's item map:
+Implement optional `AtomicStore.tryClaim` as one insert-if-absent-with-expiry operation. Reject non-finite expiries and check `expires <= Date.now()` inside it, not just before asynchronous work. Tempo charge uses owned claims. A custom store with an optimized `tryClaim` must accept the owner and implement atomic `releaseClaim(key, owner)`; the method rejects unsupported stores before recording a claim. Without this fast path, include `ReplayMarker` in the store's item map:
 
 ```ts
 type TryClaim<itemMap extends StoreItemMap = StoreItemMap> = <
   key extends keyof itemMap & string,
->(key: key, expires: number) => boolean | Promise<boolean>
+>(key: key, expires: number, owner?: string) => boolean | Promise<boolean>
 
 // [!code hl:start]
 type ReplayMarker = {
   expires: number
+  owner?: string
   type: 'mppx:replay'
 }
 // [!code hl:end]
@@ -47,7 +48,7 @@ type ReplayMarker = {
 
 ### Compose a native claim implementation
 
-`Store.from` preserves an adapter’s native `tryClaim` and applies `keyPrefix` to its keys:
+`Store.from` preserves an adapter’s native `tryClaim` and applies `keyPrefix` to its keys. The example handles owner-free claims; add atomic owner-aware `releaseClaim` before using it for Tempo charge:
 
 ```ts [store.ts]
 import { Store } from 'mppx'
@@ -102,6 +103,12 @@ Future, finite Unix-millisecond expiry.
 - **Type:** `string`
 
 Key to claim; typed stores restrict it to item-map keys.
+
+### owner (optional)
+
+- **Type:** `string`
+
+Identifies the claimant so `Store.releaseClaim(store, key, owner)` releases only its own claim.
 
 ### store
 

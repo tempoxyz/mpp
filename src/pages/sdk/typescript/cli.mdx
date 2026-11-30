@@ -57,6 +57,8 @@ $ mppx --help
 
 :::note[Credential field]
 The top-level help describes `mppx sign` as outputting an Authorization header because `Authorization` is the default Credential field. The command outputs only the serialized Payment Credential value. Send it in the field advertised by the Challenge's `header` parameter, or in `Authorization` when `header` is omitted.
+
+`mppx sign` rejects a Challenge from a legacy server that escaped an ID-bound parameter as `\\uXXXX`; upgrade the server before signing.
 :::
 
 ## Choose a payment protocol

@@ -1,0 +1,59 @@
+---
+description: "Cap total API spending across concurrent payments."
+imageDescription: "Set a shared budget for paid API calls"
+---
+
+# `Budget.create` [Cap total spending across payments]
+
+Creates a shared spending budget for charge payments.
+
+## Usage
+
+```ts twoslash
+import { Budget, Mppx, tempo } from 'mppx/client'
+import { privateKeyToAccount } from 'viem/accounts'
+
+const budget = Budget.create({ total: { currency: 'USD', value: '5' } })
+const mppx = Mppx.create({
+  authorize: budget,
+  methods: [tempo({ account: privateKeyToAccount('0x...') })],
+  polyfill: false,
+})
+
+await mppx.fetch('https://api.example.com/paid')
+console.log(budget.remaining())
+// @log: { currency: 'USD', value: '4.99' }
+```
+
+Reservations are synchronous, so concurrent requests share the same cap. `mppx` commits a reservation when it creates a Credential and releases it if funding or Credential creation fails. A request that times out after Credential creation counts as spent; reconcile its payment before retrying.
+
+Use an asset total to cap one token in atomic units:
+
+```ts
+const budget = Budget.create({
+  total: {
+    amount: 5_000_000n,
+    asset: '0x20c0000000000000000000000000000000000000', // pathUSD on Tempo
+    network: 'eip155:42431',
+  },
+})
+```
+
+## Return type
+
+```ts
+type Budget = ((plan: Spend.Plan, context?: Spend.Context) => Spend.Authorization) & {
+  readonly total: Spend.Money | Spend.AssetLimit
+  remaining(): Spend.Money | Spend.AssetLimit
+  reserved(): Spend.Money | Spend.AssetLimit
+  spent(): Spend.Money | Spend.AssetLimit
+}
+```
+
+## Parameters
+
+### total
+
+- **Type:** `Spend.Money | Spend.AssetLimit`
+
+The shared cap. Use `{ currency, value }` for a reference currency or `{ amount, asset, network }` for an asset's atomic units. Currency budgets trust only tokens configured by the client and Tempo's built-in stablecoins. Payments in other assets fail with `PaymentLimitExceededError`.

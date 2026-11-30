@@ -52,3 +52,5 @@ Existing x402 MCP payment settings plus the MPP realm and secret. `resource.url`
 - **Type:** `x402ResourceServer`
 
 Existing x402 resource server used for requirement metadata, verification, and settlement.
+
+A compatible Solana `exact` requirement also offers `solana/charge`. Clients pay it with `@solana/mpp`'s `solana.charge`; the facilitator verifies and settles the partially signed transfer.

@@ -117,6 +117,8 @@ type ReturnType = void
 
 ## Parameters
 
+Spending options apply to `charge` Challenges only. See [`Budget.create`](/sdk/typescript/client/Budget.create) for a shared cap.
+
 ### acceptPayment (optional)
 
 - **Type:** `AcceptPayment.Resolved<methods>`
@@ -129,6 +131,12 @@ Resolved `Accept-Payment` header and preference data.
 - **Default:** `'same-origin'` in browsers, `'always'` otherwise
 
 Controls when `Accept-Payment` is injected.
+
+### authorize (optional)
+
+- **Type:** `Spend.Authorize`
+
+Approves a payment after `maxPayment` and before funding and signing. Pass `Budget.create({ total })` to cap total spend.
 
 ### eventDispatcher (optional)
 
@@ -143,6 +151,18 @@ Advanced shared event dispatcher. `challenge.received` handlers run before `onCh
 
 Custom fetch function to wrap.
 
+### funders (optional)
+
+- **Type:** `readonly Spend.Funder[]`
+
+Funding hooks run in order before signing. A failure releases the payment authorization.
+
+### maxPayment (optional)
+
+- **Type:** `Spend.Money | readonly Spend.AssetLimit[]`
+
+Caps each payment in a trusted reference currency or in an asset's atomic units. Unknown assets are refused.
+
 ### methods
 
 - **Type:** `readonly Method.AnyClient[]`
@@ -151,7 +171,7 @@ Array of payment methods to use for `402` responses.
 
 ### onChallenge (optional)
 
-- **Type:** `(challenge, helpers) => Promise<string | undefined>`
+- **Type:** `(challenge, helpers) => Promise<string | false | undefined>`
 
 Called after a `402` Challenge is selected and before the wrapper retries the request.
 
@@ -160,6 +180,12 @@ Called after a `402` Challenge is selected and before the wrapper retries the re
 - **Type:** `(challenges: readonly Challenge[]) => readonly Challenge[]`
 
 Filters or reorders supported Challenges before Credential creation.
+
+### tokens (optional)
+
+- **Type:** `readonly Spend.Token[]`
+
+Additional `viem/tokens` tokens trusted for currency limits. Tempo's built-in stablecoins are already known.
 
 ### transport (optional)
 
