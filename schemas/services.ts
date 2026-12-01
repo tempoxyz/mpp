@@ -4544,6 +4544,85 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Taxinger ────────────────────────────────────────────────────────────
+  {
+    id: "taxinger",
+    name: "Taxinger",
+    url: "https://taxinger.com",
+    serviceUrl: "https://taxinger.com",
+    description:
+      "Crypto tax computed from a person's own wallets and exchange statements, by the law of the country they file in. Agents buy transaction packs and plan years for the account they work for.",
+
+    icon: "https://taxinger.com/android-chrome-512x512.png",
+    categories: ["blockchain", "data"],
+    integration: "first-party",
+    tags: ["tax", "crypto", "accounting", "compliance", "mcp"],
+    status: "active",
+    docs: {
+      homepage: "https://taxinger.com/agents",
+      llmsTxt: "https://taxinger.com/llms.txt",
+      apiReference: "https://taxinger.com/openapi.json",
+    },
+    provider: { name: "Taxinger", url: "https://taxinger.com" },
+    realm: "https://taxinger.com",
+    intent: "charge",
+    payments: [{ method: "stripe", currency: "eur", decimals: 2 }],
+    endpoints: [
+      {
+        route: "GET /api/billing/catalogue",
+        desc: "Every pack and plan on sale, with its price",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/billing/buy/tx_1000",
+        desc: "A pack of 1000 transactions",
+        amount: "4900",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/billing/buy/tx_3000",
+        desc: "A pack of 3000 transactions",
+        amount: "9900",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/billing/buy/plan_standard",
+        desc: "A year of Standard: 3000 transactions and the declaration file",
+        amount: "8900",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/billing/buy/plan_pro",
+        desc: "A year of Pro: 25000 transactions and the declaration file",
+        amount: "24900",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/billing/buy/plan_max",
+        desc: "A year of Max: 100000 transactions and the declaration file",
+        amount: "49900",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/billing/buy/plan_standard_premium",
+        desc: "A year of Standard with the Planner",
+        amount: "12900",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/billing/buy/plan_pro_premium",
+        desc: "A year of Pro with the Planner",
+        amount: "32900",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/billing/buy/plan_max_premium",
+        desc: "A year of Max with the Planner",
+        amount: "64900",
+      },
+    ],
+  },
+
   // ── Megapot ─────────────────────────────────────────────────────────────
   {
     id: "megapot",
