@@ -22,3 +22,12 @@ describe("static asset caching", () => {
     });
   });
 });
+
+describe("discovery", () => {
+  it("serves the advertised API catalog from its API route", () => {
+    expect(config.rewrites).toContainEqual({
+      source: "/.well-known/api-catalog",
+      destination: "/api/api-catalog",
+    });
+  });
+});

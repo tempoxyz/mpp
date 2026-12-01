@@ -11,9 +11,16 @@ const homepageStructuredData = {
     {
       "@id": "https://mpp.dev/#organization",
       "@type": "Organization",
+      alternateName: "MPP",
       logo: "https://mpp.dev/marketing/mpp-logo.svg",
-      name: "MPP",
-      sameAs: ["https://github.com/tempoxyz/mpp", "https://x.com/mpp"],
+      name: "Machine Payments Protocol",
+      sameAs: [
+        "https://www.wikidata.org/wiki/Q140387814",
+        "https://github.com/tempoxyz/mpp",
+        "https://github.com/tempoxyz/mpp-specs",
+        "https://paymentauth.org",
+        "https://x.com/mpp",
+      ],
       url: "https://mpp.dev/",
     },
     {
@@ -21,6 +28,7 @@ const homepageStructuredData = {
       "@type": "WebSite",
       description:
         "The open standard for machine-to-machine payments over HTTP 402.",
+      alternateName: "MPP",
       name: "MPP — Machine Payments Protocol",
       publisher: { "@id": "https://mpp.dev/#organization" },
       url: "https://mpp.dev/",
