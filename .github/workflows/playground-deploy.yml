@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-pnpm # zizmor: ignore[self-repository] actionlint does not support $/ references yet.
+      - uses: $/.github/actions/setup-pnpm
       - run: pnpm playground:check
 
   # Builds and attests the Worker, its chunks, the pages' static assets and the generated Wrangler
