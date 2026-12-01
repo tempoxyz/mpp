@@ -1,7 +1,12 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "mpp-services-mcp",
-  "pipelines": [{"binding": "METRICS_STREAM","stream": "4438f0e5459a42a3a9732a2bd49ccbe3"}],
+  "pipelines": [
+    {
+      "binding": "METRICS_STREAM",
+      "stream": "4438f0e5459a42a3a9732a2bd49ccbe3"
+    }
+  ],
   // tempo-prd. The Cloudflare Deploy Broker's build needs an explicit account.
   "account_id": "ba6ee3674b03f08481e57ff9992c601e",
   "main": "src/index.ts",

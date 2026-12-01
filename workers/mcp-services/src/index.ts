@@ -80,13 +80,20 @@ const worker = {
 
 export default {
   fetch(request, env, ctx) {
-    return withWorkerMetrics(env, (work) => ctx.waitUntil(work), () => worker.fetch(request, env, ctx));
+    return withWorkerMetrics(
+      env,
+      (work) => ctx.waitUntil(work),
+      () => worker.fetch(request, env, ctx),
+    );
   },
   scheduled(event, env, ctx) {
-    return withWorkerMetrics(env, (work) => ctx.waitUntil(work), () => worker.scheduled(event, env, ctx));
+    return withWorkerMetrics(
+      env,
+      (work) => ctx.waitUntil(work),
+      () => worker.scheduled(event, env, ctx),
+    );
   },
-} satisfies ExportedHandler<Env>;
-
+} satisfies ExportedHandler<WorkerEnv>;
 
 async function trackRequest(
   request: Request,
