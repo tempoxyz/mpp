@@ -37,6 +37,9 @@ importers:
       '@stripe/stripe-js':
         specifier: ^9.7.0
         version: 9.17.0
+      '@tempoxyz/cfwm':
+        specifier: 2.0.0
+        version: 2.0.0
       '@vercel/blob':
         specifier: ^2.4.0
         version: 2.8.0
@@ -2174,6 +2177,9 @@ packages:
     resolution: {integrity: sha512-AG8sI+6nfrDvN6ixuHJL9LaJTf3//0V5VITZYW3UOaIuSVexnEzsbMu4LH/JhMfRTxwhUXPnLqkl1DlzkZbRtg==}
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
+
+  '@tempoxyz/cfwm@2.0.0':
+    resolution: {integrity: sha512-LYjAqqjdcoNC4TYsXIelfBqtsI8MMQQi9YpBNpIyshwA4Sig7y6hu5fJbRyQ12dkk9/ferMQVLdBxOrr1A7YXA==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -7753,6 +7759,8 @@ snapshots:
     dependencies:
       '@tanstack/virtual-core': 3.17.11
       vue: 3.5.43(typescript@6.0.3)
+
+  '@tempoxyz/cfwm@2.0.0': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:

@@ -173,3 +173,9 @@ shall be dual licensed as above, without any additional terms or conditions.
 ## Generated Markdown
 
 See [Maintaining generated Markdown](./MARKDOWN.md) for component renderers, validation modes, temporary overrides, and deployment verification.
+
+## Worker metrics
+
+The Worker sends application metrics through its account's `METRICS_STREAM`
+binding with `@tempoxyz/cfwm`. Logpush handles batches that exhaust Pipeline
+retries and preserves legacy logging in environments without the binding.

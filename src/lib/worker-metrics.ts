@@ -1,4 +1,4 @@
-import { createMetrics } from "cloudflare-worker-metrics";
+import { createMetrics } from "./pipeline-metrics.js";
 
 type EmptyTags = Record<string, never>;
 type EndpointTags = { endpoint: string };

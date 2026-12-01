@@ -1,3 +1,4 @@
+import { withWorkerMetrics } from "../../../src/lib/pipeline-metrics.js";
 import {
   flushWorkerMetrics,
   workerMetrics,
@@ -8,7 +9,7 @@ import { healthMetrics } from "./health.js";
 import { handleMcp, jsonHeaders, optionsResponse, serverCard } from "./mcp.js";
 import type { WorkerEnv } from "./types.js";
 
-export default {
+const worker = {
   async fetch(
     request: Request,
     env: WorkerEnv,
@@ -76,6 +77,23 @@ export default {
     ctx.waitUntil(runCatalogRefresh(event, env));
   },
 } satisfies ExportedHandler<Env>;
+
+export default {
+  fetch(request, env, ctx) {
+    return withWorkerMetrics(
+      env,
+      (work) => ctx.waitUntil(work),
+      () => worker.fetch(request, env, ctx),
+    );
+  },
+  scheduled(event, env, ctx) {
+    return withWorkerMetrics(
+      env,
+      (work) => ctx.waitUntil(work),
+      () => worker.scheduled(event, env, ctx),
+    );
+  },
+} satisfies ExportedHandler<WorkerEnv>;
 
 async function trackRequest(
   request: Request,
