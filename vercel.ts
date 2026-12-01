@@ -25,9 +25,6 @@ if (
 }
 
 const REWRITES = [
-  // The static public/.well-known/api-catalog file and the _api/.well-known
-  // route both 404 in production, so serve the catalog from its API route.
-  rewriteRule("/.well-known/api-catalog", "/api/api-catalog"),
   ...(MPP_SERVICES_MCP_WORKER_ORIGIN
     ? [
         rewriteRule(
@@ -143,7 +140,7 @@ export const config = {
       header("Vary", "Accept-Encoding"),
     ]),
   ],
-  rewrites: REWRITES,
+  ...(REWRITES.length > 0 ? { rewrites: REWRITES } : {}),
   redirects: [
     {
       source: "/index",
