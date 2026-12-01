@@ -26,9 +26,9 @@ const homepageStructuredData = {
     {
       "@id": "https://mpp.dev/#website",
       "@type": "WebSite",
+      alternateName: "MPP",
       description:
         "The open standard for machine-to-machine payments over HTTP 402.",
-      alternateName: "MPP",
       name: "MPP — Machine Payments Protocol",
       publisher: { "@id": "https://mpp.dev/#organization" },
       url: "https://mpp.dev/",
