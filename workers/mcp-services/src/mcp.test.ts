@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { flushWorkerMetrics } from "../../../src/lib/worker-metrics.js";
+import {
+  captureMetrics,
+  type Observation as MetricEntry,
+} from "../../../src/lib/pipeline-metrics-test.js";
 import type { CachedCatalog } from "./cache.js";
 import { handleMcp, serverCard } from "./mcp.js";
 import type { Service } from "./types.js";
@@ -78,7 +81,6 @@ const services: Service[] = [
 describe("mcp handler", () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    silenceMetricFlush();
   });
 
   it("advertises outputSchema for every tool", async () => {
@@ -372,14 +374,13 @@ describe("mcp handler", () => {
   });
 
   it("emits bounded tool and application-error metrics", async () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
-
-    await callTool("get_catalog_status", {});
-    await callTool("search_services", { category: "boguscat" });
-    await mcp("missing/method", {}, envWithCatalog());
-    flushWorkerMetrics();
-
-    const metrics = loggedMetrics(log);
+    const capture = captureMetrics();
+    await capture.run(async () => {
+      await callTool("get_catalog_status", {});
+      await callTool("search_services", { category: "boguscat" });
+      await mcp("missing/method", {}, envWithCatalog());
+    });
+    const metrics = capture.entries();
     expect(
       metricValue(metrics, "mpp_discovery_mcp_tool_call_count", {
         outcome: "success",
@@ -764,25 +765,6 @@ function testContext(): ExecutionContext {
 
 function serviceId(service: { id: string }): string {
   return service.id;
-}
-
-type MetricEntry = {
-  n: string;
-  v: number;
-  tags: Record<string, string | number | boolean | null | undefined>;
-};
-
-function silenceMetricFlush(): void {
-  const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  flushWorkerMetrics();
-  log.mockRestore();
-}
-
-function loggedMetrics(log: { mock: { calls: unknown[][] } }): MetricEntry[] {
-  return log.mock.calls
-    .map((call) => (typeof call[0] === "string" ? call[0] : ""))
-    .filter((message) => message.startsWith("cwm-"))
-    .flatMap((message) => JSON.parse(message.slice("cwm-".length)));
 }
 
 function metricValue(

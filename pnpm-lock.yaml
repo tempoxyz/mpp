@@ -38,17 +38,14 @@ importers:
         specifier: ^9.7.0
         version: 9.17.0
       '@tempoxyz/cfwm':
-        specifier: 2.0.0
-        version: 2.0.0
+        specifier: 2.0.1
+        version: 2.0.1
       '@vercel/blob':
         specifier: ^2.4.0
         version: 2.8.0
       accounts:
         specifier: ^0.14.12
         version: 0.14.12(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@types/react@19.3.0)(@wagmi/core@3.5.5)(express@5.2.1)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.19)(wagmi@3.6.21)
-      cloudflare-worker-metrics:
-        specifier: ^1.4.0
-        version: 1.4.0
       gsap:
         specifier: ^3.15.0
         version: 3.15.0
@@ -2178,8 +2175,8 @@ packages:
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
 
-  '@tempoxyz/cfwm@2.0.0':
-    resolution: {integrity: sha512-LYjAqqjdcoNC4TYsXIelfBqtsI8MMQQi9YpBNpIyshwA4Sig7y6hu5fJbRyQ12dkk9/ferMQVLdBxOrr1A7YXA==}
+  '@tempoxyz/cfwm@2.0.1':
+    resolution: {integrity: sha512-yEvhcxZaVuG3TEOuAE93xozZ1k6tOK0qgh4JUQC9t7x9eoaRXk+AF2YI/XxBHadEQhgi7FLccQwnQsEGYKEEXg==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -3054,10 +3051,6 @@ packages:
 
   clean-set@1.1.2:
     resolution: {integrity: sha512-cA8uCj0qSoG9e0kevyOWXwPaELRPVg5Pxp6WskLMwerx257Zfnh8Nl0JBH59d7wQzij2CK7qEfJQK3RjuKKIug==}
-
-  cloudflare-worker-metrics@1.4.0:
-    resolution: {integrity: sha512-3QQucTpcWp98xlfImAcKiaoRCGUb4v3a7ZVWwJrqgRFWVbTinngfVCjMK9OlYLvls7FKcXNUOKKqC2qHrimUHg==}
-    engines: {node: '>=18'}
 
   clsx@2.1.1:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
@@ -7760,7 +7753,7 @@ snapshots:
       '@tanstack/virtual-core': 3.17.11
       vue: 3.5.43(typescript@6.0.3)
 
-  '@tempoxyz/cfwm@2.0.0': {}
+  '@tempoxyz/cfwm@2.0.1': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:
@@ -8577,8 +8570,6 @@ snapshots:
       clsx: 2.1.1
 
   clean-set@1.1.2: {}
-
-  cloudflare-worker-metrics@1.4.0: {}
 
   clsx@2.1.1: {}
 

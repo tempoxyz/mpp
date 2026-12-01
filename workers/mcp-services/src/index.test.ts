@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { flushWorkerMetrics } from "../../../src/lib/worker-metrics.js";
+import {
+  captureMetrics,
+  type Observation as MetricEntry,
+} from "../../../src/lib/pipeline-metrics-test.js";
 import type { CachedCatalog } from "./cache.js";
 import worker from "./index.js";
 import type { Service, WorkerEnv } from "./types.js";
@@ -22,7 +25,6 @@ describe("worker routes", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    silenceMetricFlush();
   });
 
   it("serves the services MCP card from /mcp/services", async () => {
@@ -96,26 +98,28 @@ describe("worker routes", () => {
   });
 
   it("emits Tempo worker request metrics", async () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const capture = captureMetrics();
 
-    const response = await worker.fetch(
-      new Request("https://worker.example.com/mcp/services", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
-          method: "initialize",
-          params: {},
+    const response = await capture.run(() =>
+      worker.fetch(
+        new Request("https://worker.example.com/mcp/services", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "initialize",
+            params: {},
+          }),
         }),
-      }),
-      envWithCatalog(),
-      testContext(),
+        envWithCatalog(),
+        testContext(),
+      ),
     );
 
     expect(response.status).toBe(200);
     expect(
-      metricValue(loggedMetrics(log), "mpp_discovery_mcp_http_request_count"),
+      metricValue(capture.entries(), "mpp_discovery_mcp_http_request_count"),
     ).toBe(1);
   });
 });
@@ -124,11 +128,10 @@ describe("scheduled health", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    silenceMetricFlush();
   });
 
   it("runs public health checks and emits Tempo worker metrics", async () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const capture = captureMetrics();
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo, init?: RequestInit) => {
@@ -138,19 +141,21 @@ describe("scheduled health", () => {
     );
 
     const ctx = collectingContext();
-    await worker.scheduled?.(scheduled("* * * * *"), envWithCatalog(), ctx);
-    await ctx.drain();
+    await capture.run(async () => {
+      await worker.scheduled?.(scheduled("* * * * *"), envWithCatalog(), ctx);
+      await ctx.drain();
+    });
 
-    expect(metricValue(loggedMetrics(log), "mpp_discovery_mcp_health_ok")).toBe(
+    expect(metricValue(capture.entries(), "mpp_discovery_mcp_health_ok")).toBe(
       1,
     );
     expect(
-      metricValue(loggedMetrics(log), "mpp_discovery_mcp_health_duration_ms"),
+      metricValue(capture.entries(), "mpp_discovery_mcp_health_duration_ms"),
     ).toBeDefined();
   });
 
   it("does not emit source cache-age metrics during catalog refresh", async () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const capture = captureMetrics();
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -162,15 +167,19 @@ describe("scheduled health", () => {
     );
 
     const ctx = collectingContext();
-    await worker.scheduled?.(scheduled("0 * * * *"), envWithCatalog(), ctx);
-    await ctx.drain();
+    await capture.run(async () => {
+      await worker.scheduled?.(scheduled("0 * * * *"), envWithCatalog(), ctx);
+      await ctx.drain();
+    });
 
     expect(
-      loggedMetrics(log).some(
-        (metric) =>
-          metric.n === "mpp_discovery_mcp_catalog_cache_age_seconds" &&
-          metric.tags.endpoint === "source",
-      ),
+      capture
+        .entries()
+        .some(
+          (metric) =>
+            metric.n === "mpp_discovery_mcp_catalog_cache_age_seconds" &&
+            metric.tags.endpoint === "source",
+        ),
     ).toBe(false);
   });
 });
@@ -290,25 +299,6 @@ async function healthyPublicEndpoint(request: Request): Promise<Response> {
 
 function rpcResult(result: unknown): Response {
   return Response.json({ jsonrpc: "2.0", id: 1, result });
-}
-
-type MetricEntry = {
-  n: string;
-  v: number;
-  tags: Record<string, string | number | boolean | null | undefined>;
-};
-
-function silenceMetricFlush(): void {
-  const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  flushWorkerMetrics();
-  log.mockRestore();
-}
-
-function loggedMetrics(log: { mock: { calls: unknown[][] } }): MetricEntry[] {
-  return log.mock.calls
-    .map((call) => (typeof call[0] === "string" ? call[0] : ""))
-    .filter((message) => message.startsWith("cwm-"))
-    .flatMap((message) => JSON.parse(message.slice("cwm-".length)));
 }
 
 function metricValue(metrics: MetricEntry[], name: string): number | undefined {

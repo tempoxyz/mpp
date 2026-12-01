@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { flushWorkerMetrics } from "../../../src/lib/worker-metrics.js";
+import { captureMetrics as createCapture } from "../../../src/lib/pipeline-metrics-test.js";
 import { healthMetrics } from "./health.js";
 import type { WorkerEnv } from "./types.js";
 
@@ -9,7 +9,6 @@ describe("public health check", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    silenceMetricFlush();
   });
 
   it("emits healthy metrics for representative MCP checks", async () => {
@@ -176,31 +175,9 @@ type MetricEntry = {
 };
 
 async function captureMetrics(fn: () => Promise<void>): Promise<MetricEntry[]> {
-  const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  await fn();
-  flushWorkerMetrics();
-  return loggedMetrics(log);
-}
-
-function silenceMetricFlush(): void {
-  const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  flushWorkerMetrics();
-  log.mockRestore();
-}
-
-function loggedMetrics(log: { mock: { calls: unknown[][] } }): MetricEntry[] {
-  return log.mock.calls
-    .map((call) => (typeof call[0] === "string" ? call[0] : ""))
-    .filter((message) => message.startsWith("cwm-"))
-    .flatMap((message) =>
-      JSON.parse(message.slice("cwm-".length)).map(
-        (entry: { n: string; v: number; tags: MetricEntry["tags"] }) => ({
-          n: entry.n,
-          tags: entry.tags,
-          value: entry.v,
-        }),
-      ),
-    );
+  const capture = createCapture();
+  await capture.run(fn);
+  return capture.entries().map(({ n, tags, v }) => ({ n, tags, value: v }));
 }
 
 function metricValue(metrics: MetricEntry[], name: string): number | undefined {
