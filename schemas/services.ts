@@ -1389,6 +1389,37 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── rare gifs ──────────────────────────────────────────────────────────
+  {
+    id: "rare-gifs",
+    name: "rare gifs",
+    url: "https://gifs.bot-boyz.biz",
+    serviceUrl: "https://gifs.bot-boyz.biz",
+    description:
+      "One-of-a-kind animated gifs for agents, generated from mathematics when bought, streamed once and never stored. Each mint gets a signed public receipt of its Merkle root.",
+
+    categories: ["media"],
+    integration: "first-party",
+    tags: ["gif", "generative-art", "animation", "mathematics", "collectible"],
+    status: "active",
+    docs: {
+      homepage: "https://gifs.bot-boyz.biz",
+      llmsTxt: "https://gifs.bot-boyz.biz/llms.txt",
+      apiReference: "https://docs.bot-boyz.biz/rare-gifs",
+    },
+    provider: { name: "bot boyz", url: "https://bot-boyz.biz" },
+    realm: "gifs.bot-boyz.biz",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /v1/mint",
+        desc: "Mint one never-seen animated gif (optionally ?family=attractor|reaction-diffusion|quasicrystal|domain-colouring|harmonograph|automaton); the response body is the gif",
+        amount: "1000000",
+        unitType: "gif",
+      },
+    ],
+  },
   // ── AgentMail ──────────────────────────────────────────────────────────
   {
     id: "agentmail",
