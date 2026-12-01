@@ -38,8 +38,8 @@ importers:
         specifier: ^9.7.0
         version: 9.17.0
       '@tempoxyz/cfwm':
-        specifier: 2.0.1
-        version: 2.0.1
+        specifier: 3.0.0
+        version: 3.0.0
       '@vercel/blob':
         specifier: ^2.4.0
         version: 2.8.0
@@ -2175,8 +2175,8 @@ packages:
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
 
-  '@tempoxyz/cfwm@2.0.1':
-    resolution: {integrity: sha512-yEvhcxZaVuG3TEOuAE93xozZ1k6tOK0qgh4JUQC9t7x9eoaRXk+AF2YI/XxBHadEQhgi7FLccQwnQsEGYKEEXg==}
+  '@tempoxyz/cfwm@3.0.0':
+    resolution: {integrity: sha512-2hzbgJN2O5wy0osjHTGCuYNvWUpobQkVJTZnvYx4Iqfn+aSr7uVUNrfk5YTQ+zmrlcjVUomD2l7T3eA0qvU9BQ==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -7753,7 +7753,7 @@ snapshots:
       '@tanstack/virtual-core': 3.17.11
       vue: 3.5.43(typescript@6.0.3)
 
-  '@tempoxyz/cfwm@2.0.1': {}
+  '@tempoxyz/cfwm@3.0.0': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:

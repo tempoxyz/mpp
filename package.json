@@ -37,7 +37,7 @@
     "@stripe/stripe-js": "^9.7.0",
     "@vercel/blob": "^2.4.0",
     "accounts": "^0.14.12",
-    "@tempoxyz/cfwm": "2.0.1",
+    "@tempoxyz/cfwm": "3.0.0",
     "gsap": "^3.15.0",
     "hono": "^4.13.16",
     "lottie-web": "^5.13.0",
