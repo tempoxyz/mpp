@@ -4564,7 +4564,7 @@ export const services: ServiceDef[] = [
       apiReference: "https://taxinger.com/openapi.json",
     },
     provider: { name: "Taxinger", url: "https://taxinger.com" },
-    realm: "https://taxinger.com",
+    realm: "taxinger.com",
     intent: "charge",
     payments: [{ method: "stripe", currency: "eur", decimals: 2 }],
     endpoints: [
