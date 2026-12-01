@@ -1,27 +1,17 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { flushWorkerMetrics, workerMetrics } from "./worker-metrics.js";
-
-type MetricEntry = {
-  n: string;
-  v: number;
-  tags: Record<string, string | number | boolean | null | undefined>;
-};
+import { describe, expect, it } from "vitest";
+import { captureMetrics } from "./pipeline-metrics-test.js";
+import { workerMetrics } from "./worker-metrics.js";
 
 describe("workerMetrics", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    silenceMetricFlush();
-  });
-
-  it("emits Tempo worker metrics as cwm log entries with service tags", () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
-
-    workerMetrics.gauge("mpp_discovery_mcp_health_ok", 1, {
-      endpoint: "public",
+  it("sends Tempo Worker metrics with service tags through the Pipeline", async () => {
+    const capture = captureMetrics();
+    await capture.run(() => {
+      workerMetrics.gauge("mpp_discovery_mcp_health_ok", 1, {
+        endpoint: "public",
+      });
     });
-    flushWorkerMetrics();
 
-    expect(loggedMetrics(log)).toEqual([
+    expect(capture.entries()).toEqual([
       expect.objectContaining({
         n: "mpp_discovery_mcp_health_ok",
         v: 1,
@@ -30,21 +20,9 @@ describe("workerMetrics", () => {
           endpoint: "public",
           repository: "mpp",
           service: "mpp-discovery-service-mcp",
+          script_name: "mpp-services-mcp",
         },
       }),
     ]);
   });
 });
-
-function silenceMetricFlush(): void {
-  const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  flushWorkerMetrics();
-  log.mockRestore();
-}
-
-function loggedMetrics(log: { mock: { calls: unknown[][] } }): MetricEntry[] {
-  return log.mock.calls
-    .map((call) => (typeof call[0] === "string" ? call[0] : ""))
-    .filter((message) => message.startsWith("cwm-"))
-    .flatMap((message) => JSON.parse(message.slice("cwm-".length)));
-}
