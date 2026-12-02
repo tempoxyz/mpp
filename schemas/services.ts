@@ -11278,6 +11278,48 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── ReadyUpAgents Ready Check ────────────────────────────────────────
+  {
+    id: "ready-check",
+    name: "ReadyUpAgents Ready Check",
+    url: "https://readyupagents.com",
+    serviceUrl: "https://api.readyupagents.com",
+    description: "Email screening for AI agents",
+    categories: ["ai"],
+    integration: "first-party",
+    tags: ["email", "screening", "inbound", "prepaid"],
+    status: "active",
+    docs: {
+      homepage: "https://readyupagents.com/ready-check/",
+      llmsTxt: "https://readyupagents.com/llms.txt",
+      apiReference: "https://readyupagents.com/openapi.json",
+    },
+    provider: { name: "ReadyUpAgents", url: "https://readyupagents.com" },
+    realm: "api.readyupagents.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: false,
+        route: "POST /v1/payments/agent-pack",
+        desc: "Buy a $5 prepaid pack of 2,000 standard checks, paid by card through Stripe Shared Payment Tokens",
+        amount: "500",
+      },
+      {
+        healthCheck: false,
+        route: "POST /v1/ready-check",
+        desc: "Inspect one inbound email and return structured findings. Paid from prepaid pack credit, not as a separate payment on this call",
+        dynamic: true,
+        amountHint: "$0.0025 per standard check",
+      },
+      {
+        healthCheck: false,
+        route: "GET /v1/ready-check/balance",
+        desc: "Read remaining prepaid credit for the same key",
+      },
+    ],
+  },
 ];
 
 export {
