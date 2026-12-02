@@ -11278,6 +11278,61 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Viral Manager ────────────────────────────────────────────────────
+  {
+    id: "viral-manager",
+    name: "Viral Manager",
+    url: "https://viral-managers.com",
+    serviceUrl: "https://viral-managers.com",
+    description:
+      "Find the Instagram Reels and TikToks going viral and get AI breakdowns of why they worked (hook, structure, retention), plus trending sounds. Buy a prepaid pay-per-call balance by card or Link, no account needed: the response carries an API key for the MCP server, the REST API and the CLI ($0.01 per Discovery page or analysis read, $0.15 per new post analysis).",
+    icon: "https://viral-managers.com/icon.png",
+    categories: ["social", "data", "ai"],
+    integration: "first-party",
+    tags: [
+      "instagram",
+      "tiktok",
+      "reels",
+      "viral",
+      "video-analysis",
+      "trends",
+      "mcp",
+      "prepaid-token",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://viral-managers.com/docs/mcp",
+      llmsTxt: "https://viral-managers.com/llms.txt",
+      apiReference: "https://viral-managers.com/openapi.json",
+    },
+    provider: { name: "Viral Manager", url: "https://viral-managers.com" },
+    realm: "viral-managers.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/api/agent/credits?amount=10",
+        },
+        route: "POST /api/agent/credits",
+        desc: "Buy a prepaid pay-per-call balance. Pass ?amount=10, 25, 50 or 100 (USD). Without X-Api-Key it creates a workspace and returns its API key; with X-Api-Key it tops up that workspace.",
+        dynamic: true,
+        amountHint: "buyer-chosen: $10, $25, $50 or $100",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/api/agent/subscribe?plan=solo",
+        },
+        route: "POST /api/agent/subscribe",
+        desc: "Buy 30 days of a plan (watchlist tracking, daily AI analyses, full MCP server). Pass ?plan=solo|starter|scale|agency; GET lists the plans.",
+        dynamic: true,
+        amountHint: "plan price: $25 to $300",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
