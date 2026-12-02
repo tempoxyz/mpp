@@ -11278,6 +11278,1656 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // HALOWERK Agent Tools (MPP evm charge, USDC on Base)
+  {
+    "id": "halowerk-agent-tools",
+    "name": "HALOWERK Agent Tools",
+    "url": "https://halowerk.com",
+    "serviceUrl": "https://tools.halowerk.com",
+    "description": "Inspect website privacy signals, HTTP security headers, certificates, and domain records. Also generates images from prompts.",
+    "categories": [
+      "web",
+      "data"
+    ],
+    "integration": "first-party",
+    "tags": [
+      "gdpr",
+      "privacy-check",
+      "cookie-consent",
+      "security-headers",
+      "ssl-check",
+      "dns",
+      "email-authentication",
+      "website-audit"
+    ],
+    "status": "active",
+    "docs": {
+      "homepage": "https://tools.halowerk.com/",
+      "llmsTxt": "https://tools.halowerk.com/llms.txt",
+      "apiReference": "https://tools.halowerk.com/openapi.json"
+    },
+    "provider": {
+      "name": "HALOWERK",
+      "url": "https://halowerk.com"
+    },
+    "realm": "tools.halowerk.com",
+    "intent": "charge",
+    "payments": [
+      {
+        "method": "evm",
+        "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "decimals": 6
+      }
+    ],
+    "endpoints": [
+      {
+        "route": "POST /v1/privacy/website-check",
+        "desc": "Website privacy and GDPR check: trackers and cookies before consent, cookie banner/CMP, privacy policy, imprint, security headers",
+        "healthCheck": {
+          "body": {
+            "url": "https://example.com/"
+          }
+        },
+        "amount": "15000",
+        "unitType": "request",
+        "docs": "https://tools.halowerk.com/openapi.json"
+      },
+      {
+        "route": "POST /v1/image/generate",
+        "desc": "Text to image generation: one prompt in, one generated PNG, JPEG or WebP image (512x512) as base64, about 10 seconds",
+        "healthCheck": {
+          "body": {
+            "prompt": "a red fox sitting in a snowy forest, photograph",
+            "size": "512x512"
+          }
+        },
+        "amount": "50000",
+        "unitType": "request",
+        "docs": "https://tools.halowerk.com/openapi.json"
+      },
+      {
+        "route": "POST /v1/headers",
+        "desc": "HTTP security headers audit: HSTS, CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy with grade A-F",
+        "healthCheck": {
+          "body": {
+            "url": "https://example.com/"
+          }
+        },
+        "amount": "5000",
+        "unitType": "request",
+        "docs": "https://tools.halowerk.com/openapi.json"
+      },
+      {
+        "route": "POST /v1/ssl/check",
+        "desc": "SSL/TLS certificate check: expiry, issuer, SANs, chain validity, hostname match, protocol and cipher",
+        "healthCheck": {
+          "body": {
+            "host": "example.com",
+            "port": 443
+          }
+        },
+        "amount": "5000",
+        "unitType": "request",
+        "docs": "https://tools.halowerk.com/openapi.json"
+      },
+      {
+        "route": "POST /v1/dns",
+        "desc": "DNS record lookup: A, AAAA, CNAME, MX, NS, TXT, CAA or SOA",
+        "healthCheck": {
+          "body": {
+            "host": "example.com",
+            "type": "MX"
+          }
+        },
+        "amount": "5000",
+        "unitType": "request",
+        "docs": "https://tools.halowerk.com/openapi.json"
+      },
+      {
+        "route": "POST /v1/email-auth/check",
+        "desc": "Email authentication check: SPF, DMARC, DKIM and MX with anti-spoofing grade",
+        "healthCheck": {
+          "body": {
+            "domain": "example.com"
+          }
+        },
+        "amount": "5000",
+        "unitType": "request",
+        "docs": "https://tools.halowerk.com/openapi.json"
+      },
+      {
+        "route": "POST /v1/url/safety",
+        "desc": "URL safety check: phishing, malware or scam verdict with evidence",
+        "healthCheck": {
+          "body": {
+            "url": "https://example.com/"
+          }
+        },
+        "amount": "5000",
+        "unitType": "request",
+        "docs": "https://tools.halowerk.com/openapi.json"
+      },
+      {
+        "route": "POST /v1/domain/trust",
+        "desc": "Domain trust score: age, registrar, TLS, mail setup, hosting and blocklists",
+        "healthCheck": {
+          "body": {
+            "domain": "example.com"
+          }
+        },
+        "amount": "10000",
+        "unitType": "request",
+        "docs": "https://tools.halowerk.com/openapi.json"
+      },
+      {
+        "route": "POST /v1/shop/check",
+        "desc": "Fake shop check: legal notice, terms, payment methods, returns and domain signals for an online store",
+        "healthCheck": {
+          "body": {
+            "url": "https://example.com/"
+          }
+        },
+        "amount": "20000",
+        "unitType": "request",
+        "docs": "https://tools.halowerk.com/openapi.json"
+      }
+    ]
+  },
+  // HALOWERK audio.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-audiowerk",
+    name: "HALOWERK Audio Tools",
+    url: "https://halowerk.com",
+    serviceUrl: "https://audio.halowerk.com",
+    description: "HALOWERK audiowerk: paid endpoints via x402. Prices in USDC on Base Mainnet. Accepts MPP (evm charge, USDC on Base) and x402 on the same routes; no API key or account.",
+    categories: ["media", "ai"],
+    integration: "first-party",
+    tags: ["audiowerk"],
+    status: "active",
+    docs: {
+      homepage: "https://audio.halowerk.com/",
+      llmsTxt: "https://audio.halowerk.com/llms.txt",
+      apiReference: "https://audio.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "audio.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            audio: {
+              url: "https://audio.halowerk.com/examples/voice.wav",
+            },
+          },
+        },
+        route: "POST /voice-evidence",
+        desc: "Measures the markers of a recording that speak to how it was produced — spectral cut-off, room tone variation between pauses, loudness…",
+        amount: "6000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio: {
+              url: "https://audio.halowerk.com/examples/voice.wav",
+            },
+            language: "en",
+          },
+        },
+        route: "POST /speech-rate",
+        desc: "Measures the speaking rate of a recording in words per minute, separately for the whole running time and for speaking time with the pauses…",
+        amount: "8000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            voice: {
+              url: "https://audio.halowerk.com/examples/voice.wav",
+            },
+            music: {
+              url: "https://audio.halowerk.com/examples/voice.wav",
+            },
+          },
+        },
+        route: "POST /duck",
+        desc: "Mixes a voice track over a music bed with sidechain ducking, so the music drops whenever the voice speaks, and measures on the finished…",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/c/ce/En-us-Germany.ogg",
+            },
+            threshold_seconds: 0.2,
+            keep_seconds: 0.1,
+            output_format: "mp3",
+          },
+        },
+        route: "POST /trim-silence",
+        desc: "Shortens every silent stretch above a chosen length down to a floor rather than deleting it, returns the trimmed file, and lists every cut…",
+        amount: "8000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/c/ce/En-us-Germany.ogg",
+            },
+            target: "streaming",
+            output_format: "mp3",
+          },
+        },
+        route: "POST /loudness-normalise",
+        desc: "Normalises a recording to a loudness target per EBU R128 using the two-pass loudnorm method, and reports measured loudness, true peak and…",
+        amount: "8000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            text: "The quick brown fox jumps over the lazy dog. It barked twice, then slept.",
+            language: "en",
+          },
+        },
+        route: "POST /speech-duration",
+        desc: "Estimates how long a text takes to speak, from syllable count, punctuation pauses and a stated delivery rate, and shows every step of the…",
+        amount: "2000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio: {
+              url: "https://audio.halowerk.com/examples/voice.wav",
+            },
+          },
+        },
+        route: "POST /voice-spectrum",
+        desc: "Measures how the energy of a recording is distributed across six named speech-relevant frequency bands, estimates the fundamental of the…",
+        amount: "6000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/c/ce/En-us-Germany.ogg",
+            },
+            target_format: "flac",
+          },
+        },
+        route: "POST /convert",
+        desc: "Converts a recording between FLAC, WAV, MP3, Opus and AAC with control over sample rate, channels and bit depth, and states measurably…",
+        amount: "6000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            action: "create",
+            publisher: "HALOWERK example publisher",
+            slot_label: "episode 1, mid-roll 1",
+            position: "mid_roll",
+            slot_seconds: 30,
+            reserve_usdc: 5,
+            closes_in_seconds: 1728000,
+          },
+        },
+        route: "POST /ad-slot-auction",
+        desc: "Runs sealed-bid second-price auctions for audio advertising slots: open a slot with a reserve, take sealed bids, close it and settle at…",
+        amount: "4000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {},
+        },
+        route: "POST /audio-fingerprint",
+        desc: "Creates a deterministic local audio fingerprint from spectral peak pairs and can compare two submitted recordings without querying any…",
+        amount: "6000",
+        unitType: "request",
+      },
+    ],
+  },
+  // HALOWERK bild.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-bildwerk",
+    name: "HALOWERK Image Tools",
+    url: "https://halowerk.com",
+    serviceUrl: "https://bild.halowerk.com",
+    description: "HALOWERK bildwerk — paid endpoints over x402. Prices in USDC on Base Mainnet. Accepts MPP (evm charge, USDC on Base) and x402 on the same routes; no API key or account.",
+    categories: ["media", "ai"],
+    integration: "first-party",
+    tags: [
+      "face-blur",
+      "privacy",
+      "anonymization",
+      "redaction",
+      "gdpr",
+      "metadata-scrub",
+      "screenshot-pii-mask",
+      "id-document-redact",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://bild.halowerk.com/",
+      llmsTxt: "https://bild.halowerk.com/llms.txt",
+      apiReference: "https://bild.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "bild.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            image_url: "https://bild.halowerk.com/beispiel/apollo11-crew-photo.jpg",
+            mode: "pixelate",
+            min_confidence: 0.6,
+          },
+        },
+        route: "POST /v1/face-blur",
+        desc: "Detect human faces in a photo and pixelate, blur or black them out in the pixels; returns the anonymised image, face boxes and a re-detection check.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            image_url: "https://bild.halowerk.com/beispiel/metadata-scrub-image.webp",
+          },
+        },
+        route: "POST /v1/metadata-scrub",
+        desc: "Remove EXIF, GPS, XMP, IPTC, comments, thumbnails and appended images from JPEG, PNG, WebP, GIF or TIFF without touching the pixels, with…",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            image_url: "https://bild.halowerk.com/beispiel/screenshot-pii-mask-image.png",
+          },
+        },
+        route: "POST /v1/screenshot-pii-mask",
+        desc: "Find e-mail addresses, phone numbers, IBANs, card numbers, postal addresses, IPs and labelled name or ID fields in a screenshot via OCR…",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            image_url: "https://bild.halowerk.com/beispiel/passport-specimen-td3.jpg",
+            redact: "document",
+          },
+        },
+        route: "POST /v1/id-document-redact",
+        desc: "Find passports, ID cards, residence permits and visas in a photo by their machine-readable zone (ICAO 9303 check digits) and black out the…",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            image_url: "https://bild.halowerk.com/beispiel/redaction-verify-image.png",
+          },
+        },
+        route: "POST /v1/redaction-verify",
+        desc: "Check whether black redaction boxes in an image really hide what is under them: opacity, contrast-stretch OCR, pixelation, plus leftover…",
+        amount: "8000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            image_url: "https://bild.halowerk.com/beispiel/apollo11-crew-photo.jpg",
+          },
+        },
+        route: "POST /v1/photo-privacy-scan",
+        desc: "Check a photo for personal data before publishing: faces, readable e-mail/phone/IBAN text, ID documents (MRZ), GPS and other identifying…",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            images: [
+              {
+                name: "apollo11-crew.jpg",
+                image_url: "https://bild.halowerk.com/beispiel/apollo11-crew-photo.jpg",
+              },
+              {
+                name: "photo-with-gps.jpg",
+                image_url: "https://bild.halowerk.com/beispiel/photo-with-gps-exif.jpg",
+              },
+            ],
+            mode: "pixelate",
+          },
+        },
+        route: "POST /v1/photo-batch-anonymize",
+        desc: "Anonymise up to 8 photos in one call: faces masked in the pixels, all metadata removed, each output re-checked, plus a protocol with…",
+        amount: "20000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            image_url: "https://bild.halowerk.com/beispiel/marketplace-image-rules-image.webp",
+          },
+        },
+        route: "POST /v1/marketplace-image-rules",
+        desc: "Check a product image against the published picture rules of eBay, Kaufland and Etsy (size, format, file size, borders, added text…",
+        amount: "8000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            image_url: "https://bild.halowerk.com/beispiel/white-bg-normalize-image.png",
+            output_format: "png",
+          },
+        },
+        route: "POST /v1/white-bg-normalize",
+        desc: "Bring the plain background of a product photo to pure white (255,255,255) while keeping cast shadows as soft grey, and return the…",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            image_url: "https://bild.halowerk.com/beispiel/product-fill-ratio-image.png",
+          },
+        },
+        route: "POST /v1/product-fill-ratio",
+        desc: "Measure how much of a product photo the product fills: bounding box, frame fill along the dominant axis, silhouette area, margins and edge…",
+        amount: "5000",
+        unitType: "request",
+      },
+    ],
+  },
+  // HALOWERK company-evidence.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-company-evidence",
+    name: "HALOWERK Company Evidence",
+    url: "https://halowerk.com",
+    serviceUrl: "https://company-evidence.halowerk.com",
+    description: "Pay-per-request API for agents: Returns the LEI registration status of a company in Austria with a qualified legal form, from GLEIF reference data; Returns the LEI registration status of a company in Belgium with a qualified legal form, from GLEIF reference data; Returns the LEI registration status of a company in Bulgaria… Accepts MPP (evm charge, USDC on Base) and x402 on the same routes; no API key or account.",
+    categories: ["data", "search"],
+    integration: "first-party",
+    tags: [
+      "lei",
+      "legal-entity-identifier",
+      "gleif",
+      "company-verification",
+      "austria",
+      "belgium",
+      "bulgaria",
+      "croatia",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://company-evidence.halowerk.com/",
+      llmsTxt: "https://company-evidence.halowerk.com/llms.txt",
+      apiReference: "https://company-evidence.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "company-evidence.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            lei: "984500L3E78X76907036",
+          },
+        },
+        route: "POST /service/company-at-lei-status/check",
+        desc: "Returns the LEI registration status of a company in Austria with a qualified legal form, from GLEIF reference data.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            lei: "9845009CN7EB04A9A633",
+          },
+        },
+        route: "POST /service/company-be-lei-status/check",
+        desc: "Returns the LEI registration status of a company in Belgium with a qualified legal form, from GLEIF reference data.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            lei: "64880097XNSQ5ALSDA76",
+          },
+        },
+        route: "POST /service/company-bg-lei-status/check",
+        desc: "Returns the LEI registration status of a company in Bulgaria with a qualified legal form, from GLEIF reference data.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            lei: "7478S2VV6QLHZUW40058",
+          },
+        },
+        route: "POST /service/company-hr-lei-status/check",
+        desc: "Returns the LEI registration status of a company in Croatia with a qualified legal form, from GLEIF reference data.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            lei: "2549003FDMOJS2HV2V21",
+          },
+        },
+        route: "POST /service/company-cy-lei-status/check",
+        desc: "Returns the LEI registration status of a company in Cyprus with a qualified legal form, from GLEIF reference data.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            lei: "6488000R1M1WK4Z2W675",
+          },
+        },
+        route: "POST /service/company-cz-lei-status/check",
+        desc: "Returns the LEI registration status of a company in Czechia with a qualified legal form, from GLEIF reference data.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            lei: "9845004FC7470DES3017",
+          },
+        },
+        route: "POST /service/company-dk-lei-status/check",
+        desc: "Returns the LEI registration status of a company in Denmark with a qualified legal form, from GLEIF reference data.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            lei: "98450057FAFA136E8Q40",
+          },
+        },
+        route: "POST /service/company-ee-lei-status/check",
+        desc: "Returns the LEI registration status of a company in Estonia with a qualified legal form, from GLEIF reference data.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            lei: "64880050N7HB1ACM1W68",
+          },
+        },
+        route: "POST /service/company-fi-lei-status/check",
+        desc: "Returns the LEI registration status of a company in Finland with a qualified legal form, from GLEIF reference data.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            lei: "2549004FAA64U8SOH231",
+          },
+        },
+        route: "POST /service/company-fr-lei-status/check",
+        desc: "Returns the LEI registration status of a company in France with a qualified legal form, from GLEIF reference data.",
+        amount: "1000",
+        unitType: "request",
+      },
+    ],
+  },
+  // HALOWERK doc.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-doc-extract",
+    name: "HALOWERK Document Extraction Hub",
+    url: "https://halowerk.com",
+    serviceUrl: "https://doc.halowerk.com",
+    description: "Pay-per-page document extraction and OCR for autonomous agents. PDF, PNG, JPEG or WebP in, structured JSON out, with a page and a position behind every field, plus every QR code and barcode decoded. No signup, no API key, no dashboard. Accepts MPP (evm charge, USDC on Base) and x402 on the same routes.",
+    categories: ["ai", "data"],
+    integration: "first-party",
+    tags: [
+      "ocr",
+      "image-to-text",
+      "barcode",
+      "qr-code",
+      "tesseract",
+      "pdf-extraction",
+      "document-parsing",
+      "table-extraction",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://doc.halowerk.com/",
+      llmsTxt: "https://doc.halowerk.com/llms.txt",
+      apiReference: "https://doc.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "doc.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            url: "https://medien.halowerk.com/beispiel/scan.png",
+            mime: "image/png",
+          },
+        },
+        route: "POST /ocr",
+        desc: "Read a picture, a scan or a screenshot: full text in reading order, typed blocks with their box on the page, tables as a matrix plus…",
+        amount: "6000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {},
+        },
+        route: "POST /document",
+        desc: "Turn one PDF into structured JSON: header fields, tables as rows and columns, key value pairs and per page full text, each field with its…",
+        amount: "20000",
+        unitType: "request",
+      },
+    ],
+  },
+  // HALOWERK fetch.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-fetch-extract",
+    name: "HALOWERK Web Fetch and Extract",
+    url: "https://halowerk.com",
+    serviceUrl: "https://fetch.halowerk.com",
+    description: "Pay-per-call web extraction for autonomous agents. No signup, no API key, no dashboard. Accepts MPP (evm charge, USDC on Base) and x402 on the same routes.",
+    categories: ["web", "data"],
+    integration: "first-party",
+    tags: [
+      "web-page-to-markdown",
+      "scrape-url",
+      "url-to-markdown",
+      "extract-content-from-url",
+      "fetch-url-raw-content",
+      "firecrawl-compatible-scrape",
+      "extract-article-text",
+      "company-enrichment-by-domain",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://fetch.halowerk.com/",
+      llmsTxt: "https://fetch.halowerk.com/llms.txt",
+      apiReference: "https://fetch.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "fetch.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            url: "https://www.iana.org/help/example-domains",
+            format: "markdown",
+            max_chars: 500,
+          },
+        },
+        route: "POST /extract",
+        desc: "Web page to Markdown: return the cleaned main text, title and source metadata of one public URL.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://www.iana.org/help/example-domains",
+            formats: ["markdown"],
+          },
+        },
+        route: "POST /v2/scrape",
+        desc: "Firecrawl-compatible scrape: url and formats in, {success, data {markdown, metadata}} out, main content as clean Markdown.",
+        amount: "1000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            domain: "sap.com",
+          },
+        },
+        route: "POST /company/enrich",
+        desc: "Company enrichment by domain: legal name, industry, founding year, employees, revenue, headquarters, LEI, register and VAT ids, contacts…",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            urls: ["https://www.iana.org/help/example-domains"],
+            format: "markdown",
+            max_chars: 500,
+          },
+        },
+        route: "POST /batch/extract",
+        desc: "Web pages to Markdown: return cleaned main text for up to ten public URLs.",
+        amount: "8000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            domain: "example.com",
+            deep: true,
+          },
+        },
+        route: "POST /contacts",
+        desc: "Read the mandatory public disclosure of one domain and return company, postal address, e-mail, phone, VAT and register data with a source…",
+        amount: "6000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://www.iana.org/",
+          },
+        },
+        route: "POST /metadata",
+        desc: "Return title, description, OpenGraph card, canonical URL, feeds, favicon and detected technologies for one URL.",
+        amount: "2000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://example.com",
+            schema: {
+              type: "object",
+              properties: {
+                title: {
+                  type: "string",
+                },
+              },
+            },
+            strict: false,
+          },
+        },
+        route: "POST /structured",
+        desc: "Fill a caller supplied JSON Schema from one web page and report source and confidence for every field.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://www.iana.org/help/example-domains",
+          },
+        },
+        route: "POST /diff",
+        desc: "Compare a page against its last stored state, or two supplied documents, and report only the content changes.",
+        amount: "3000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+            currency_hint: "GBP",
+            want_variants: true,
+          },
+        },
+        route: "POST /product",
+        desc: "Return the structured offer of one product page: identifiers, price, availability, shipping, variants, ratings, images and seller, each…",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            urls: [
+              "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+              "https://books.toscrape.com/catalogue/tipping-the-velvet_999/index.html",
+            ],
+            currency_hint: "GBP",
+            want_variants: false,
+          },
+        },
+        route: "POST /product/compare",
+        desc: "Compare two to four product pages by verified identity, listed price, availability, shipping cost and rating without converting currencies.",
+        amount: "10000",
+        unitType: "request",
+      },
+    ],
+  },
+  // HALOWERK medien.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-medienwerk",
+    name: "HALOWERK Media Tools",
+    url: "https://halowerk.com",
+    serviceUrl: "https://medien.halowerk.com",
+    description: "HALOWERK medienwerk: paid endpoints via x402. Prices in USDC on Base Mainnet. Accepts MPP (evm charge, USDC on Base) and x402 on the same routes; no API key or account.",
+    categories: ["media", "ai"],
+    integration: "first-party",
+    tags: [
+      "speech-to-text",
+      "transcribe-audio",
+      "audio-transcription",
+      "stt-api",
+      "transcription-timestamps",
+      "transcription",
+      "transcribe-audio-file",
+      "stt",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://medien.halowerk.com/",
+      llmsTxt: "https://medien.halowerk.com/llms.txt",
+      apiReference: "https://medien.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "medien.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            source: {
+              url: "https://medien.halowerk.com/beispiel/notiz.mp3",
+            },
+            duration_minutes: 1,
+            language: "de",
+            confidence_threshold: 0.7,
+          },
+        },
+        route: "POST /v1/speech-to-text",
+        desc: "Speech to text: transcribe an audio or video file to text with word timestamps, detected language and a confidence breakdown, same engine…",
+        amount: "20000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            source: {
+              url: "https://medien.halowerk.com/beispiel/notiz.mp3",
+            },
+            duration_minutes: 1,
+            language: "de",
+            confidence_threshold: 0.7,
+          },
+        },
+        route: "POST /v1/stt",
+        desc: "Transcribes an audio or video file with word-level timestamps, detected language, paragraph and utterance structure, and a confidence…",
+        amount: "20000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            model: "tts-1",
+            input: "Your order has shipped and will arrive on Thursday.",
+            voice: "alloy",
+            response_format: "mp3",
+          },
+        },
+        route: "POST /v1/audio/speech",
+        desc: "OpenAI-compatible text to speech: POST /v1/audio/speech with model, input and voice returns the audio bytes (MP3 by default) like the…",
+        amount: "20000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            text: "Your order has shipped and will arrive on Thursday. Reply to this message if you need to change the delivery address.",
+            voice: "aura-2-thalia-en",
+            encoding: "mp3",
+          },
+        },
+        route: "POST /v1/text-to-speech",
+        desc: "Text to speech: convert text to natural-sounding audio (base64 MP3 by default) with a chosen Deepgram Aura voice, same engine and price as /v1/tts.",
+        amount: "80000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            text: "Your order has shipped and will arrive on Thursday. Reply to this message if you need to change the delivery address.",
+            voice: "aura-2-thalia-en",
+            encoding: "mp3",
+          },
+        },
+        route: "POST /v1/tts",
+        desc: "Turns text into an audio file with a chosen Deepgram Aura voice and encoding, priced per thousand characters at a rate that follows the…",
+        amount: "80000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            source: {
+              url: "https://medien.halowerk.com/beispiel/interview.mp3",
+            },
+            language: "en",
+          },
+        },
+        route: "POST /v1/stt-short",
+        desc: "Speech to text for short recordings up to 60 seconds at a fixed 0.01 USDC per call: upload a file as base64 or pass a URL and get the…",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            source: {
+              content_base64: "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAB00lEQVR42u3d0VEDMQxFUaKhBVqgJIpMSbRAEUsLGViv5LfnfudD0vWzs5kkfhzH8YY+yggIIAAEEAACCAABBIAAAkAAASCAABBAAAggAAQQAAIIAAEE4Fze9yr34+v7lZf9PD936egx/6uJLw59UxlzBfxz7ruYmCjg9NFP1jBLwNLRz9QwRcBlo5+moV9Ay+jnaKibT7+9hrr59Nsr6dmC5oy+fTsq0++trUy/t8Iy/d46y/R7q/VxdDNl+ffWXKbfW3mZfm/9zoDoM2D35X9BFxKQm4CM5b+6FwkITUDS8l/akQQkJiBv+a/rSwKinwPQICB1/1nUnQTYgghAjoDsA2BFjxJgCyIABBAAAggAAQSAAAJAAAF/ZKN/yRjSowTYgghAlIDsY+D07iTAFkSAXaixLwkI3YLyQrCoIwnIPYSTQrCuFwmIfhuaEYKlXUhA+oPY7iFYXX8F9LB15RXTyaY1OwPSz4BNQ3BZtRXZ1UZ1VnBvW1RY8R0Or63z39NH/aCsa1nUDXseVUndtvMhNbhBoxl3yBBwrQa3KLVpcI9Yjwk36TXIcJckNnkOAAEEEAACCAABBIAAAkAAASCAABBAAAggAAQQAAIIAAEEYAG/AmS3w9j1ZhwAAAAASUVORK5CYII=",
+              filename: "blue-circle.png",
+            },
+            format: "png",
+            crop_to_subject: false,
+          },
+        },
+        route: "POST /v1/remove-background",
+        desc: "Remove background from image: returns a transparent PNG or WebP cut-out of the main subject, computed on this machine, same engine and…",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            source: {
+              content_base64: "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAB00lEQVR42u3d0VEDMQxFUaKhBVqgJIpMSbRAEUsLGViv5LfnfudD0vWzs5kkfhzH8YY+yggIIAAEEAACCAABBIAAAkAAASCAABBAAAggAAQQAAIIAAEE4Fze9yr34+v7lZf9PD936egx/6uJLw59UxlzBfxz7ruYmCjg9NFP1jBLwNLRz9QwRcBlo5+moV9Ay+jnaKibT7+9hrr59Nsr6dmC5oy+fTsq0++trUy/t8Iy/d46y/R7q/VxdDNl+ffWXKbfW3mZfm/9zoDoM2D35X9BFxKQm4CM5b+6FwkITUDS8l/akQQkJiBv+a/rSwKinwPQICB1/1nUnQTYgghAjoDsA2BFjxJgCyIABBAAAggAAQSAAAJAAAF/ZKN/yRjSowTYgghAlIDsY+D07iTAFkSAXaixLwkI3YLyQrCoIwnIPYSTQrCuFwmIfhuaEYKlXUhA+oPY7iFYXX8F9LB15RXTyaY1OwPSz4BNQ3BZtRXZ1UZ1VnBvW1RY8R0Or63z39NH/aCsa1nUDXseVUndtvMhNbhBoxl3yBBwrQa3KLVpcI9Yjwk36TXIcJckNnkOAAEEEAACCAABBIAAAkAAASCAABBAAAggAAQQAAIIAAEEYAG/AmS3w9j1ZhwAAAAASUVORK5CYII=",
+              filename: "blue-circle.png",
+            },
+            format: "png",
+            crop_to_subject: false,
+          },
+        },
+        route: "POST /v1/bg-remove",
+        desc: "Removes the background from an image and returns a cut-out PNG or WebP with an alpha channel, computed entirely on this machine — the…",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            source: {
+              content_base64: "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAB00lEQVR42u3d0VEDMQxFUaKhBVqgJIpMSbRAEUsLGViv5LfnfudD0vWzs5kkfhzH8YY+yggIIAAEEAACCAABBIAAAkAAASCAABBAAAggAAQQAAIIAAEE4Fze9yr34+v7lZf9PD936egx/6uJLw59UxlzBfxz7ruYmCjg9NFP1jBLwNLRz9QwRcBlo5+moV9Ay+jnaKibT7+9hrr59Nsr6dmC5oy+fTsq0++trUy/t8Iy/d46y/R7q/VxdDNl+ffWXKbfW3mZfm/9zoDoM2D35X9BFxKQm4CM5b+6FwkITUDS8l/akQQkJiBv+a/rSwKinwPQICB1/1nUnQTYgghAjoDsA2BFjxJgCyIABBAAAggAAQSAAAJAAAF/ZKN/yRjSowTYgghAlIDsY+D07iTAFkSAXaixLwkI3YLyQrCoIwnIPYSTQrCuFwmIfhuaEYKlXUhA+oPY7iFYXX8F9LB15RXTyaY1OwPSz4BNQ3BZtRXZ1UZ1VnBvW1RY8R0Or63z39NH/aCsa1nUDXseVUndtvMhNbhBoxl3yBBwrQa3KLVpcI9Yjwk36TXIcJckNnkOAAEEEAACCAABBIAAAkAAASCAABBAAAggAAQQAAIIAAEEYAG/AmS3w9j1ZhwAAAAASUVORK5CYII=",
+              filename: "unsigned-example.png",
+            },
+            include_assertions: false,
+          },
+        },
+        route: "POST /v1/c2pa-verify",
+        desc: "Reads the C2PA Content Credentials of an image, video, audio file or PDF and checks them: whether a manifest is present, whether its…",
+        amount: "2000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            source: {
+              url: "https://medien.halowerk.com/beispiel/interview.mp3",
+            },
+            duration_minutes: 1,
+            language: "en",
+          },
+        },
+        route: "POST /v1/diarize",
+        desc: "Separates the speakers in a recording and returns every speaking turn with start, end and text, plus each speaker share of the talking…",
+        amount: "25000",
+        unitType: "request",
+      },
+    ],
+  },
+  // HALOWERK news.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-newswerk",
+    name: "HALOWERK Agent News",
+    url: "https://halowerk.com",
+    serviceUrl: "https://news.halowerk.com",
+    description: "Managed RSS and Atom sources clustered into news events without redistributing article bodies. Accepts MPP (evm charge, USDC on Base) and x402 on the same routes; no API key or account.",
+    categories: ["search", "data"],
+    integration: "first-party",
+    tags: ["news", "news-aggregation", "rss", "headlines", "event-clustering"],
+    status: "active",
+    docs: {
+      homepage: "https://news.halowerk.com/",
+      llmsTxt: "https://news.halowerk.com/llms.txt",
+      apiReference: "https://news.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "news.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            topic: "allgemein",
+            language: "de",
+          },
+        },
+        route: "POST /news",
+        desc: "Groups managed news feeds into events when an agent needs a compact news briefing.",
+        amount: "2000",
+        unitType: "request",
+      },
+    ],
+  },
+  // HALOWERK research.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-researchwerk",
+    name: "HALOWERK Research Search",
+    url: "https://halowerk.com",
+    serviceUrl: "https://research.halowerk.com",
+    description: "HALOWERK researchwerk: paid endpoints via x402. Prices in USDC on Base Mainnet. Accepts MPP (evm charge, USDC on Base) and x402 on the same routes; no API key or account.",
+    categories: ["search", "data"],
+    integration: "first-party",
+    tags: [
+      "dataset-search",
+      "open-data",
+      "eu-data-portal",
+      "data-catalog",
+      "commercial-reuse",
+      "paper-search",
+      "scholar",
+      "research",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://research.halowerk.com/",
+      llmsTxt: "https://research.halowerk.com/llms.txt",
+      apiReference: "https://research.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "research.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            query: "protest pension reform",
+            timespan: "7d",
+            limit: 60,
+          },
+        },
+        route: "POST /v1/conflict-events",
+        desc: "Retrieve protest, conflict and diplomatic reporting for a region and period, ranked by how many independent sources carry each story…",
+        amount: "6000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            query: "air quality",
+          },
+        },
+        route: "POST /v1/dataset-discovery",
+        desc: "Open dataset search: return European data listings with reuse terms, formats and publisher.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            answer: "Das Unternehmen wurde 1994 gegruendet. Der Umsatz lag zuletzt bei 12 Millionen Euro.",
+            sources: [
+              {
+                id: "q1",
+                text: "Die Firma wurde im Jahr 1994 in Muenster gegruendet und beschaeftigt heute 80 Personen.",
+              },
+            ],
+          },
+        },
+        route: "POST /v1/grounding-score",
+        desc: "Check an answer sentence by sentence against the sources you supply: which statements are covered by a source, which are not, which…",
+        amount: "2000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            topic: "lithium mining",
+            timespan: "7d",
+            limit: 50,
+          },
+        },
+        route: "POST /v1/location-heatmap",
+        desc: "Map which places are mentioned alongside a topic, weighted by article count and source diversity — as a mention map, explicitly not an event map.",
+        amount: "6000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            topic: "semiconductor export controls",
+            window: "3d",
+            baseline: "4w",
+          },
+        },
+        route: "POST /v1/narrative-velocity",
+        desc: "Measure how fast a topic is growing and — the part that matters more — across how many languages and countries it is spreading.",
+        amount: "6000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            domain: "unternehmensregister",
+            country: "DE",
+          },
+        },
+        route: "POST /v1/official-sources",
+        desc: "Name the authoritative body for a subject and country — law, company registers, statistics, standards, patents, medicines, financial…",
+        amount: "2000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            doi: "10.1038/nature14539",
+          },
+        },
+        route: "POST /v1/paper-search",
+        desc: "Academic paper search: return publication metadata, DOI, citations and open access links.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            ipc: "B28B7-00",
+            from: "2020-01-01",
+            limit: 5,
+          },
+        },
+        route: "POST /v1/patent-search",
+        desc: "Search European patent publications by publication number, by applicant name or by IPC class and period, returning titles in every…",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://www.nature.com/articles/nature14539",
+            title: "Deep learning",
+            published_date: "2015-05-27",
+            publisher: "Nature",
+            peer_reviewed: true,
+            is_original_research: false,
+          },
+        },
+        route: "POST /v1/source-authority",
+        desc: "Judge how much weight a source carries: recency, primary versus secondary, named authorship, publisher type and declared conflicts of interest.",
+        amount: "2000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            category: "it",
+            country: "DE",
+          },
+        },
+        route: "POST /v1/tender-search",
+        desc: "Search EU public tenders by CPV category, country and publication window, with buyer, place of performance, procedure type and a direct…",
+        amount: "5000",
+        unitType: "request",
+      },
+    ],
+  },
+  // HALOWERK shot.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-shot",
+    name: "HALOWERK Website Screenshot API",
+    url: "https://halowerk.com",
+    serviceUrl: "https://shot.halowerk.com",
+    description: "Pay-per-call screenshots for autonomous agents. URL in, image out. No signup, no API key, no dashboard. Accepts MPP (evm charge, USDC on Base) and x402 on the same routes.",
+    categories: ["web", "media"],
+    integration: "first-party",
+    tags: [
+      "website-screenshot",
+      "screenshot-api",
+      "url-to-png",
+      "full-page-screenshot",
+      "capture-url",
+      "browser-snapshot",
+      "accessibility-tree",
+      "dom",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://shot.halowerk.com/",
+      llmsTxt: "https://shot.halowerk.com/llms.txt",
+      apiReference: "https://shot.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "shot.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            url: "https://halowerk.com/",
+          },
+        },
+        route: "POST /screenshot",
+        desc: "Render one URL in headless Chrome and return the screenshot as PNG, WebP or JPEG.",
+        amount: "4000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://halowerk.com/",
+          },
+        },
+        route: "POST /snapshot",
+        desc: "Render one URL once in headless Chrome and return DOM, accessibility tree, links, forms, console, screenshot, timings and a request summary together.",
+        amount: "6000",
+        unitType: "request",
+      },
+    ],
+  },
+  // HALOWERK stack.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-tech-detect",
+    name: "HALOWERK Tech Detect",
+    url: "https://halowerk.com",
+    serviceUrl: "https://stack.halowerk.com",
+    description: "Pay-per-call technology detection for autonomous agents. Domain in, technology stack out, with a confidence value and the evidence behind every hit. No signup, no API key, no dashboard. Accepts MPP (evm charge, USDC on Base) and x402 on the same routes.",
+    categories: ["web", "data"],
+    integration: "first-party",
+    tags: [
+      "tech-stack",
+      "technology-detection",
+      "website-technologies",
+      "cms-detection",
+      "lead-enrichment",
+      "technology-monitoring",
+      "change-detection",
+      "website-monitoring",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://stack.halowerk.com/",
+      llmsTxt: "https://stack.halowerk.com/llms.txt",
+      apiReference: "https://stack.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "stack.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            url: "https://example.com",
+          },
+        },
+        route: "POST /stack",
+        desc: "Identify the technology stack of one website: CMS, shop, framework, JavaScript libraries with version, analytics, consent tool, payment…",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            urls: ["https://www.iana.org/"],
+          },
+        },
+        route: "POST /stack/monitor",
+        desc: "Scan up to three public websites and compare observed technologies and versions against caller-owned previous snapshots, returning…",
+        amount: "9000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://example.com/",
+          },
+        },
+        route: "POST /stack/articles/wordpress",
+        desc: "Monitor observed WordPress fingerprints and versions on one website.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://example.com/",
+          },
+        },
+        route: "POST /stack/articles/shopify",
+        desc: "Monitor observed Shopify fingerprints and versions on one website.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://example.com/",
+          },
+        },
+        route: "POST /stack/articles/nextjs",
+        desc: "Monitor observed Next.js fingerprints and versions on one website.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://example.com/",
+          },
+        },
+        route: "POST /stack/articles/php",
+        desc: "Monitor observed PHP fingerprints and versions on one website.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://example.com/",
+          },
+        },
+        route: "POST /stack/articles/jquery",
+        desc: "Monitor observed jQuery fingerprints and versions on one website.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://example.com/",
+          },
+        },
+        route: "POST /stack/articles/elementor",
+        desc: "Monitor observed Elementor fingerprints and versions on one website.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://example.com/",
+          },
+        },
+        route: "POST /stack/articles/ga4",
+        desc: "Monitor observed Google Analytics 4 fingerprints and versions on one website.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://example.com/",
+          },
+        },
+        route: "POST /stack/articles/gtm",
+        desc: "Monitor observed Google Tag Manager fingerprints and versions on one website.",
+        amount: "5000",
+        unitType: "request",
+      },
+    ],
+  },
+  // HALOWERK ton.halowerk.com: MPP (evm charge, USDC on Base) and x402 on the same routes; first-party, no API key.
+  {
+    id: "halowerk-tonwerk",
+    name: "HALOWERK Audio Processing",
+    url: "https://halowerk.com",
+    serviceUrl: "https://ton.halowerk.com",
+    description: "HALOWERK tonwerk — paid endpoints over x402. Prices in USDC on Base Mainnet. Accepts MPP (evm charge, USDC on Base) and x402 on the same routes; no API key or account.",
+    categories: ["media", "ai"],
+    integration: "first-party",
+    tags: [
+      "bpm-key-detect",
+      "music",
+      "dsp",
+      "tempo",
+      "pitch",
+      "music-structure",
+      "key",
+      "audio-event-tags",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://ton.halowerk.com/",
+      llmsTxt: "https://ton.halowerk.com/llms.txt",
+      apiReference: "https://ton.halowerk.com/openapi.json",
+    },
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com",
+    },
+    realm: "ton.halowerk.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            audio_url: "https://ton.halowerk.com/beispiel/bpm-key-detect-audio.flac",
+          },
+        },
+        route: "POST /v1/bpm-key-detect",
+        desc: "Estimate the tempo (BPM) and the musical key of a music file: onset autocorrelation for tempo, peak chroma with Krumhansl-Kessler profiles…",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio_url: "https://ton.halowerk.com/beispiel/music-structure-audio.ogg",
+          },
+        },
+        route: "POST /v1/music-structure",
+        desc: "Segment a music file into sections (boundaries in seconds) and label repeated material with letters (A, B, A, C …) from a self-similarity matrix.",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio_url: "https://ton.halowerk.com/beispiel/audio-event-tags-audio.ogg",
+            top_k: 3,
+          },
+        },
+        route: "POST /v1/audio-event-tags",
+        desc: "Tag sound events (siren, glass, applause, speech, music, engine … 527 AudioSet classes) in up to 30 s of audio, per 10 s window with…",
+        amount: "20000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio_url: "https://ton.halowerk.com/beispiel/speech-music-segment-audio.ogg",
+            include_windows: true,
+          },
+        },
+        route: "POST /v1/speech-music-segment",
+        desc: "Split audio into speech, music, silence and noise segments with start/end times, using disclosed signal features and rules (no model).",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio_url: "https://ton.halowerk.com/beispiel/loop-points-audio.flac",
+            candidates: 1,
+          },
+        },
+        route: "POST /v1/loop-points",
+        desc: "Find seamless loop points in background music: loop start/end as sample positions and seconds, with waveform and context similarity at the seam.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio_url: "https://ton.halowerk.com/beispiel/stem-split-audio.ogg",
+          },
+        },
+        route: "POST /v1/stem-split",
+        desc: "Split up to 45 s of music into a vocal stem and an accompaniment stem (Spleeter 2stems on CPU) and return both as MP3 or Opus, with per-second levels.",
+        amount: "20000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio_url: "https://ton.halowerk.com/beispiel/vocal-range-audio.flac",
+          },
+        },
+        route: "POST /v1/vocal-range",
+        desc: "Measure the vocal range and tessitura of a solo singing recording: lowest and highest sung notes (robust percentiles), tessitura band and…",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio_url: "https://ton.halowerk.com/beispiel/true-bandwidth-audio.mp3",
+          },
+        },
+        route: "POST /v1/true-bandwidth",
+        desc: "Check whether an audio file really delivers what its format claims: effective audio bandwidth, encoder lowpass cliffs, upsampling from…",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            audio_url: "https://ton.halowerk.com/beispiel/tuning-reference-audio.ogg",
+          },
+        },
+        route: "POST /v1/tuning-reference",
+        desc: "Measure the tuning reference of a music recording: estimated A4 in Hz, deviation from 440 Hz in cents, and tuning drift over time.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            feed_url: "https://podnews.net/rss",
+          },
+        },
+        route: "POST /v1/podcast20-tags",
+        desc: "Audit the Podcasting 2.0 namespace tags of an RSS feed (guid as UUIDv5, locked, funding, person, transcript, chapters, value) and generate…",
+        amount: "3000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
