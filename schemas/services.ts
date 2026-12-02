@@ -11280,17 +11280,17 @@ export const services: ServiceDef[] = [
   },
   // HALOWERK Agent Tools (MPP evm charge, USDC on Base)
   {
-    "id": "halowerk-agent-tools",
-    "name": "HALOWERK Agent Tools",
-    "url": "https://halowerk.com",
-    "serviceUrl": "https://tools.halowerk.com",
-    "description": "Inspect website privacy signals, HTTP security headers, certificates, and domain records. Also generates images from prompts.",
-    "categories": [
+    id: "halowerk-agent-tools",
+    name: "HALOWERK Agent Tools",
+    url: "https://halowerk.com",
+    serviceUrl: "https://tools.halowerk.com",
+    description: "Inspect website privacy signals, HTTP security headers, certificates, and domain records. Also generates images from prompts.",
+    categories: [
       "web",
       "data"
     ],
-    "integration": "first-party",
-    "tags": [
+    integration: "first-party",
+    tags: [
       "gdpr",
       "privacy-check",
       "cookie-consent",
@@ -11300,136 +11300,136 @@ export const services: ServiceDef[] = [
       "email-authentication",
       "website-audit"
     ],
-    "status": "active",
-    "docs": {
-      "homepage": "https://tools.halowerk.com/",
-      "llmsTxt": "https://tools.halowerk.com/llms.txt",
-      "apiReference": "https://tools.halowerk.com/openapi.json"
+    status: "active",
+    docs: {
+      homepage: "https://tools.halowerk.com/",
+      llmsTxt: "https://tools.halowerk.com/llms.txt",
+      apiReference: "https://tools.halowerk.com/openapi.json"
     },
-    "provider": {
-      "name": "HALOWERK",
-      "url": "https://halowerk.com"
+    provider: {
+      name: "HALOWERK",
+      url: "https://halowerk.com"
     },
-    "realm": "tools.halowerk.com",
-    "intent": "charge",
-    "payments": [
+    realm: "tools.halowerk.com",
+    intent: "charge",
+    payments: [
       {
-        "method": "evm",
-        "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-        "decimals": 6
+        method: "evm",
+        currency: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        decimals: 6
       }
     ],
-    "endpoints": [
+    endpoints: [
       {
-        "route": "POST /v1/privacy/website-check",
-        "desc": "Website privacy and GDPR check: trackers and cookies before consent, cookie banner/CMP, privacy policy, imprint, security headers",
-        "healthCheck": {
-          "body": {
-            "url": "https://example.com/"
+        route: "POST /v1/privacy/website-check",
+        desc: "Website privacy and GDPR check: trackers and cookies before consent, cookie banner/CMP, privacy policy, imprint, security headers",
+        healthCheck: {
+          body: {
+            url: "https://example.com/"
           }
         },
-        "amount": "15000",
-        "unitType": "request",
-        "docs": "https://tools.halowerk.com/openapi.json"
+        amount: "15000",
+        unitType: "request",
+        docs: "https://tools.halowerk.com/openapi.json"
       },
       {
-        "route": "POST /v1/image/generate",
-        "desc": "Text to image generation: one prompt in, one generated PNG, JPEG or WebP image (512x512) as base64, about 10 seconds",
-        "healthCheck": {
-          "body": {
-            "prompt": "a red fox sitting in a snowy forest, photograph",
-            "size": "512x512"
+        route: "POST /v1/image/generate",
+        desc: "Text to image generation: one prompt in, one generated PNG, JPEG or WebP image (512x512) as base64, about 10 seconds",
+        healthCheck: {
+          body: {
+            prompt: "a red fox sitting in a snowy forest, photograph",
+            size: "512x512"
           }
         },
-        "amount": "50000",
-        "unitType": "request",
-        "docs": "https://tools.halowerk.com/openapi.json"
+        amount: "50000",
+        unitType: "request",
+        docs: "https://tools.halowerk.com/openapi.json"
       },
       {
-        "route": "POST /v1/headers",
-        "desc": "HTTP security headers audit: HSTS, CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy with grade A-F",
-        "healthCheck": {
-          "body": {
-            "url": "https://example.com/"
+        route: "POST /v1/headers",
+        desc: "HTTP security headers audit: HSTS, CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy with grade A-F",
+        healthCheck: {
+          body: {
+            url: "https://example.com/"
           }
         },
-        "amount": "5000",
-        "unitType": "request",
-        "docs": "https://tools.halowerk.com/openapi.json"
+        amount: "5000",
+        unitType: "request",
+        docs: "https://tools.halowerk.com/openapi.json"
       },
       {
-        "route": "POST /v1/ssl/check",
-        "desc": "SSL/TLS certificate check: expiry, issuer, SANs, chain validity, hostname match, protocol and cipher",
-        "healthCheck": {
-          "body": {
-            "host": "example.com",
-            "port": 443
+        route: "POST /v1/ssl/check",
+        desc: "SSL/TLS certificate check: expiry, issuer, SANs, chain validity, hostname match, protocol and cipher",
+        healthCheck: {
+          body: {
+            host: "example.com",
+            port: 443
           }
         },
-        "amount": "5000",
-        "unitType": "request",
-        "docs": "https://tools.halowerk.com/openapi.json"
+        amount: "5000",
+        unitType: "request",
+        docs: "https://tools.halowerk.com/openapi.json"
       },
       {
-        "route": "POST /v1/dns",
-        "desc": "DNS record lookup: A, AAAA, CNAME, MX, NS, TXT, CAA or SOA",
-        "healthCheck": {
-          "body": {
-            "host": "example.com",
-            "type": "MX"
+        route: "POST /v1/dns",
+        desc: "DNS record lookup: A, AAAA, CNAME, MX, NS, TXT, CAA or SOA",
+        healthCheck: {
+          body: {
+            host: "example.com",
+            type: "MX"
           }
         },
-        "amount": "5000",
-        "unitType": "request",
-        "docs": "https://tools.halowerk.com/openapi.json"
+        amount: "5000",
+        unitType: "request",
+        docs: "https://tools.halowerk.com/openapi.json"
       },
       {
-        "route": "POST /v1/email-auth/check",
-        "desc": "Email authentication check: SPF, DMARC, DKIM and MX with anti-spoofing grade",
-        "healthCheck": {
-          "body": {
-            "domain": "example.com"
+        route: "POST /v1/email-auth/check",
+        desc: "Email authentication check: SPF, DMARC, DKIM and MX with anti-spoofing grade",
+        healthCheck: {
+          body: {
+            domain: "example.com"
           }
         },
-        "amount": "5000",
-        "unitType": "request",
-        "docs": "https://tools.halowerk.com/openapi.json"
+        amount: "5000",
+        unitType: "request",
+        docs: "https://tools.halowerk.com/openapi.json"
       },
       {
-        "route": "POST /v1/url/safety",
-        "desc": "URL safety check: phishing, malware or scam verdict with evidence",
-        "healthCheck": {
-          "body": {
-            "url": "https://example.com/"
+        route: "POST /v1/url/safety",
+        desc: "URL safety check: phishing, malware or scam verdict with evidence",
+        healthCheck: {
+          body: {
+            url: "https://example.com/"
           }
         },
-        "amount": "5000",
-        "unitType": "request",
-        "docs": "https://tools.halowerk.com/openapi.json"
+        amount: "5000",
+        unitType: "request",
+        docs: "https://tools.halowerk.com/openapi.json"
       },
       {
-        "route": "POST /v1/domain/trust",
-        "desc": "Domain trust score: age, registrar, TLS, mail setup, hosting and blocklists",
-        "healthCheck": {
-          "body": {
-            "domain": "example.com"
+        route: "POST /v1/domain/trust",
+        desc: "Domain trust score: age, registrar, TLS, mail setup, hosting and blocklists",
+        healthCheck: {
+          body: {
+            domain: "example.com"
           }
         },
-        "amount": "10000",
-        "unitType": "request",
-        "docs": "https://tools.halowerk.com/openapi.json"
+        amount: "10000",
+        unitType: "request",
+        docs: "https://tools.halowerk.com/openapi.json"
       },
       {
-        "route": "POST /v1/shop/check",
-        "desc": "Fake shop check: legal notice, terms, payment methods, returns and domain signals for an online store",
-        "healthCheck": {
-          "body": {
-            "url": "https://example.com/"
+        route: "POST /v1/shop/check",
+        desc: "Fake shop check: legal notice, terms, payment methods, returns and domain signals for an online store",
+        healthCheck: {
+          body: {
+            url: "https://example.com/"
           }
         },
-        "amount": "20000",
-        "unitType": "request",
-        "docs": "https://tools.halowerk.com/openapi.json"
+        amount: "20000",
+        unitType: "request",
+        docs: "https://tools.halowerk.com/openapi.json"
       }
     ]
   },
@@ -12449,23 +12449,6 @@ export const services: ServiceDef[] = [
         route: "POST /v1/dataset-discovery",
         desc: "Open dataset search: return European data listings with reuse terms, formats and publisher.",
         amount: "5000",
-        unitType: "request",
-      },
-      {
-        healthCheck: {
-          body: {
-            answer: "Das Unternehmen wurde 1994 gegruendet. Der Umsatz lag zuletzt bei 12 Millionen Euro.",
-            sources: [
-              {
-                id: "q1",
-                text: "Die Firma wurde im Jahr 1994 in Muenster gegruendet und beschaeftigt heute 80 Personen.",
-              },
-            ],
-          },
-        },
-        route: "POST /v1/grounding-score",
-        desc: "Check an answer sentence by sentence against the sources you supply: which statements are covered by a source, which are not, which…",
-        amount: "2000",
         unitType: "request",
       },
       {
