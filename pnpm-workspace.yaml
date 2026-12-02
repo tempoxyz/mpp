@@ -3,6 +3,7 @@ packages:
 
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
+  - '@tempoxyz/*'
   - mppx
   - viem@2.57.1
   - vocs@2.12.0

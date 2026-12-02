@@ -1,0 +1,42 @@
+---
+description: "Collect identity protocol headers for safe proxy forwarding."
+imageDescription: "Keep identity proofs out of upstream requests"
+---
+
+# `Identity.Server.headersOf` [Collect identity protocol headers]
+
+Returns the request and response header names declared by identity checks.
+
+## Usage
+
+```ts twoslash
+import * as Identity from 'mppx/identity'
+
+const verifier: Identity.Verifier = {
+  headers: { request: ['X-Identity-Proof'], response: ['Identity-Required'] },
+  verify: () => ({ status: 'missing' }),
+}
+
+const headers = Identity.Server.headersOf([verifier])
+console.log(headers.request)
+// @log: ['x-identity-proof']
+```
+
+Names are validated as HTTP field names, lowercased, and deduplicated. A proxy uses the result to strip protocol headers from upstream requests and responses.
+
+## Return type
+
+```ts
+type ReturnType = Readonly<{
+  request: readonly string[]
+  response: readonly string[]
+}>
+```
+
+## Parameters
+
+### checks
+
+- **Type:** `readonly (Identity.Verifier | Identity.PaymentCheck | undefined)[]`
+
+The route's identity verifiers and payment checks.

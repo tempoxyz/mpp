@@ -38,7 +38,7 @@ console.log(response.status)
 // @log: 200
 ```
 
-The API rejects an unpaid request with `401` or `403` and an `Identity-Attestation-Required` header, such as `phone;issuer="https://issuer.example.com"`. The prover calls `acquire` for a trusted requirement and resends once. A following `402` goes through payment as usual; paid attempts are never resent. For email, use [`EmailOtp.Client.prover`](/sdk/typescript/client/EmailOtp.prover), which wraps this prover.
+The API rejects an unpaid request with `401` or `403` and an `Identity-Attestation-Required` header, such as `phone;issuer="https://issuer.example.com"`. The prover calls `acquire` for a trusted requirement and resends once. A following `402` goes through payment as usual; after a paid `401`, a prover can refresh identity and resend once with the same Payment Credential while the Challenge remains valid. A `403` or response with a Receipt is never resent. For email, use [`EmailOtp.Client.prover`](/sdk/typescript/client/EmailOtp.prover), which wraps this prover.
 
 ### Present attestations only
 

@@ -44,7 +44,7 @@ Pair it with [`Link.Server.attestation`](/sdk/typescript/server/Link.attestation
 - Caches a token per origin in memory and attaches it to later requests, including paid retries.
 - On an unpaid `401` with `WWW-Authenticate: PrivateToken`, obtains a token and resends once. Concurrent rejections at an origin share a refresh.
 - Preserves an existing `Authorization` header. The prover replaces only rejected tokens it previously supplied, never another caller's authentication.
-- Paid attempts are never resent. A token proves Link recognizes the agent, not a personal identity or permission to pay.
+- After a paid request receives `401`, the prover can refresh the token and resend once with the same Payment Credential while its Challenge remains valid. A `403` or a response with a Receipt is never resent. A token proves Link recognizes the agent, not a personal identity or permission to pay.
 
 ## Parameters
 

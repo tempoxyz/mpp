@@ -11,9 +11,9 @@ The `charge` intent for the Tempo payment method. Requests a one-time payment fr
 
 Non-zero charges verify on-chain transfers. Zero-amount charges verify a `proof` payload signed by the client's identity key and return a Receipt without broadcasting a transaction.
 
-For non-zero charges, the client generates a Challenge-bound attribution memo and the server always verifies it. Custom top-level memos aren't supported; split transfers can still include their own memos, but every MPP attribution memo must bind to the same Challenge and realm.
+For push payments (`hash` and Zone Credentials), the primary transfer carries the Challenge-bound attribution memo. Pull (`transaction`) Credentials can pay with a plain transfer or an unrelated memo, but can't use an attribution memo for another realm or Challenge. A server memo requires pull mode.
 
-Replayed transaction hashes or proofs, concurrent claims, and settled transfers bound to a different Challenge return `403` Problem Details without a new Challenge. The error is `CredentialReplayedError`, a `VerificationFailedError` subclass with the `verification-failed` problem type. Reconcile an uncertain outcome instead of paying again.
+Replayed Credentials receive `402` with a fresh Challenge and the `invalid-challenge` problem type. Reconcile an uncertain outcome before creating another Credential.
 
 ## Usage
 
@@ -288,10 +288,10 @@ If a broadcast attempt fails before settlement completes, the server releases it
 
 ### currencies (optional)
 
-- **Type:** `readonly (string | Token)[]`
+- **Type:** `readonly Currency.Currency[]`
 - **Default:** OUSD, then USDC.e on mainnet; OUSD, then pathUSD on Moderato
 
-Ordered accepted token addresses or USD token definitions from `viem/tokens`. An explicit list replaces the defaults; `currencies: [ousd(4217).address]` accepts only OUSD on mainnet. Token definitions resolve against `chainId`; unavailable and non-USD tokens are skipped, and duplicate addresses are removed. An empty resolved list throws. Ordering controls presentation, not client selection or automatic swaps.
+Ordered accepted addresses, chain-indexed tokens such as `ousd`, or resolved tokens such as `ousd(42431)` from `viem/tokens`. An explicit list replaces the defaults. Tokens resolve on the configured chain; a resolved token only matches its own chain. Unavailable and non-USD tokens are skipped, and duplicate addresses are removed. An empty resolved list throws. Ordering controls presentation, not client selection or automatic swaps. See [`Currency`](/sdk/typescript/core/Currency).
 
 ### currency (optional, deprecated)
 
@@ -304,7 +304,7 @@ Accepts one token address. Use `currencies: [currency]` instead. Don't set both 
 - **Type:** `number`
 - **Default:** `6`
 
-Decimal places for amount parsing.
+Decimal places for address currencies; defaults to `6`. Tokens supply their own decimals. An explicit value must match every accepted token’s decimals.
 
 ### externalId (optional)
 
@@ -414,7 +414,7 @@ Set `false` only when another system enforces the aggregate sponsor budget.
 
 - **Type:** `Store.AtomicStore`
 
-Pass a store when you want replay protection for charge Credentials. A `Store` provides async key-value operations (`get`, `put`, `delete`). An `AtomicStore` extends `Store` with an atomic `update(key, fn)` method and an optional optimized `tryClaim(key, expires)` operation.
+Pass a store when you want replay protection for charge Credentials. A `Store` provides async key-value operations (`get`, `put`, `delete`). An `AtomicStore` extends `Store` with an atomic `update(key, fn)` method and an optional optimized `tryClaim(key, expires, owner)` operation. A custom store with `tryClaim` must also provide atomic `releaseClaim(key, owner)` before charge uses owned replay claims.
 
 Without a `store`, the method throws at construction when `NODE_ENV` is `production`, on multi-instance platforms (Vercel, AWS Lambda, Netlify, Fly.io, Cloud Run, Render, Railway, Heroku, Deno Deploy), and on Cloudflare Workers. Elsewhere, such as local development and tests, it warns once and falls back to an in-memory store. Pass a shared store, or `store: Store.memory()` to keep state instance-local. Charges served through `relay` need no store, since the relay enforces single use.
 
@@ -462,11 +462,18 @@ const mppx = Mppx.create({
 })
 ```
 
+### zoneCredentialGraceMs (optional)
+
+- **Type:** `number`
+- **Default:** `0`
+
+Accepts a late Zone Credential for up to this many milliseconds after Challenge expiry, only when the withdrawal settled before expiry and the Challenge advertised the grace period. The value must be from `0` through `300_000`. This option isn't compatible with `relay`.
+
 ### zones (optional)
 
 - **Type:** `number[] | true`
 
-Zone IDs whose withdrawals pay this charge, or `true` for any Zone on the Challenge's chain. The server advertises them in `methodDetails.zones` and verifies `zone` Credentials from the settlement transaction on Tempo. Zone Credentials need push mode and don't support `splits`. Each settled withdrawal's `senderTag` is claimed in `store` against replay. Zone IDs are positive integers below `421_700_000`; an explicit array must not be empty. Verification requires a successful canonical portal event and top-level `processWithdrawals` calldata with the exact recipient, token, amount, Challenge-bound memo, and `gasLimit: 0`. Bounced withdrawals are rejected. A Zone Receipt omits `payer`; `validateSender` cannot establish the private Zone payer's identity. See [private payments](/guides/private-payments).
+Zone IDs whose withdrawals pay this charge, or `true` for any Zone on the Challenge's chain. The server advertises them in `methodDetails.zones` and verifies `zone` Credentials from the settlement transaction on Tempo. Zone Credentials need push mode and don't support `splits`. Each settled withdrawal's `senderTag` is claimed in `store` against replay. Zone IDs are positive integers below `421_700_000`; an explicit array must not be empty. Verification requires a successful canonical portal event and top-level `processWithdrawals` calldata with the exact recipient, token, amount, Challenge-bound memo, and `gasLimit: 0`. Bounced withdrawals are rejected. Portal payouts are accepted only through their `zone` Credential, not a regular transaction-hash Credential. A Zone Receipt omits `payer`; `validateSender` cannot establish the private Zone payer's identity. See [private payments](/guides/private-payments).
 
 ## Request parameters
 

@@ -411,6 +411,8 @@ Payment hooks are for logging, monitoring, tracing, and request-local context. E
 
 `onChallengeReceived` runs before `onChallenge`. It can return a non-empty Credential string to override the default Credential flow. Other hooks are observers: thrown errors are ignored and don't change payment handling.
 
+`payment.response` includes `receipt` when the response carries an MPP Receipt or successful x402 settlement header. For a charge, it also includes the atomic `amount` as a decimal string and the normalized `requirement` (network, asset, amount, recipient, and splits) that the Credential paid. Read the response directly when you need its body.
+
 When a `payment.failed` observer handles a paid `5xx` response, `mppx` buffers its body up to 64 KiB or 2 seconds before invoking the hook. A cut-off body has `Mppx-Body-Truncated: true`. Native `Response` objects in payment event snapshots expose status and headers without retaining the response body; read the body from the returned response instead.
 
 <Tabs stateKey="account-source">
@@ -470,6 +472,8 @@ mppx.on('*', ({ name }) => {
 
 ## Parameters
 
+Spending options apply to `charge` Challenges only. When set, a Session or subscription Challenge fails with `PaymentLimitExceededError` before signing. See [`Budget.create`](/sdk/typescript/client/Budget.create) for a shared cap.
+
 ### acceptPaymentPolicy (optional)
 
 - **Type:** `'always' | 'same-origin' | 'never' | { origins: readonly string[] }`
@@ -520,6 +524,12 @@ Mppx.create({
 </Tab>
 </Tabs>
 
+### authorize (optional)
+
+- **Type:** `Spend.Authorize`
+
+Runs after `maxPayment` and before funders and signing. Throw to refuse payment, or return `{ commit, release }` to track settlement. Pass a `Budget.create({ total })` result to cap total spend.
+
 ### fetch (optional)
 
 - **Type:** `typeof globalThis.fetch`
@@ -568,6 +578,12 @@ const mppx = Mppx.create({
 </Tab>
 </Tabs>
 
+### funders (optional)
+
+- **Type:** `readonly Spend.Funder[]`
+
+Funding hooks run in order before Credential signing. Each receives the normalized payment requirement and request context. A thrown error releases the authorization.
+
 ### identity (optional)
 
 - **Type:** `readonly Identity.Prover[]`
@@ -586,7 +602,7 @@ type Prover = {
 
 - **`headers`:** stripped on a cross-origin redirect, like [`Identity.Headers.request`](/sdk/typescript/core/Identity.Headers).
 - **`prepare`:** runs on a `402` before the paid retry, with the selected Challenge and the identities its `Identity-Required` header lists (experimental). `prove` receives the same Challenge on the paid retry.
-- **`retry`:** inspects a rejected non-`402` response to an unpaid attempt, with the request that got it. Return headers to resend the request once with; every prover proves it again, and the paid retry carries them too. Payment credential headers are ignored. Paid attempts are never resent. Returning `true` is deprecated—return `{}`.
+- **`retry`:** inspects a rejected non-`402` response to an unpaid attempt, with the request that got it. Return headers to resend the request once with; every prover proves it again, and the paid retry carries them too. Payment credential headers are ignored. After a paid `401`, a prover can refresh identity and resend once with the same Payment Credential while the Challenge remains valid. A `403` or response with a Receipt is never resent. Returning `true` is deprecated—return `{}`.
 
 :::code-group
 
@@ -596,14 +612,13 @@ import * as WebBotAuth from 'mppx/extensions/identity/web-bot-auth'
 import type { Account } from 'viem'
 
 declare const account: Account
-declare const botPrivateKey: CryptoKey
+declare const botKeys: CryptoKeyPair
 
 const client = Mppx.create({
   // [!code hl:start]
   identity: [
     WebBotAuth.Client.prover({
-      key: botPrivateKey,
-      keyId: process.env.WEB_BOT_AUTH_KEY_ID!,
+      key: botKeys,
       scope: ['https://api.example.com'],
       signatureAgent: process.env.WEB_BOT_AUTH_DIRECTORY!,
     }),
@@ -620,14 +635,14 @@ import * as Tap from 'mppx/extensions/identity/tap'
 import type { Account } from 'viem'
 
 declare const account: Account
-declare const agentPrivateKey: CryptoKey
+declare const agentKeys: CryptoKeyPair
 
 const client = Mppx.create({
   // [!code hl:start]
   identity: [
     Tap.Client.prover({
       intent: 'payment',
-      key: agentPrivateKey,
+      key: agentKeys,
       keyId: 'agent-provider-key-1',
       scope: ['https://merchant.example'],
     }),
@@ -639,6 +654,12 @@ const client = Mppx.create({
 ```
 
 :::
+
+### maxPayment (optional)
+
+- **Type:** `Spend.Money | readonly Spend.AssetLimit[]`
+
+Caps each payment. Use `{ currency: 'USD', value: '0.50' }` for trusted token values or `{ amount, asset, network }` entries for atomic asset limits. Unrecognized assets are refused.
 
 ### methods
 
@@ -687,9 +708,9 @@ const mppx = Mppx.create({
 
 ### onChallenge (optional)
 
-- **Type:** `(challenge: Challenge, helpers: { createCredential: (context?) => Promise<string> }) => Promise<string | undefined>`
+- **Type:** `(challenge: Challenge, helpers: { createCredential: (context?) => Promise<string> }) => Promise<string | false | undefined>`
 
-Called when a `402` Challenge is received, before Credential creation. Return a Credential string to use it directly, or `undefined` to fall back to the default Credential flow.
+Called when a `402` Challenge is received, before Credential creation. Return a Credential string to use it directly, `false` to decline payment, or `undefined` to fall back to the default Credential flow. Spending limits also apply to returned Credentials.
 
 <Tabs stateKey="account-source">
 <Tab title="Accounts SDK">
@@ -935,6 +956,12 @@ const mppx = Mppx.create({
 
 </Tab>
 </Tabs>
+
+### tokens (optional)
+
+- **Type:** `readonly Spend.Token[]`
+
+Additional `viem/tokens` tokens whose currency and decimals the client trusts for currency limits. Tempo's built-in stablecoins are already known.
 
 ### trustedTempoProofRealms (optional)
 

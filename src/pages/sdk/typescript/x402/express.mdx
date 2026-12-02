@@ -46,7 +46,7 @@ app.get('/api/data', (_request, response) => {
 })
 ```
 
-The wrapper leaves x402 response buffering, hooks, handler cancellation, verification, and settlement with the official adapter. A request containing both an MPP Credential and an x402 payment signature returns `400`.
+The wrapper leaves x402 response buffering, hooks, handler cancellation, verification, and settlement with the official adapter. A request containing both an MPP Credential and an x402 payment signature returns `400`. A compatible Solana `exact` requirement also offers `solana/charge`; clients use `@solana/mpp`'s `solana.charge`, and the route's x402 facilitator verifies and settles the partially signed transfer as fee payer.
 
 ## Return type
 

@@ -348,6 +348,78 @@ describe("parseLink", () => {
         entrypoint: "x402/mcp",
       });
     });
+
+    it.each([
+      ["Erc8004", "client", "prover", "Client", "erc8004", false],
+      ["Link", "server", "tokenVerifier", "Server", "link", false],
+      ["Persona", "server", "paymentCheck", "Server", "persona", true],
+      ["Poppy", "client", "prover", "Client", "poppy", false],
+      ["TempoId", "server", "create", "Server", "tempo", false],
+      ["World", "client", "prover", "Client", "world", false],
+    ])("maps %s %s docs to the identity extension entrypoint", (name, area, member, namespace, extension, docsOnly) => {
+      const link = `/sdk/typescript/${area}/${name}.${member}`;
+      expect(parseLink(link, prefix)).toEqual<SidebarReference>({
+        link,
+        area,
+        namespace,
+        member,
+        entrypoint: `extensions/identity/${extension}`,
+        docsOnly,
+      });
+    });
+
+    it.each([
+      ["Identity.SigningKey", "Identity", "SigningKey", "identity"],
+      ["Identity.Verifier", "Identity", "Verifier", "identity"],
+      ["Link.Types", "Link", "Types", "extensions/identity/link"],
+      ["Persona.Types", "Persona", "Types", "extensions/identity/persona"],
+      ["Discovery.Types", "Discovery", "Types", "discovery"],
+    ])("maps %s as a type-only page", (path, namespace, member, entrypoint) => {
+      const link = `/sdk/typescript/core/${path}`;
+      expect(parseLink(link, prefix)).toEqual<SidebarReference>({
+        link,
+        area: "core",
+        namespace,
+        member,
+        entrypoint,
+        docsOnly: true,
+      });
+    });
+
+    it.each([
+      ["Identity.Server.headersOf", "Server", "headersOf", "identity"],
+      [
+        "TempoId.Issuer.create",
+        "Issuer",
+        "create",
+        "extensions/identity/tempo",
+      ],
+      ["World.Issuer.create", "Issuer", "create", "extensions/identity/world"],
+    ])("maps nested export %s", (path, namespace, member, entrypoint) => {
+      const link = `/sdk/typescript/core/${path}`;
+      expect(parseLink(link, prefix)).toEqual<SidebarReference>({
+        link,
+        area: "core",
+        namespace,
+        member,
+        entrypoint,
+        docsOnly: false,
+      });
+    });
+
+    it.each([
+      ["assets", "assets"],
+      ["Siwx", "Siwx"],
+    ])("maps x402/%s to the x402 export", (path, member) => {
+      const link = `/sdk/typescript/x402/${path}`;
+      expect(parseLink(link, prefix)).toEqual<SidebarReference>({
+        link,
+        area: "x402",
+        namespace: "x402",
+        member,
+        entrypoint: "x402",
+      });
+    });
   });
 
   describe("top-level links (default to core)", () => {

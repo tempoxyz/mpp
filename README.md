@@ -21,7 +21,7 @@ The open protocol for machine-to-machine payments.
 [![IETF Spec](https://img.shields.io/badge/IETF-Spec-blue)](https://datatracker.ietf.org/doc/draft-httpauth-payment/)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue)](LICENSE-MIT)
 
-[MPP](https://mpp.dev), the Machine Payments Protocol, is an open standard for machine-to-machine payments co-authored by [Tempo](https://tempo.xyz) and [Stripe](https://stripe.com). Its core is published as an [IETF Specification](https://datatracker.ietf.org/doc/draft-httpauth-payment/). Paid HTTP services typically require API keys, billing accounts, or checkout flows to be set up before a client can make a request. MPP lets agents, apps, and people pay inline with the request through an [HTTP `402 Payment Required` flow](https://mpp.dev/protocol/http-402). Common use cases include agentic payments, usage-based billing, and machine-to-machine commerce.
+[MPP](https://mpp.dev), the Machine Payments Protocol, is an open standard for machine-to-machine payments co-authored by [Tempo](https://tempo.com) and [Stripe](https://stripe.com). Its core is published as an [IETF Specification](https://datatracker.ietf.org/doc/draft-httpauth-payment/). Paid HTTP services typically require API keys, billing accounts, or checkout flows to be set up before a client can make a request. MPP lets agents, apps, and people pay inline with the request through an [HTTP `402 Payment Required` flow](https://mpp.dev/protocol/http-402). Common use cases include agentic payments, usage-based billing, and machine-to-machine commerce.
 
 You can get started today by reading the [protocol overview](https://mpp.dev/protocol), jumping straight to the [quickstart](https://mpp.dev/quickstart), or exploring the [SDKs](https://mpp.dev/sdk).
 
@@ -173,3 +173,9 @@ shall be dual licensed as above, without any additional terms or conditions.
 ## Generated Markdown
 
 See [Maintaining generated Markdown](./MARKDOWN.md) for component renderers, validation modes, temporary overrides, and deployment verification.
+
+## Worker metrics
+
+The Worker sends application metrics through its account's `METRICS_STREAM`
+binding with `@tempoxyz/cfwm`. Logpush handles batches that exhaust Pipeline
+retries and preserves legacy logging in environments without the binding.

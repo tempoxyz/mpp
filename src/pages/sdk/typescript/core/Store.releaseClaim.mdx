@@ -1,0 +1,49 @@
+---
+description: "Release an expiring replay claim only when you own it."
+imageDescription: "Release replay claims safely"
+---
+
+# `Store.releaseClaim` [Release an owned replay claim]
+
+Releases a replay claim only when its owner matches.
+
+## Usage
+
+```ts twoslash
+import { Store } from 'mppx'
+
+const store = Store.memory()
+const key = 'request:abc123'
+const owner = 'attempt-1'
+
+const claimed = await Store.tryClaim(store, key, Date.now() + 60_000, owner)
+if (claimed) await Store.releaseClaim(store, key, owner)
+```
+
+An owner mismatch leaves the claim intact. A custom store with a native `tryClaim` must also implement atomic `releaseClaim(key, owner)` before it handles owned claims.
+
+## Return type
+
+```ts
+type ReturnType = Promise<void>
+```
+
+## Parameters
+
+### key
+
+- **Type:** `string`
+
+Replay key to release.
+
+### owner
+
+- **Type:** `string`
+
+Owner recorded when the claim was created.
+
+### store
+
+- **Type:** `Store.AtomicStore`
+
+Store containing the claim.
