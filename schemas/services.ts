@@ -11278,6 +11278,79 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Legible MPP ──────────────────────────────────────────────────────────
+  {
+    id: "legible-mpp",
+    name: "Legible MPP",
+    url: "https://legible-check.ezealfa.workers.dev",
+    serviceUrl: "https://legible-mpp.ezealfa.workers.dev",
+    description:
+      "Edge data, token security, and market intelligence API on Cloudflare Workers: convert public webpages to LLM Markdown, run Base ERC-20 bytecode and DEX liquidity audits, fetch live DeFiLlama pool yields, inspect Polymarket odds, and preflight HTTP 402 endpoints.",
+    categories: ["data", "blockchain", "web"],
+    integration: "first-party",
+    tags: ["markdown", "defi", "token-audit", "polymarket", "x402", "base"],
+    status: "active",
+    docs: {
+      homepage: "https://legible-mpp.ezealfa.workers.dev",
+      llmsTxt: "https://legible-mpp.ezealfa.workers.dev/llms.txt",
+      apiReference: "https://legible-mpp.ezealfa.workers.dev/openapi.json",
+    },
+    provider: {
+      name: "Alfarus",
+      url: "https://legible-check.ezealfa.workers.dev",
+    },
+    realm: "legible-mpp.ezealfa.workers.dev",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/v1/markdown?url=https://example.com",
+        },
+        route: "GET /v1/markdown",
+        desc: "Convert any public webpage to clean LLM-ready Markdown",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/v1/token-audit?chain=base&token=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        },
+        route: "GET /v1/token-audit",
+        desc: "Deterministic ERC-20 bytecode powers, proxy status, and DEX liquidity audit",
+        amount: "15000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/v1/defi-yields?chain=Base&min_tvl=1000000",
+        },
+        route: "GET /v1/defi-yields",
+        desc: "Live DeFiLlama yield pools filtered by chain and minimum TVL",
+        amount: "15000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/v1/polymarket?limit=5",
+        },
+        route: "GET /v1/polymarket",
+        desc: "Active Polymarket prediction market events and live outcome odds",
+        amount: "15000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/v1/x402-preflight?url=https://legible-check.ezealfa.workers.dev/evm/gas",
+        },
+        route: "GET /v1/x402-preflight",
+        desc: "Inspect HTTP 402 payment requirements and recipient details for any public endpoint",
+        amount: "15000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
