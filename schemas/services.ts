@@ -11278,6 +11278,39 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── PA LogiQ ───────────────────────────────────────────────────────────
+  {
+    id: "pa-logiq",
+    name: "PA LogiQ",
+    url: "https://www.palogiq.com",
+    serviceUrl: "https://www.palogiq.com",
+    description:
+      "Prior authorization answers for US healthcare, every specialty: whether a procedure, imaging study, equipment, lab or medical-benefit drug needs prior auth for a specific payer and plan, who reviews it, and the cited payer document. Deterministic rules, no patient data.",
+
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["healthcare", "prior-authorization", "insurance", "payer-rules", "cpt", "hcpcs", "mcp"],
+    docs: {
+      homepage: "https://www.palogiq.com/developers/",
+      llmsTxt: "https://www.palogiq.com/llms.txt",
+    },
+    provider: { name: "Avectic", url: "https://avectic.com" },
+    realm: "www.palogiq.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/api/answer?tool=check_prior_auth_requirement",
+          body: { payer: "bcbsm", product: "Medicare Plus Blue", cpt_codes: ["63030"], site_of_service: "hospital_outpatient", service_date: "2026-12-15" },
+        },
+        route: "POST /api/answer",
+        desc: "One prior authorization answer. Pass ?tool=check_prior_auth_requirement (procedures and imaging), check_injection_authorization (spine and pain injections) or check_drug_prior_auth (infusion and injectable drugs), with the same JSON arguments as the PA LogiQ MCP tool. Refusals and answers that only ask for a missing detail are free.",
+        amount: "200",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
