@@ -48,3 +48,8 @@ overrides:
   "remark-mdx-frontmatter>toml": ^5.0.1
   # The latest @vercel/cli-config (via @vercel/blob > @vercel/oidc) still pins vulnerable zod 4.1.11.
   "@vercel/cli-config>zod": ^4.6.6
+  # Miniflare, @cloudflare/vite-plugin and viem pin affected ws releases. Remove each
+  # override when that package requires a patched version (GHSA-37g9-w4hg-h9qr).
+  'miniflare>ws@>=8.0.0 <8.23.0': 8.23.0
+  '@cloudflare/vite-plugin>ws@>=8.0.0 <8.23.0': 8.23.0
+  'viem>ws@>=8.0.0 <8.23.0': 8.23.0
