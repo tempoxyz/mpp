@@ -2245,6 +2245,55 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Glue ───────────────────────────────────────────────────────────────
+  {
+    id: "glue",
+    name: "Glue",
+    url: "https://glue.figtracer.com",
+    serviceUrl: "https://glue.figtracer.com",
+    description:
+      "Native gas for agent wallets. Pay on Tempo and receive native ETH on Base, Ethereum, Arbitrum, Optimism or Robinhood, or TRX on Tron, through Relay. Sepolia test ETH is also available.",
+    icon: "https://glue.figtracer.com/icon.png",
+    categories: ["blockchain"],
+    integration: "first-party",
+    tags: ["gas", "refuel", "bridge", "eth", "tron", "testnet"],
+    status: "active",
+    docs: {
+      homepage: "https://glue.figtracer.com",
+      llmsTxt: "https://glue.figtracer.com/llms.txt",
+      apiReference: "https://glue.figtracer.com/openapi.json",
+    },
+    provider: { name: "Glue", url: "https://glue.figtracer.com" },
+    realm: "glue.figtracer.com",
+    intent: "charge",
+    // Glue's offers accept these three TIP-20 tokens; the request body selects one.
+    payments: [
+      TEMPO_PAYMENT,
+      { method: "tempo", currency: pathusd(4217).address, decimals: 6 },
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        // An unpaid offer still creates an order, so the route is never probed.
+        healthCheck: false,
+        route: "POST /api/refuel",
+        desc: "Buy native gas on another chain",
+        dynamic: true,
+        amountHint: "Caller-chosen spend; route minimums start near $0.25",
+        unitType: "request",
+        docs: "https://glue.figtracer.com/llms.txt",
+      },
+      {
+        healthCheck: {
+          path: "/api/status?requestId=0x0000000000000000000000000000000000000000000000000000000000000001&chainId=8453&recipient=0x0000000000000000000000000000000000000001",
+        },
+        route: "GET /api/status",
+        desc: "Check destination delivery for an order",
+        docs: "https://glue.figtracer.com/llms.txt",
+      },
+    ],
+  },
+
   // ── GovLaws ────────────────────────────────────────────────────────────
   {
     id: "govlaws",
