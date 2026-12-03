@@ -81,7 +81,7 @@
     "unplugin-icons": "^23.0.1",
     "vite": "^8.3.4",
     "vite-plugin-mkcert": "^2.0.0",
-    "vitest": "^4.1.12",
+    "vitest": "^5.1.1",
     "yaml": "^2.9.0"
   },
   "packageManager": "pnpm@10.34.9",
