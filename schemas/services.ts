@@ -4500,17 +4500,13 @@ export const services: ServiceDef[] = [
       {
         amount: "5000",
         desc: "Compare payment offers and response readiness for a public HTTPS GET URL",
-        healthCheck: {
-          path: "/commerce/payment-offer-preflight?url=https%3A%2F%2Fagents.samedaydesk.com%2Fdefi%2Fmorpho-position%3Faddress%3D0x8ee9c15c3e5332cbc6ef39a2bb036c63c6549b6e",
-        },
+        healthCheck: false,
         route: "GET /commerce/payment-offer-preflight",
       },
       {
         amount: "10000",
         desc: "Audit an exact seller route against buyer-required response fields",
-        healthCheck: {
-          path: "/commerce/seller-integrity-audit?method=GET&origin=https%3A%2F%2Fagents.samedaydesk.com&requireBazaar=true&requiredPaths=decision%2Coffers&route=%2Fcommerce%2Fpayment-offer-preflight",
-        },
+        healthCheck: false,
         route: "GET /commerce/seller-integrity-audit",
       },
     ],
