@@ -11285,7 +11285,7 @@ export const services: ServiceDef[] = [
     url: "https://www.palogiq.com",
     serviceUrl: "https://www.palogiq.com",
     description:
-      "Prior authorization answers for US specialty care: whether a procedure, spine or pain injection, or medical-benefit drug needs prior auth for a specific payer and plan, who reviews it, and the cited payer document. Deterministic rules, no patient data.",
+      "Prior authorization answers for US healthcare, every specialty: whether a procedure, imaging study, equipment, lab or medical-benefit drug needs prior auth for a specific payer and plan, who reviews it, and the cited payer document. Deterministic rules, no patient data.",
 
     categories: ["data"],
     integration: "first-party",
