@@ -63,6 +63,8 @@ export default defineConfig(({ mode }) => {
         : []),
     ],
     test: {
+      // Node 25+ defines its own localStorage, which hides the DOM test environment's.
+      execArgv: ["--no-experimental-webstorage"],
       exclude: [
         ...configDefaults.exclude,
         "e2e/**",
