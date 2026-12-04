@@ -4677,6 +4677,89 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── PeopleSearch.im ────────────────────────────────────────────────────
+  {
+    id: "peoplesearch",
+    name: "PeopleSearch.im",
+    url: "https://peoplesearch.im",
+    serviceUrl: "https://peoplesearch.im",
+    description:
+      "B2B people search and verified work emails, paid per call with no account or API key: find professionals by plain-English query or exact filters, find and SMTP-verify a work email from a name and company or a LinkedIn URL, enrich LinkedIn profiles and company pages, and check any email's deliverability.",
+
+    icon: "https://peoplesearch.im/brand/icon.svg",
+    categories: ["data", "search"],
+    integration: "first-party",
+    tags: [
+      "people-search",
+      "email-finder",
+      "email-verification",
+      "linkedin",
+      "b2b-data",
+      "enrichment",
+      "lead-generation",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://peoplesearch.im/developers",
+      llmsTxt: "https://peoplesearch.im/llms.txt",
+      apiReference: "https://peoplesearch.im/openapi.json",
+    },
+    provider: { name: "PeopleSearch.im", url: "https://peoplesearch.im" },
+    realm: "peoplesearch.im",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /api/pay/people-search",
+        desc: "Search people by plain-English query or exact filters: up to 5 full profiles plus the true match count",
+        amount: "30000",
+        unitType: "request",
+        docs: "https://peoplesearch.im/openapi.json",
+        healthCheck: { body: {} },
+      },
+      {
+        route: "POST /api/pay/work-email",
+        desc: "Find and SMTP-verify a work email from first name, last name and company name or domain",
+        amount: "30000",
+        unitType: "request",
+        docs: "https://peoplesearch.im/openapi.json",
+        healthCheck: { body: {} },
+      },
+      {
+        route: "POST /api/pay/linkedin-email",
+        desc: "LinkedIn profile URL to current role, company and verified work email",
+        amount: "50000",
+        unitType: "request",
+        docs: "https://peoplesearch.im/openapi.json",
+        healthCheck: { body: {} },
+      },
+      {
+        route: "POST /api/pay/linkedin-profile",
+        desc: "Full structured LinkedIn profile by profile URL, or by name and company",
+        amount: "50000",
+        unitType: "request",
+        docs: "https://peoplesearch.im/openapi.json",
+        healthCheck: { body: {} },
+      },
+      {
+        route: "POST /api/pay/company-lookup",
+        desc: "Company details (headcount, headquarters, industry, website) from a LinkedIn company URL",
+        amount: "20000",
+        unitType: "request",
+        docs: "https://peoplesearch.im/openapi.json",
+        healthCheck: { body: {} },
+      },
+      {
+        route: "POST /api/pay/email-verify",
+        desc: "Real-time MX, SMTP, disposable and catch-all verification of any email address",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://peoplesearch.im/openapi.json",
+        healthCheck: { body: {} },
+      },
+    ],
+  },
+
   // =========================================================================
   // Locus — Pay-per-use API proxy (paywithlocus.com)
   //
