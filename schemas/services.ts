@@ -11327,6 +11327,236 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // Suprsonic
+  {
+    id: "suprsonic",
+    name: "Suprsonic",
+    url: "https://suprsonic.ai",
+    serviceUrl: "https://suprsonic.ai",
+    description:
+      "Unified pay-per-call API for AI agents: live web search, JS-rendered web scraping, website screenshots, structured document extraction, AI image generation, text-to-speech, background removal, domain pricing, email and phone verification, work email finding, profile and company enrichment, video metadata, cited web research, and site intelligence. No API key or subscription required.",
+    icon: "https://suprsonic.ai/images/suprsonic/suprsonic_orb_icon.png",
+    categories: ["search", "web", "data", "ai"],
+    integration: "first-party",
+    tags: [
+      "search",
+      "serp",
+      "scraping",
+      "screenshot",
+      "email-verification",
+      "enrichment",
+      "site-intel",
+      "x402",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://suprsonic.ai/pay-per-call",
+      llmsTxt: "https://suprsonic.ai/llms.txt",
+      apiReference: "https://suprsonic.ai/openapi.json",
+    },
+    provider: { name: "Suprsonic", url: "https://suprsonic.ai" },
+    realm: "suprsonic.ai",
+    intent: "charge",
+    payments: [
+      TEMPO_PAYMENT,
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: { query: "Stripe Machine Payments Protocol", mode: "serp", num_results: 5 },
+        },
+        route: "POST /api/pay/search",
+        desc: "Live web search with Google SERP results or cited AI synthesis",
+        amount: "20000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/search",
+      },
+      {
+        healthCheck: {
+          body: { url: "https://stripe.com/pricing", mode: "fast", output: "markdown" },
+        },
+        route: "POST /api/pay/scrape",
+        desc: "Extract clean LLM-ready Markdown or HTML from any public URL",
+        amount: "20000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/scrape",
+      },
+      {
+        healthCheck: {
+          body: { url: "https://stripe.com", width: 1280, height: 720, format: "png" },
+        },
+        route: "POST /api/pay/screenshot",
+        desc: "Capture a rendered PNG, JPG, or WebP screenshot of any public webpage",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/screenshot",
+      },
+      {
+        healthCheck: {
+          body: { email: "support@suprsonic.ai" },
+        },
+        route: "POST /api/pay/email-verify",
+        desc: "Real-time email deliverability, MX, and disposable-domain verification",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/email-verify",
+      },
+      {
+        healthCheck: {
+          body: { first_name: "Patrick", last_name: "Collison", domain: "stripe.com" },
+        },
+        route: "POST /api/pay/emails",
+        desc: "Find a verified work email address from name and company domain",
+        amount: "30000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/emails",
+      },
+      {
+        healthCheck: {
+          body: { first_name: "Satya", last_name: "Nadella", company: "Microsoft" },
+        },
+        route: "POST /api/pay/profiles",
+        desc: "Enrich a professional profile from LinkedIn URL or name and company",
+        amount: "40000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/profiles",
+      },
+      {
+        healthCheck: {
+          body: { domain: "stripe.com" },
+        },
+        route: "POST /api/pay/companies",
+        desc: "Enrich a company with firmographics, headcount, brand assets, and summary",
+        amount: "30000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/companies",
+      },
+      {
+        healthCheck: {
+          body: { domain: "stripe.com", mode: "overview" },
+        },
+        route: "POST /api/pay/site-intel",
+        desc: "Inspect any domain tech stack, DNS records, WHOIS, and security headers",
+        amount: "20000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/site-intel",
+      },
+      {
+        healthCheck: {
+          body: {
+            url: "https://stripe.com/pricing",
+            extraction_prompt:
+              "Extract the standard online card processing percentage and fixed per-transaction fee in USD",
+          },
+        },
+        route: "POST /api/pay/documents",
+        desc: "Extract structured JSON fields from any public webpage URL or raw text",
+        amount: "40000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/documents",
+      },
+      {
+        healthCheck: {
+          body: {
+            prompt:
+              "Editorial photograph of a clean minimalist developer desk with a laptop showing API latency graphs in morning window light",
+            aspect_ratio: "16:9",
+            image_size: "512px",
+          },
+        },
+        route: "POST /api/pay/images",
+        desc: "Generate editorial-quality PNG images from a text prompt (512px or 1K)",
+        amount: "40000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/images",
+      },
+      {
+        healthCheck: {
+          body: {
+            text: "Suprsonic gives AI agents unified search, web scraping, and enrichment through one pay-per-call API.",
+          },
+        },
+        route: "POST /api/pay/tts",
+        desc: "Convert up to 1,000 characters of text into natural spoken audio",
+        amount: "30000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/tts",
+      },
+      {
+        healthCheck: {
+          body: {
+            image_url:
+              "https://raw.githubusercontent.com/O-mega-Enterprise/suprsonic-mcp/main/icon.png",
+            size: "auto",
+            format: "png",
+          },
+        },
+        route: "POST /api/pay/bg-remove",
+        desc: "Remove the background from any public image URL, returning a transparent cutout",
+        amount: "20000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/bg-remove",
+      },
+      {
+        healthCheck: {
+          body: {
+            mode: "check-availability",
+            domains: ["suprsonic.ai", "suprsonic-agent-pay-demo.com"],
+          },
+        },
+        route: "POST /api/pay/domains",
+        desc: "Check real-time domain availability and exact TLD registration prices",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/domains",
+      },
+      {
+        healthCheck: {
+          body: { number: "+16502530000" },
+        },
+        route: "POST /api/pay/phone-verify",
+        desc: "Verify international phone number validity, line type, carrier, and country",
+        amount: "20000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/phone-verify",
+      },
+      {
+        healthCheck: {
+          body: { url: "https://www.youtube.com/watch?v=jNQXAC9IVRw" },
+        },
+        route: "POST /api/pay/video-info",
+        desc: "Extract title, duration, views, author, formats, and captions from 1,000+ video sites",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/video-info",
+      },
+      {
+        healthCheck: {
+          body: {
+            query: "How does HTTP 402 Machine Payments Protocol work with USDC?",
+            depth: "standard",
+            max_sources: 5,
+          },
+        },
+        route: "POST /api/pay/research",
+        desc: "Run multi-step live web research and return a structured cited synthesis report",
+        amount: "90000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/research",
+      },
+      {
+        route: "GET /api/pay",
+        desc: "Free catalog listing all 16 pay-per-call Suprsonic capabilities and fixed USD prices",
+        docs: "https://suprsonic.ai/pay-per-call",
+      },
+    ],
+  },
 ];
 
 export {
