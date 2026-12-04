@@ -11327,6 +11327,133 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // Suprsonic
+  {
+    id: "suprsonic",
+    name: "Suprsonic",
+    url: "https://suprsonic.ai",
+    serviceUrl: "https://suprsonic.ai",
+    description:
+      "Unified pay-per-call API for AI agents: live web search (Google SERP and AI synthesis), JS-rendered web scraping, website screenshots, email verification, work email finding, profile and company enrichment, and site intelligence. No API key or subscription required.",
+    icon: "https://suprsonic.ai/images/suprsonic/suprsonic_orb_icon.png",
+    categories: ["search", "web", "data", "ai"],
+    integration: "first-party",
+    tags: [
+      "search",
+      "serp",
+      "scraping",
+      "screenshot",
+      "email-verification",
+      "enrichment",
+      "site-intel",
+      "x402",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://suprsonic.ai/pay-per-call",
+      llmsTxt: "https://suprsonic.ai/llms.txt",
+      apiReference: "https://suprsonic.ai/openapi.json",
+    },
+    provider: { name: "Suprsonic", url: "https://suprsonic.ai" },
+    realm: "suprsonic.ai",
+    intent: "charge",
+    payments: [
+      TEMPO_PAYMENT,
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: { query: "Stripe Machine Payments Protocol", mode: "serp", num_results: 5 },
+        },
+        route: "POST /api/pay/search",
+        desc: "Live web search with Google SERP results or cited AI synthesis",
+        amount: "20000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/search",
+      },
+      {
+        healthCheck: {
+          body: { url: "https://example.com", mode: "fast", output: "markdown" },
+        },
+        route: "POST /api/pay/scrape",
+        desc: "Extract clean LLM-ready Markdown or HTML from any public URL",
+        amount: "20000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/scrape",
+      },
+      {
+        healthCheck: {
+          body: { url: "https://example.com", width: 1280, height: 720, format: "png" },
+        },
+        route: "POST /api/pay/screenshot",
+        desc: "Capture a rendered PNG, JPG, or WebP screenshot of any public webpage",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/screenshot",
+      },
+      {
+        healthCheck: {
+          body: { email: "support@suprsonic.ai" },
+        },
+        route: "POST /api/pay/email-verify",
+        desc: "Real-time email deliverability, MX, and disposable-domain verification",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/email-verify",
+      },
+      {
+        healthCheck: {
+          body: { first_name: "Patrick", last_name: "Collison", domain: "stripe.com" },
+        },
+        route: "POST /api/pay/emails",
+        desc: "Find a verified work email address from name and company domain",
+        amount: "30000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/emails",
+      },
+      {
+        healthCheck: {
+          body: { first_name: "Satya", last_name: "Nadella", company: "Microsoft" },
+        },
+        route: "POST /api/pay/profiles",
+        desc: "Enrich a professional profile from LinkedIn URL or name and company",
+        amount: "40000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/profiles",
+      },
+      {
+        healthCheck: {
+          body: { domain: "stripe.com" },
+        },
+        route: "POST /api/pay/companies",
+        desc: "Enrich a company with firmographics, headcount, brand assets, and summary",
+        amount: "30000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/companies",
+      },
+      {
+        healthCheck: {
+          body: { domain: "stripe.com", mode: "overview" },
+        },
+        route: "POST /api/pay/site-intel",
+        desc: "Inspect any domain tech stack, DNS records, WHOIS, and security headers",
+        amount: "20000",
+        unitType: "request",
+        docs: "https://suprsonic.ai/apis/site-intel",
+      },
+      {
+        route: "GET /api/pay",
+        desc: "Free catalog listing all pay-per-call Suprsonic capabilities and fixed USD prices",
+        docs: "https://suprsonic.ai/pay-per-call",
+      },
+    ],
+  },
 ];
 
 export {
