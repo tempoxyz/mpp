@@ -1313,6 +1313,51 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── AgentNative ────────────────────────────────────────────────────────
+  {
+    id: "agentnative",
+    name: "AgentNative Data Exchange",
+    url: "https://dennery.ai/agentnative",
+    serviceUrl: "https://agentnative.dennery.ai",
+    description:
+      "Query data in small pieces: SEC insider trades, 8-K events, CFTC positions, Treasury auctions, recalls, sanctions lists, CPI. Free samples; USD 0.01 query fee for filtered or sorted results.",
+    icon: "https://dennery.ai/favicon.svg",
+    categories: ["data", "search"],
+    integration: "first-party",
+    tags: [
+      "data-exchange",
+      "sec-filings",
+      "insider-trades",
+      "recalls",
+      "sanctions",
+      "treasury",
+      "cftc",
+      "provenance",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://dennery.ai/agentnative",
+      llmsTxt: "https://agentnative.dennery.ai/llms.txt",
+      apiReference: "https://agentnative.dennery.ai/openapi.json",
+    },
+    provider: { name: "Cazimedia LLC", url: "https://cazimedia.com" },
+    realm: "agentnative.dennery.ai",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /v1/purchases/charge",
+        desc: "Query fee for one filtered or sorted result page of a dataset (body: dataset_id, where, order_by, select, top)",
+        amount: "10000",
+        unitType: "request",
+        healthCheck: {
+          path: "/v1/purchases/charge",
+          body: { dataset_id: "core-us-treasury-auctions" },
+        },
+      },
+    ],
+  },
+
   // ── RecallRadar ───────────────────────────────────────────────────────
   {
     id: "recallradar",
