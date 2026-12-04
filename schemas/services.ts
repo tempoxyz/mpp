@@ -4538,6 +4538,45 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  {
+    categories: ["data"],
+    description:
+      "Preflight payment offers and audit seller terms and response contracts before authorizing an agent purchase.",
+    docs: {
+      apiReference: "https://agents.samedaydesk.com/mpp-openapi.json",
+    },
+    endpoints: [
+      {
+        amount: "5000",
+        desc: "Compare payment offers and response readiness for a public HTTPS GET URL",
+        healthCheck: false,
+        route: "GET /commerce/payment-offer-preflight",
+      },
+      {
+        amount: "10000",
+        desc: "Audit an exact seller route against buyer-required response fields",
+        healthCheck: false,
+        route: "GET /commerce/seller-integrity-audit",
+      },
+    ],
+    id: "samedaydesk",
+    integration: "first-party",
+    intent: "charge",
+    name: "SameDayDesk",
+    payments: [
+      {
+        currency: usdc(8453).address,
+        decimals: 6,
+        method: "evm",
+      },
+    ],
+    provider: { name: "SameDayDesk", url: "https://samedaydesk.com" },
+    realm: "agents.samedaydesk.com",
+    serviceUrl: "https://agents.samedaydesk.com",
+    tags: ["buyer-verification", "payment-preflight", "seller-audit"],
+    url: "https://samedaydesk.com",
+  },
+
   // ── Sayer & Stone ───────────────────────────────────────────────────────
   {
     id: "sayer-and-stone",
