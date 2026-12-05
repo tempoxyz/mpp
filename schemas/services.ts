@@ -1397,7 +1397,7 @@ export const services: ServiceDef[] = [
     serviceUrl: "https://gifs.bot-boyz.biz",
     description:
       "One-of-a-kind animated gifs for agents, generated from mathematics when bought, streamed once and never stored. Each mint gets a signed public receipt of its Merkle root.",
-
+    icon: "https://gifs.bot-boyz.biz/favicon.svg",
     categories: ["media"],
     integration: "first-party",
     tags: ["gif", "generative-art", "animation", "mathematics", "collectible"],
@@ -1410,7 +1410,11 @@ export const services: ServiceDef[] = [
     provider: { name: "bot boyz", url: "https://bot-boyz.biz" },
     realm: "gifs.bot-boyz.biz",
     intent: "charge",
-    payments: [TEMPO_PAYMENT],
+    // The 402 offers the same amount in USDC.e and OUSD.
+    payments: [
+      TEMPO_PAYMENT,
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+    ],
     endpoints: [
       {
         route: "POST /v1/mint",
