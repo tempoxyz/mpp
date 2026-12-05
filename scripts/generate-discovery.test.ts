@@ -427,6 +427,46 @@ describe("buildCatalog", () => {
   const catalog = buildCatalog(services, mppProxyServices, snapshot);
   const byId = new Map(catalog.map((service) => [service.id, service]));
 
+  it("publishes Phantom Pipe's fixed and dynamic Tempo charges in OUSD", () => {
+    const phantomPipe = byId.get("phantompipe");
+    expect(phantomPipe).toMatchObject({
+      integration: "first-party",
+      methods: {
+        tempo: {
+          assets: ["0x20c0000000000000000000006a37DA5C996874BE"],
+          intents: ["charge"],
+        },
+      },
+    });
+    const endpoints = phantomPipe?.endpoints as Array<{
+      method: string;
+      path: string;
+      payment: Record<string, unknown>;
+    }>;
+    expect(
+      endpoints.filter(({ payment }) => payment.amount === "1500"),
+    ).toHaveLength(17);
+    expect(endpoints).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          method: "GET",
+          path: "/api/mpp/listing-order",
+          payment: expect.objectContaining({ amount: "1500000", decimals: 6 }),
+        }),
+        expect.objectContaining({
+          method: "GET",
+          path: "/api/mpp/pay",
+          payment: expect.objectContaining({ dynamic: true }),
+        }),
+        expect.objectContaining({
+          method: "GET",
+          path: "/api/mpp/rival-changes",
+          payment: expect.objectContaining({ dynamic: true }),
+        }),
+      ]),
+    );
+  });
+
   it("publishes every service in the MPP proxy snapshot with its endpoints", () => {
     for (const entry of snapshot.services) {
       const service = byId.get(entry.id);
