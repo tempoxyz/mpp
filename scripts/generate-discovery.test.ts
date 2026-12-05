@@ -445,7 +445,15 @@ describe("buildCatalog", () => {
     }>;
     expect(
       endpoints.filter(({ payment }) => payment.amount === "1500"),
-    ).toHaveLength(17);
+    ).toHaveLength(19);
+    expect(
+      endpoints
+        .filter(
+          ({ path, payment }) =>
+            path === "/api/mpp/base-gas" && payment.amount === "1500",
+        )
+        .map(({ method }) => method),
+    ).toEqual(["GET", "POST"]);
     expect(endpoints).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

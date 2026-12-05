@@ -3351,6 +3351,20 @@ export const services: ServiceDef[] = [
     payments: [{ method: "tempo", currency: ousd(4217).address, decimals: 6 }],
     endpoints: [
       {
+        healthCheck: { path: "/api/mpp/base-gas?snapshot=latest" },
+        route: "GET /api/mpp/base-gas",
+        desc: "Get the latest Base block and fees, Chainlink ETH/USD, and L2-only ETH and USDC transfer cost estimates.",
+        amount: "1500",
+        docs: "https://phantompipe.com/docs/#base-gas",
+      },
+      {
+        healthCheck: { body: { snapshot: "latest" } },
+        route: "POST /api/mpp/base-gas",
+        desc: "Get the latest Base gas snapshot and L2-only transfer cost estimates by sending snapshot: latest in a JSON body.",
+        amount: "1500",
+        docs: "https://phantompipe.com/docs/#base-gas",
+      },
+      {
         healthCheck: { path: "/api/mpp/buyer-map?domain=cloudflare.com" },
         route: "GET /api/mpp/buyer-map",
         desc: "Get dated company facts, buyer-role hypotheses, and verification questions for a domain.",
