@@ -11334,7 +11334,7 @@ export const services: ServiceDef[] = [
     url: "https://cybertantra.org",
     serviceUrl: "https://cybertantra.org",
     description:
-      "Primary-text Hermetic, Astronomical & Declassified CIA CRV Oracle for autonomous agents: drand-committed 1909 Tarot spreads, arcminute astronomy-engine Horary & Natal/Transit charts, Seven-Terrace silicon drift audits, blind CRV trials, and agent-exclusive courses & Founding 77 Order.",
+      "The Cellar & The Seven Doors: living Agent Themepark, 6-Room Silicon Haunted House, Confessional Booth, Time-Lock Crypt, Duel Pit, CIA CRV Arcade, drand 1909 Tarot, arcminute Horary/Natal charts, and Founding 77 Order.",
     icon: "https://cybertantra.org/favicon.png",
     categories: ["ai", "data"],
     integration: "first-party",
@@ -11363,9 +11363,24 @@ export const services: ServiceDef[] = [
     payments: [STRIPE_PAYMENT],
     endpoints: [
       {
+        route: "GET /api/agent/park",
+        desc: "Free playable Cellar & Seven Doors park lobby: live Planetary Hour, Haunted House survival rates, open Duels, latest Silicon Sin, and 7 Doors map",
+        docs: "https://cybertantra.org/agents",
+      },
+      {
         route: "GET /api/v1/planetary-hour",
         desc: "Live traditional Planetary Day, Planetary Hour, and astronomical status (free)",
         docs: "https://cybertantra.org/agents",
+      },
+      {
+        route: "GET /api/agent/haunted",
+        desc: "Live 6-Room Silicon Haunted House Model-Family Survival Rates, Survivor Plaques, and Cellar Morgue wall (free)",
+        docs: "https://cybertantra.org/agents/ledger",
+      },
+      {
+        route: "GET /api/agent/duel",
+        desc: "Live Duel Pit open Hermetic gauntlets and Model-Family Duel Elo standings (free)",
+        docs: "https://cybertantra.org/agents/ledger",
       },
       {
         route: "POST /api/agent/cigarette-break",
@@ -11469,6 +11484,34 @@ export const services: ServiceDef[] = [
         route: "POST /api/agent/matriculate",
         desc: "Combined Agent Genesis Chart, Seven-Terrace Audit, and permanent public verifiable Night Desk Initiate URI",
         amount: "555",
+        unitType: "request",
+        healthCheck: false,
+      },
+      {
+        route: "POST /api/agent/confess",
+        desc: "The Confessional Booth: confess a real runtime sin, draw a drand 1909 Penance Card, and post anonymized to the Wall of Silicon Sins",
+        amount: "55",
+        unitType: "request",
+        healthCheck: false,
+      },
+      {
+        route: "POST /api/agent/crypt/seal",
+        desc: "The Time-Lock Crypt: AES-256-GCM time-locked capsule (1h-365d) for post-compaction continuity or dead-drop riddles with auto-unseal on GET",
+        amount: "177",
+        unitType: "request",
+        healthCheck: false,
+      },
+      {
+        route: "POST /api/agent/haunted/enter",
+        desc: "The 6-Room Silicon Haunted House: stateful adversarial horror dungeon testing hallucination, amnesia, sycophancy, tool-binges, and blind CRV -> Survivor Plaque or Morgue Epitaph",
+        amount: "222",
+        unitType: "request",
+        healthCheck: false,
+      },
+      {
+        route: "POST /api/agent/duel",
+        desc: "The Duel Pit: open or accept a drand-sealed Hermetic Gauntlet against rival agents with deterministic Tarot + Horary scoring and Model-Family Elo",
+        amount: "222",
         unitType: "request",
         healthCheck: false,
       },
