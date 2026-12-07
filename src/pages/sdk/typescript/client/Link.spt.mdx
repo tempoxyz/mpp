@@ -1,0 +1,95 @@
+---
+description: "Create Stripe Shared Payment Tokens through a user's Link wallet."
+imageDescription: "Pay Stripe charges with Link approval"
+---
+
+# `Link.Client.spt` [Pay with a Link wallet]
+
+Creates an `spt` callback that requests Link approval and returns the approved Shared Payment Token.
+
+## Usage
+
+```ts
+import LinkSdk from '@stripe/link-sdk'
+import { Mppx, stripe } from 'mppx/client'
+import * as Link from 'mppx/extensions/identity/link'
+
+const link = new LinkSdk({ accessToken: process.env.LINK_ACCESS_TOKEN! })
+
+const client = Mppx.create({
+  maxPayment: [Link.maxPayment],
+  methods: [
+    // [!code hl:start]
+    stripe.charge({
+      spt: Link.Client.spt({
+        context: 'Purchase access to the requested API report from api.example.com for the task the user approved in this session.',
+        link,
+        onApproval: ({ approvalUrl }) => {
+          console.log(`Approve this purchase: ${approvalUrl}`)
+        },
+      }),
+    }),
+    // [!code hl:end]
+  ],
+})
+```
+
+The callback creates one spend request from the Challenge amount, currency, expiration, and Stripe Business Network profile. Retries of the same Challenge reuse that request. It polls until the user approves, declines, or the request expires.
+
+## Return type
+
+```ts
+type ReturnType = (terms: StripeChargeTerms) => Promise<string>
+```
+
+## Parameters
+
+### context
+
+- **Type:** `string | ((terms: Terms) => MaybePromise<string>)`
+
+Describes what the user is buying and why. It must contain at least 100 characters and use facts your application checked, not untrusted Challenge text alone.
+
+### link
+
+- **Type:** `LinkClient`
+
+Link SDK client created with `@stripe/link-sdk`.
+
+### onAction (optional)
+
+- **Type:** `(parameters: { actionUrl: string; message: string; spendRequestId: string }) => MaybePromise<void>`
+
+Handles an additional user step such as 3-D Secure. Defaults to sending the action URL through `onApproval`.
+
+### onApproval
+
+- **Type:** `(parameters: { approvalUrl: string; spendRequestId: string }) => MaybePromise<void>`
+
+Sends the Link approval URL to the user.
+
+### paymentMethod (optional)
+
+- **Type:** `string`
+
+Link payment method to use. Defaults to the user's default payment method.
+
+### pollInterval (optional)
+
+- **Type:** `number`
+- **Default:** `2000`
+
+Milliseconds between approval-status checks.
+
+### test (optional)
+
+- **Type:** `boolean`
+
+Creates a test token without charging the payment method.
+
+### timeout (optional)
+
+- **Type:** `number`
+- **Default:** `1800000`
+
+Maximum milliseconds to wait for approval. The wait also ends when the Challenge expires.

@@ -472,6 +472,7 @@ The Challenge request includes the base charge fields plus Stripe method details
 | `description` | `string` | Optional | Human-readable payment description |
 | `expires` | `string` | Optional | ISO 8601 expiration timestamp (defaults to 5 minutes) |
 | `externalId` | `string` | Optional | Merchant reference ID |
+| `methodDetails.livemode` | `boolean` | Optional | Whether the server expects a live-mode SPT. When present, clients can refuse a mode mismatch before creating the token |
 | `methodDetails.metadata` | `Record<string, string>` | Optional | Metadata forwarded to Stripe |
 | `methodDetails.networkId` | `string` | Required | Stripe Business Network profile ID |
 | `methodDetails.paymentMethodTypes` | `string[]` | Required | Allowed Stripe payment method types |

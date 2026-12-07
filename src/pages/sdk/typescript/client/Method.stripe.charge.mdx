@@ -99,3 +99,11 @@ const method = stripe.charge({
   paymentMethod: 'pm_card_visa', // [!code focus]
 })
 ```
+
+### spt (optional)
+
+- **Type:** `string | ((params: SptParameters) => MaybePromise<string>)`
+
+Shared Payment Token or callback that returns one from the Challenge terms. Use this instead of `createToken` and `paymentMethod` when a wallet already holds or can request an SPT. [`Link.Client.spt`](/sdk/typescript/client/Link.spt) provides this callback for Link wallets.
+
+The callback receives `amount`, `challenge`, `currency`, `expiresAt`, `metadata`, and `networkId`.

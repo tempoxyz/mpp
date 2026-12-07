@@ -685,6 +685,13 @@ Maximum deposit in human-readable units. Converted to raw units via `decimals`.
 - A dispatched top-up that fails, is canceled, or times out after 30 seconds sets `uncertainTopUp`, blocking deposits until you reconcile against trusted chain state.
 - Coordinate funding and store writes across processes yourself.
 
+### requireHttps (optional)
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+Refuses Session management and paid requests to non-HTTPS, non-loopback origins.
+
 ### topUpAmount (optional)
 
 - **Type:** `string`

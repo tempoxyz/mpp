@@ -42,6 +42,12 @@ Credential presentation format accepted by [`Link.Client.claims`](/sdk/typescrip
 
 Default trusted Link issuer.
 
+### maxPayment
+
+- **Type:** `{ amount: 50000n; asset: 'usd'; network: 'stripe' }`
+
+Maximum payment Link accepts for one spend request: $500 USD in cents. Add it to a client's `maxPayment` list so `mppx` refuses a larger Stripe Challenge before requesting user approval.
+
 ### nonceTtl
 
 - **Type:** `300`

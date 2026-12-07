@@ -19,17 +19,18 @@ Payment methods define how a buyer pays a seller for a resource protected by the
 | [Card](/payment-methods/card) | Charge | TypeScript (`mpp-card`) | <Badge variant="success">Production</Badge> | Visa |
 | [Lightning](/payment-methods/lightning) | Charge, session | TypeScript (`@buildonspark/lightning-mpp-sdk`) | <Badge variant="success">Production</Badge> | Spark |
 | [EVM](/payment-methods/evm) | Charge | TypeScript (`mppx`) | <Badge variant="gray">Available</Badge> | Tempo |
-| [Solana](/payment-methods/solana) | Charge, session | TypeScript (`@solana/mpp`) | <Badge variant="gray">Available</Badge> | Solana Foundation |
+| [Solana](/payment-methods/solana) | Charge, session, subscription² | TypeScript (`@solana/mpp`) | <Badge variant="gray">Available</Badge> | Solana Foundation |
 | [XRPL](/payment-methods/xrpl) | Charge, session | TypeScript (`xrpl-mpp-sdk`) | <Badge variant="gray">Available</Badge> | Ripple |
 | [Stellar](/payment-methods/stellar) | Charge, session | TypeScript (`@stellar/mpp`) | <Badge variant="gray">Available</Badge>¹ | Stellar |
 | [Monad](/payment-methods/monad) | Charge | TypeScript (`@monad-crypto/mpp`) | <Badge variant="gray">Available</Badge> | Monad |
-| [NEAR Intents](/payment-methods/nearintents) | Charge | TypeScript (`@defuse-protocol/nearintents-mpp-sdk`) | <Badge variant="gray">Available</Badge> | Defuse Protocol |
+| [NEAR Intents](/payment-methods/nearintents) | Charge, session² | TypeScript (`@defuse-protocol/nearintents-mpp-sdk`) | <Badge variant="gray">Available</Badge> | Defuse Protocol |
 | [RedotPay](/payment-methods/redotpay) | Charge | TypeScript (`@redotpay/mpp`) | <Badge variant="gray">Available</Badge> | RedotPay |
 | [Custom](/payment-methods/custom) | Any | TypeScript (`mppx`) | <Badge variant="note">Custom</Badge> | You |
 
 - **Production**: used for live payments today.
 - **Available**: SDK published by its maintainer; ask the maintainer about production readiness.
 - **¹ Session experimental**: Stellar's session intent (`channel` in its SDK) uses an unaudited contract and a draft spec.
+- **² Specification only**: The IETF Specification defines this intent, but the linked SDK documentation doesn't provide a runnable implementation.
 
 ## Overview
 

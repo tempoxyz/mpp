@@ -896,6 +896,7 @@ const client = Mppx.create({
   // [!code hl:start]
   identity: [
     Tap.Client.prover({
+      components: ['@method', '@query'],
       intent: 'payment',
       key: agentKeys,
       keyId: 'agent-provider-key-1',
@@ -912,20 +913,20 @@ console.log(response.status)
 // @log: 200
 ```
 
-On the server, resolve `keyId` only from agent providers you trust. The verifier checks the signature, request authority and path, lifetime, intent tag, and nonce. Read the verified key ID and intent with `result.identity?.get(tap)`.
+On the server, resolve `keyId` only from agent providers you trust. The verifier checks the signature, request authority and path, lifetime, intent tag, and nonce. Use `requiredComponents` to bind the signature to additional request data and `clockSkew` only for a measured clock tolerance. `Tap.Jwks.resolver` fetches a trusted provider's JSON Web Key Set with size, key-count, cache, and stale-key limits. Read the verified key ID and intent with `result.identity?.get(tap)`.
 
 ```ts twoslash [server.ts]
 import * as Tap from 'mppx/extensions/identity/tap'
 import { Mppx, Store, tempo } from 'mppx/server'
 
-declare const trustedAgentKeys: ReadonlyMap<string, CryptoKey>
-
 // [!code hl:start]
 const tap = Tap.Server.verifier({
-  keyResolver({ keyId }) {
-    return trustedAgentKeys.get(keyId)
-  },
+  clockSkew: 5,
+  keyResolver: Tap.Jwks.resolver({
+    url: 'https://agent-provider.example/.well-known/jwks.json',
+  }),
   nonceStore: Store.memory(),
+  requiredComponents: { payment: ['@method', '@query'] },
 })
 // [!code hl:end]
 

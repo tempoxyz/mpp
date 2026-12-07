@@ -462,12 +462,14 @@ const mppx = Mppx.create({
 })
 ```
 
-### zoneCredentialGraceMs (optional)
+### credentialGraceMs (optional)
 
 - **Type:** `number`
 - **Default:** `0`
 
-Accepts a late Zone Credential for up to this many milliseconds after Challenge expiry, only when the withdrawal settled before expiry and the Challenge advertised the grace period. The value must be from `0` through `300_000`. This option isn't compatible with `relay`.
+Accepts a late transaction-hash or Zone Credential for up to this many milliseconds after Challenge expiry, only when the payment settled before expiry and the Challenge advertised the grace period. The value must be from `0` through `300_000`. This option doesn't apply to relay Credentials.
+
+`zoneCredentialGraceMs` is a deprecated alias. Use `credentialGraceMs` for both transaction-hash and Zone Credentials.
 
 ### zones (optional)
 

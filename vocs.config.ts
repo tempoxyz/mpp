@@ -1173,6 +1173,10 @@ export default defineConfig({
                     link: "/sdk/typescript/client/Link.claimsChallenge",
                   },
                   {
+                    text: ".Client.spt",
+                    link: "/sdk/typescript/client/Link.spt",
+                  },
+                  {
                     text: ".Constants",
                     link: "/sdk/typescript/core/Link.Constants",
                   },
@@ -1352,6 +1356,10 @@ export default defineConfig({
                   {
                     text: ".fromResponseList",
                     link: "/sdk/typescript/core/Challenge.fromResponseList",
+                  },
+                  {
+                    text: ".isSamePayment",
+                    link: "/sdk/typescript/core/Challenge.isSamePayment",
                   },
                   {
                     text: ".meta",

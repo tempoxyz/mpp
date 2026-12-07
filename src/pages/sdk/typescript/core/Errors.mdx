@@ -39,6 +39,10 @@ The server escaped a Challenge ID-bound parameter as `\\uXXXX`. Upgrade the serv
 
 `InternalPaymentError.cause` holds the original server error for hooks. The cause is never serialized into Problem Details. Avoid logging raw upstream errors or serialized Credentials.
 
+### Retry-After
+
+`VerificationFailedError`, `InternalPaymentError`, and custom `PaymentError` subclasses accept `retryAfter` in seconds. The HTTP transport sends it in the `Retry-After` response header. Use it when retrying the same operation later may succeed; Tempo subscription activations and renewals already in flight use one second.
+
 ### BroadcastOutcomeUnknownError
 
 A server broadcast fails without proving whether the node accepted the transaction, and no on-chain transaction receipt arrives before polling stops. The transaction may still be included until `validBefore` (Unix seconds). Look up `transactionHash` before retrying; after `validBefore` passes, a lookup can settle the outcome because the transaction can no longer be included. Without an expiry, continue reconciliation rather than assuming failure.
@@ -133,3 +137,9 @@ Funding page for `VerificationFailedError` or `InsufficientBalanceError`; also s
 - **Type:** `string`
 
 Reason supplied to `CredentialReplayedError`.
+
+### retryAfter (optional)
+
+- **Type:** `number`
+
+Seconds a client waits before retrying. Supported by `VerificationFailedError`, `InternalPaymentError`, and custom payment errors.

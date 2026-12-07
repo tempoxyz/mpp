@@ -1,0 +1,46 @@
+---
+description: "Write a value to an mppx store with an optional expiration."
+imageDescription: "Store payment state with an expiry"
+---
+
+# `Store.put` [Write a stored value]
+
+Writes a value to a store, optionally until a time-to-live expires.
+
+## Usage
+
+```ts twoslash
+import { Store } from 'mppx/server'
+
+const store = Store.memory()
+
+await store.put('session', 'active', { ttlMs: 60_000 })
+```
+
+After `ttlMs`, `get` returns `null` and atomic updates treat the key as absent. Writing the key again replaces its value and expiration.
+
+## Return type
+
+```ts
+type ReturnType = Promise<void>
+```
+
+## Parameters
+
+### key
+
+- **Type:** `keyof itemMap & string`
+
+Key to write.
+
+### options (optional)
+
+- **Type:** `{ ttlMs?: number }`
+
+Write options. `ttlMs` must be a positive, finite number of milliseconds. Omit it to keep the value until it is replaced or deleted.
+
+### value
+
+- **Type:** `itemMap[key]`
+
+Value to write.

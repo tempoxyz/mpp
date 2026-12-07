@@ -107,6 +107,7 @@ type Page =
   | { path: '/sdk/typescript/client/Link.attestation'; render: 'static' }
   | { path: '/sdk/typescript/client/Link.claims'; render: 'static' }
   | { path: '/sdk/typescript/client/Link.claimsChallenge'; render: 'static' }
+  | { path: '/sdk/typescript/client/Link.spt'; render: 'static' }
   | { path: '/sdk/typescript/client/McpClient.wrap'; render: 'static' }
   | { path: '/sdk/typescript/client/Method.evm.charge'; render: 'static' }
   | { path: '/sdk/typescript/client/Method.evm'; render: 'static' }
@@ -144,6 +145,7 @@ type Page =
   | { path: '/sdk/typescript/core/Challenge.fromMethod'; render: 'static' }
   | { path: '/sdk/typescript/core/Challenge.fromResponse'; render: 'static' }
   | { path: '/sdk/typescript/core/Challenge.fromResponseList'; render: 'static' }
+  | { path: '/sdk/typescript/core/Challenge.isSamePayment'; render: 'static' }
   | { path: '/sdk/typescript/core/Challenge.meta'; render: 'static' }
   | { path: '/sdk/typescript/core/Challenge.serialize'; render: 'static' }
   | { path: '/sdk/typescript/core/Challenge.verify'; render: 'static' }
@@ -185,6 +187,7 @@ type Page =
   | { path: '/sdk/typescript/core/Store.d1'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.durableObject'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.postgres'; render: 'static' }
+  | { path: '/sdk/typescript/core/Store.put'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.releaseClaim'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.sql'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.sqlite'; render: 'static' }

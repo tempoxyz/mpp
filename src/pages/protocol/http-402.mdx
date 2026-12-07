@@ -33,8 +33,11 @@ WWW-Authenticate: Payment id="abc123",
 | Client authenticated but unauthorized | `403` |
 | Tempo charge Credential already consumed or claimed | `403` |
 | Resource doesn't exist | `404` |
+| Valid Credential, but the resource no longer exists | `404` or `410` |
 
 MPP uses `402` when a server offers a payment Challenge, including retryable Credential validation failures. This differs from other HTTP authentication schemes that use `401` for failed Credentials. `mppx` returns `403` without a new Challenge for a consumed or claimed Tempo charge Credential, or a settled transfer bound to another Challenge, so clients don't pay again.
+
+If a client presents a valid Credential but the requested resource no longer exists, return `404` or `410`. Don't issue a new Challenge, consume the Credential, or settle the payment.
 
 ## Token authentication
 

@@ -1,0 +1,42 @@
+---
+description: "Compare two Challenges by the payment terms a payer approved."
+imageDescription: "Recognize a reissued payment request"
+---
+
+# `Challenge.isSamePayment` [Compare payment terms]
+
+Checks whether a newly issued Challenge asks for the same payment a payer approved.
+
+## Usage
+
+```ts twoslash
+import { Challenge } from 'mppx'
+
+declare const approved: Challenge.Challenge
+declare const next: Challenge.Challenge
+
+if (!Challenge.isSamePayment(approved, next)) // [!code hl]
+  throw new Error('Payment terms changed')
+```
+
+The comparison ignores `id`, `expires`, issuance-only metadata such as `_mpp_nonce`, and Tempo Session snapshots that change on reissuance. It compares the payment method, intent, realm, and stable request terms.
+
+## Return type
+
+```ts
+type ReturnType = boolean
+```
+
+## Parameters
+
+### approved
+
+- **Type:** `Challenge`
+
+The Challenge whose payment terms the payer approved.
+
+### next
+
+- **Type:** `Challenge`
+
+The newly issued Challenge to compare.
