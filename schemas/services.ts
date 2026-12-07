@@ -1789,6 +1789,114 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Architect Inference ────────────────────────────────────────────────
+  {
+    id: "architect-inference",
+    name: "Architect Inference",
+    url: "https://architect.co/inference",
+    serviceUrl: "https://router.inference.architect.co",
+    description:
+      "Auction exchange for LLM inference. One payment buys one call to any listed model over OpenAI Chat Completions, Anthropic Messages or OpenAI Responses, with no account, or buys credit and an API key.",
+    icon: "https://liquidinference.ai/favicon.svg",
+    categories: ["ai"],
+    integration: "first-party",
+    tags: [
+      "llm",
+      "inference",
+      "chat",
+      "openai-compatible",
+      "anthropic-compatible",
+      "auction",
+      "usdc",
+      "base",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://liquidinference.ai/docs/x402",
+      llmsTxt: "https://liquidinference.ai/llms.txt",
+      apiReference: "https://router.inference.architect.co/openapi.json",
+    },
+    provider: { name: "Architect", url: "https://architect.co" },
+    realm: "router.inference.architect.co",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            max_tokens: 64,
+            messages: [{ content: "Say hello.", role: "user" }],
+            model: "architect.auto",
+          },
+        },
+        route: "POST /x402/v1/chat/completions",
+        desc: "Chat completions (OpenAI-compatible), one call for one payment",
+        dynamic: true,
+        amountHint: "$0.001 or more, by model and output limit",
+        docs: "https://liquidinference.ai/docs/x402#pay-with-mpp",
+      },
+      {
+        healthCheck: {
+          body: {
+            max_tokens: 64,
+            messages: [{ content: "Say hello.", role: "user" }],
+            model: "architect.auto",
+          },
+        },
+        route: "POST /x402/v1/messages",
+        desc: "Messages (Anthropic-compatible), one call for one payment",
+        dynamic: true,
+        amountHint: "$0.001 or more, by model and output limit",
+        docs: "https://liquidinference.ai/docs/x402#pay-with-mpp",
+      },
+      {
+        healthCheck: {
+          body: {
+            input: "Say hello.",
+            max_output_tokens: 64,
+            model: "architect.auto",
+          },
+        },
+        route: "POST /x402/v1/responses",
+        desc: "Responses (OpenAI-compatible), one call for one payment",
+        dynamic: true,
+        amountHint: "$0.001 or more, by model and output limit",
+        docs: "https://liquidinference.ai/docs/x402#pay-with-mpp",
+      },
+      {
+        healthCheck: { body: { amount_nanos: 5000000000 } },
+        route: "POST /x402/v1/credit",
+        desc: "Buy credit and get an API key for the /v1 routes, or top up a workspace",
+        dynamic: true,
+        amountHint: "$1 to $100",
+        docs: "https://liquidinference.ai/docs/x402#buy-credit",
+      },
+      {
+        healthCheck: false,
+        route: "GET /x402/v1/credit/workspaces",
+        desc: "List the credit workspaces of a wallet (sign in with SIWX)",
+        docs: "https://liquidinference.ai/docs/x402#recover-the-key",
+      },
+      {
+        healthCheck: false,
+        route: "POST /x402/v1/credit/key",
+        desc: "Replace the API key of a credit workspace (sign in with SIWX)",
+        docs: "https://liquidinference.ai/docs/x402#recover-the-key",
+      },
+      {
+        route: "GET /v1/models",
+        desc: "List the models and their names, free",
+        docs: "https://liquidinference.ai/docs/x402#pay-per-call",
+      },
+    ],
+  },
+
   // ── Boundless ──────────────────────────────────────────────────────────
   {
     id: "boundless",
