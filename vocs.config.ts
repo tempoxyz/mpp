@@ -3,6 +3,7 @@ import { defineConfig, McpSource } from "vocs/config";
 import { loadBlogPosts } from "./scripts/blog";
 import { transformMarkdownOutput } from "./scripts/markdown-output.ts";
 import remarkMppMarkdown from "./scripts/remark-mpp-markdown.ts";
+import { readLastModifiedDates } from "./scripts/sitemap.ts";
 import { shikiStyleToClass } from "./src/shiki-style-to-class.js";
 import { viemTokenLinks } from "./src/shiki-viem-links.js";
 
@@ -197,6 +198,9 @@ const baseUrl = (() => {
   return "";
 })();
 
+// Read lazily: the config also loads at runtime, where only the build needs dates.
+let pageDates: ReturnType<typeof readLastModifiedDates> | undefined;
+
 export default defineConfig({
   accentColor: "#ffffff",
   colorScheme: "dark",
@@ -233,6 +237,13 @@ export default defineConfig({
         ],
       };
     return undefined;
+  },
+  sitemap: {
+    // Omit <lastmod> rather than report the build's clone date for every page.
+    lastmod: (_path, { filePath }) => {
+      pageDates ??= readLastModifiedDates("src/pages");
+      return pageDates.get(`src/pages/${filePath}`) ?? false;
+    },
   },
   markdown: {
     output: { validation: "fail", transform: transformMarkdownOutput },
@@ -405,6 +416,16 @@ export default defineConfig({
     {
       source: "/sdk/typescript/Expires",
       destination: "/sdk/typescript/core/Expires",
+    },
+    {
+      source: "/sdk/typescript/Method.from",
+      destination: "/sdk/typescript/core/Method.from",
+      status: 308,
+    },
+    {
+      source: "/sdk/typescript/Method.from.md",
+      destination: "/sdk/typescript/core/Method.from.md",
+      status: 308,
     },
     {
       source: "/sdk/typescript/Method.toClient",
