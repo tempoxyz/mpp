@@ -11286,6 +11286,40 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Coronium Mobile Proxies ─────────────────────────────────────────
+  {
+    id: "coronium",
+    name: "Coronium Mobile Proxies",
+    url: "https://www.coronium.io",
+    serviceUrl: "https://api.coronium.io/api/v3",
+    description:
+      "Dedicated 4G/5G mobile proxy lines: each line is a real SIM in a device on a carrier network, with HTTP and SOCKS5 access. An agent with a Coronium API key buys one line per order with Stripe MPP from the buyer's Link wallet. The first POST answers 402 with the exact price and charges nothing; a plan that cannot be sold this way answers 409 spt_stock_unavailable before any charge.",
+    icon: "https://www.coronium.io/favicon.ico",
+    categories: ["web"],
+    integration: "first-party",
+    tags: ["proxy", "mobile-proxy", "4g", "5g", "networking"],
+    status: "active",
+    docs: {
+      homepage: "https://www.coronium.io/for-ai-agents",
+      llmsTxt: "https://dashboard.coronium.io/llms.txt",
+      apiReference: "https://api.coronium.io/openapi.json",
+    },
+    provider: { name: "Coronium", url: "https://www.coronium.io" },
+    realm: "api.coronium.io",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: false,
+        route: "POST /payment/mpp",
+        desc: "Buy one dedicated mobile proxy line. Body: tariff_id (from GET /tariffs/available), currency usd and max_total_usd, plus an Idempotency-Key header and the account's API key as Bearer.",
+        dynamic: true,
+        amountHint: "The plan's price, quoted in the 402 challenge",
+        docs: "https://www.coronium.io/.well-known/agent-skills/coronium-mpp-checkout/SKILL.md",
+      },
+    ],
+  },
+
   // ── Apify ────────────────────────────────────────────────────────────
   {
     id: "apify",
