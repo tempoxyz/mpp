@@ -10,17 +10,20 @@ imageDescription: "Verify agent identity across HTTP requests"
 publishedAt: "2026-08-12"
 ---
 
+import { Cards } from 'vocs'
+import { SpecCard } from '../../components/SpecCard'
+
 # Expanding identity support in mppx [Verify agent identity through the lifecycle of a payment]
 
-[`mppx`](/sdk/typescript) now lets agents use protocols such as [Web Bot Auth](https://datatracker.ietf.org/doc/html/draft-meunier-http-message-signatures-directory-03) and the [Trusted Agent Protocol](https://developer.visa.com/capabilities/trusted-agent-protocol/trusted-agent-protocol-specifications/) to identify themselves to downstream services. Agent identity travels with the request, including automatic MPP retries, so servers can apply their own trust and access policies. MPP leaves the choice of identity protocol to the application and is extensible by design to support a multitude of identity protocols alongside the core payment flow.
+[`mppx`](/sdk/typescript) now lets agents use protocols such as Web Bot Auth and the [Trusted Agent Protocol](https://developer.visa.com/capabilities/trusted-agent-protocol/trusted-agent-protocol-specifications/) to identify themselves to downstream services. Agent identity travels with the request, including automatic MPP retries, so servers can apply their own trust and access policies. MPP leaves the choice of identity protocol to the application and is extensible by design to support a multitude of identity protocols alongside the core payment flow.
 
 ## Signed identity on every request
 
-When configured, the `mppx` agent SDK signs the initial request and each paid retry using [RFC 9421 HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421). Each [request identity proof](/extensions/identity#agent-signatures) carries a fresh timestamp and nonce, and the server verifies it before issuing a Challenge or accepting a Credential.
+When configured, the `mppx` agent SDK signs the initial request and each paid retry using RFC 9421 HTTP Message Signatures. Each [request identity proof](/extensions/identity#agent-signatures) carries a fresh timestamp and nonce, and the server verifies it before issuing a Challenge or accepting a Credential.
 
 The first two request identity profiles implemented in `mppx` are:
 
-- **[Web Bot Auth](https://datatracker.ietf.org/doc/html/draft-meunier-web-bot-auth-architecture)** identifies an automated client through a signed `Signature-Agent` value and a trusted HTTPS directory.
+- **Web Bot Auth** identifies an automated client through a signed `Signature-Agent` value and a trusted HTTPS directory.
 - **[TAP](https://developer.visa.com/capabilities/trusted-agent-protocol/trusted-agent-protocol-specifications/)** carries agent identity and `browse` or `payment` intent from a trusted provider.
 
 ### Agents
@@ -96,6 +99,23 @@ export const handler = server.charge({ amount: '1', identity: [Identity.anyOf(ta
 
 ## Learn more
 
-- [Web Bot Auth](https://datatracker.ietf.org/doc/html/draft-meunier-http-message-signatures-directory-03)
 - [Trusted Agent Protocol (TAP)](https://developer.visa.com/capabilities/trusted-agent-protocol/trusted-agent-protocol-specifications/)
 - [Identity in MPP](/extensions/identity)
+
+<Cards>
+  <SpecCard
+    description="Read RFC 9421"
+    title="HTTP Message Signatures"
+    to="https://www.rfc-editor.org/rfc/rfc9421"
+  />
+  <SpecCard
+    description="Read the Web Bot Auth architecture"
+    title="Web Bot Auth"
+    to="https://datatracker.ietf.org/doc/html/draft-meunier-web-bot-auth-architecture"
+  />
+  <SpecCard
+    description="Read the HTTPS directory draft"
+    title="Web Bot Auth key directory"
+    to="https://datatracker.ietf.org/doc/html/draft-meunier-http-message-signatures-directory-03"
+  />
+</Cards>
