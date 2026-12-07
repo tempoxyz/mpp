@@ -9,11 +9,14 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useConfig, useRouter } from "vocs";
 import lockupDarkRaw from "../assets/lockup-dark.svg?raw";
 import lockupLightRaw from "../assets/lockup-light.svg?raw";
 import logoDarkRaw from "../assets/logo-dark.svg?raw";
 import logoLightRaw from "../assets/logo-light.svg?raw";
+import { StructuredData } from "../components/StructuredData.js";
 import { type LottieAnimation, loadLottiePlayer } from "../lib/lottie.js";
+import { breadcrumbData } from "../lib/structured-data.js";
 import { injectShikiColors } from "../shiki-style-to-class.js";
 
 if (typeof window !== "undefined") {
@@ -912,6 +915,9 @@ export default function Layout(
   useWebMcpTools();
 
   const ahrefsKey = import.meta.env.VITE_AHREFS_VERIFICATION;
+  const { baseUrl, sidebar } = useConfig();
+  const { path } = useRouter();
+  const breadcrumbs = breadcrumbData(sidebar, path, baseUrl);
 
   return (
     <>
@@ -941,6 +947,7 @@ export default function Layout(
         title="MPP Blog"
         type="application/rss+xml"
       />
+      {breadcrumbs && <StructuredData data={breadcrumbs} />}
       <MobileNavPortal />
       <LogoContextMenu />
       {props.children}

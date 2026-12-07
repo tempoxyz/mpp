@@ -91,7 +91,6 @@ type Page =
   | { path: '/sdk/ruby'; render: 'static' }
   | { path: '/sdk/rust'; render: 'static' }
   | { path: '/sdk/typescript/Html.init'; render: 'static' }
-  | { path: '/sdk/typescript/Method.from'; render: 'static' }
   | { path: '/sdk/typescript/cli'; render: 'static' }
   | { path: '/sdk/typescript/client/Attestation.prover'; render: 'static' }
   | { path: '/sdk/typescript/client/Budget.create'; render: 'static' }

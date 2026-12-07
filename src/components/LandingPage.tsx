@@ -142,7 +142,7 @@ export function LandingPage({ logos }: { logos?: Record<string, string> }) {
         <section className="relative flex flex-col gap-8 px-4 pb-8 pt-6 md:px-12 min-[1000px]:min-h-[calc(100svh-70px)] min-[1000px]:justify-between min-[1000px]:gap-0 min-[1000px]:pb-10 min-[1000px]:pt-[120px]">
           <video
             autoPlay
-            className="pointer-events-none z-0 h-[300px] w-full object-cover min-[1000px]:absolute min-[1000px]:left-1/2 min-[1000px]:top-[344px] min-[1000px]:h-[calc(100%-344px)] min-[1000px]:w-screen min-[1000px]:max-w-none min-[1000px]:-translate-x-1/2"
+            className="pointer-events-none z-0 h-[300px] w-full object-cover min-[1000px]:absolute min-[1000px]:left-1/2 min-[1000px]:top-[440px] min-[1000px]:h-[calc(100%-440px)] min-[1000px]:w-screen min-[1000px]:max-w-none min-[1000px]:-translate-x-1/2"
             loop
             muted
             playsInline
@@ -158,6 +158,11 @@ export function LandingPage({ logos }: { logos?: Record<string, string> }) {
               <br className="hidden min-[1000px]:block" /> web, extensible to
               any payment method.
             </h1>
+            <p className="-mt-4 max-w-[640px] font-sans text-base text-secondary leading-[1.5] md:-mt-5 md:text-lg">
+              MPP (Machine Payments Protocol) is an open standard, co-authored
+              by Tempo and Stripe, that lets agents, apps and people pay for
+              APIs and content over HTTP 402.
+            </p>
             <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button
                 className="w-full sm:w-auto"

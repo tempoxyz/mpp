@@ -8,7 +8,11 @@ import { defineConfig, loadEnv } from "vite";
 import mkcert from "vite-plugin-mkcert";
 import { configDefaults } from "vitest/config";
 import { vocs } from "vocs/vite";
-import { assertSitemapXml, pruneSitemapXml } from "./scripts/sitemap.js";
+import {
+  addSitemapLocations,
+  assertSitemapXml,
+  pruneSitemapXml,
+} from "./scripts/sitemap.js";
 import { blogContent } from "./scripts/vite-blog.js";
 
 const commitSha = child_process
@@ -34,7 +38,12 @@ function pruneSitemap(): Plugin {
       });
       if (!current) return;
 
-      const next = pruneSitemapXml(current);
+      // Playgrounds under /playground/* are served by API routes, so Vocs
+      // doesn't list them.
+      const next = addSitemapLocations(pruneSitemapXml(current), [
+        "/playground/identity",
+        "/playground/session",
+      ]);
       assertSitemapXml(next);
 
       if (next !== current) await fs.writeFile(sitemapPath, next, "utf8");
