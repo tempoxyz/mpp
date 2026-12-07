@@ -3,6 +3,16 @@ import vocsConfig from "../vocs.config.ts";
 
 const permanentContentMoves = [
   {
+    source: "/sdk/typescript/Method.from",
+    destination: "/sdk/typescript/core/Method.from",
+    status: 308,
+  },
+  {
+    source: "/sdk/typescript/Method.from.md",
+    destination: "/sdk/typescript/core/Method.from.md",
+    status: 308,
+  },
+  {
     source: "/docs",
     destination: "/overview",
     status: 308,
