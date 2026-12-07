@@ -2882,9 +2882,9 @@ export const services: ServiceDef[] = [
     integration: "first-party",
     tags: ["rpc", "json-rpc", "evm", "multichain"],
     docs: {
+      apiReference: "https://mpp.conduit.xyz/openapi.json",
       homepage: "https://docs.conduit.xyz/",
-      llmsTxt:
-        "https://github.com/conduitxyz/skills/blob/main/skills/conduit-rpc-gateway/SKILL.md",
+      llmsTxt: "https://mpp.conduit.xyz/llms.txt",
     },
     provider: { name: "Conduit", url: "https://mpp.conduit.xyz/" },
     realm: "conduit.xyz",
