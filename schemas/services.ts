@@ -11333,7 +11333,7 @@ export const services: ServiceDef[] = [
     url: "https://horizonpulse.dev",
     serviceUrl: "https://horizonpulse.dev",
     description:
-      "Pay-per-call APIs for AI agents. 28 GET routes accept OUSD on Tempo via MPP (method=tempo, intent=charge). Includes crypto market data, web search, page fetch and extract, PDF to text, x402 endpoint and Bazaar checks, and chain utilities. No signup or API key. This origin serves 92 x402 routes in all, paid in USDC on Base and other listed rails; these 28 are a subset. Horizon Pulse is an independent service and is not affiliated with or endorsed by Tempo or the issuer of the payment token.",
+      "Pay-per-call APIs for AI agents. 28 GET routes accept OUSD on Tempo via MPP (method=tempo, intent=charge). Includes crypto market data, web search, page fetch and extract, PDF to text, x402 endpoint and Bazaar checks, and chain utilities. No signup or API key. This origin serves 97 x402 routes in all, paid in USDC on Base and other listed rails; these 28 are a subset. Horizon Pulse is an independent service and is not affiliated with or endorsed by Tempo or the issuer of the payment token.",
     icon: "https://horizonpulse.dev/favicon.ico",
     categories: ["data", "search"],
     integration: "first-party",
@@ -11354,7 +11354,7 @@ export const services: ServiceDef[] = [
     realm: "horizonpulse.dev",
     intent: "charge",
     // Live 402 uses OUSD, not USDC.e. Do not use TEMPO_PAYMENT (that constant is USDC.e).
-    // ousd(4217).address is 0x20c0000000000000000000006a37DA5C996874BE (viem 2.58.10, confirmed Dec 5, 2026).
+    // Live WWW-Authenticate request (decoded Dec 7, 2026, 8:58 AM ET) uses currency 0x20c0000000000000000000006a37DA5C996874BE, recipient 0xed9F0f7bA061289F9C6CE04d4A11197db8770159, chainId 4217.
     payments: [
       { method: "tempo", currency: ousd(4217).address, decimals: 6 },
     ],
