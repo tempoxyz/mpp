@@ -1,13 +1,16 @@
 ---
+title: "HTTP 402 Payment Required"
 description: "HTTP 402 Payment Required signals that a resource requires payment. Learn when and how MPP servers return 402 with a WWW-Authenticate Challenge."
 imageDescription: "What HTTP 402 means and how MPP uses it"
 ---
 
 # HTTP 402 [Require payment before granting access]
 
+HTTP `402` Payment Required is the status code a server returns when a resource costs money and the request didn't include payment. With MPP, the `402` response carries a `Payment` Challenge in the `WWW-Authenticate` header that says what to pay and how, and the client pays and retries the request with a Credential.
+
 MPP services return HTTP `402` Payment Required to indicate that a resource requires payment for access. This is the foundation that enables [API monetization](/use-cases/api-monetization) and [micropayments](/use-cases/micropayments) at the protocol level.
 
-## Overview
+## When to return `402`
 
 Respond with `402` when:
 
