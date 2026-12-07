@@ -1582,27 +1582,18 @@ export default defineConfig({
   topNav: [
     {
       text: "Docs",
-      link: "/overview",
-      match: (path) => path !== "/" && !path?.startsWith("/sdk"),
-    },
-    {
-      text: "SDKs",
-      link: "/sdk",
-      match: (path) => Boolean(path?.startsWith("/sdk")),
+      items: [
+        {
+          text: "Overview",
+          link: "/overview",
+          match: (path) => path !== "/" && !path?.startsWith("/sdk"),
+        },
+        { text: "SDKs", link: "/sdk" },
+        { text: "IETF Specification", link: "https://paymentauth.org" },
+      ],
     },
     { text: "Services", link: "/services" },
     { text: "Playground", link: "/playground" },
     { text: "Blog", link: "/blog" },
-    { text: "IETF Specification", link: "https://paymentauth.org" },
-    {
-      text: "GitHub",
-      items: [
-        { text: "mppx (TypeScript)", link: "https://github.com/wevm/mppx" },
-        { text: "mpp-go (Go)", link: "https://github.com/tempoxyz/mpp-go" },
-        { text: "mpp-rb (Ruby)", link: "https://github.com/stripe/mpp-rb" },
-        { text: "mpp-rs (Rust)", link: "https://github.com/tempoxyz/mpp-rs" },
-        { text: "pympp (Python)", link: "https://github.com/tempoxyz/pympp" },
-      ],
-    },
   ],
 });
