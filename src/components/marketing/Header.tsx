@@ -27,8 +27,9 @@ const specHref = "https://paymentauth.org/";
 const githubHref = "https://github.com/tempoxyz/mpp";
 const tagClass =
   "flex items-center justify-center border border-border bg-[#101010] px-3 py-1.5 font-mono text-sm uppercase leading-4 tracking-[-0.14px] text-secondary transition-colors hover:text-offwhite";
-const navLinkBase =
-  "relative inline-flex items-center justify-center overflow-hidden border px-3 py-1.5 font-mono text-sm uppercase tracking-[-0.14px] leading-4 whitespace-nowrap";
+const navLinkShape =
+  "relative inline-flex items-center justify-center overflow-hidden border py-1.5 font-mono text-sm uppercase tracking-[-0.14px] leading-4 whitespace-nowrap";
+const navLinkBase = `${navLinkShape} px-3`;
 
 type NavItem =
   | {
@@ -156,7 +157,7 @@ export function Header({
             <a
               aria-label="GitHub"
               className={cx(
-                navLinkBase,
+                navLinkShape,
                 "border-border bg-[#101010] px-1.5 text-secondary transition-colors hover:text-offwhite",
               )}
               href={githubHref}
