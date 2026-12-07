@@ -158,6 +158,13 @@ Filters or sorts supported Challenges before approval and Credential creation.
 
 Client payment-method preferences used during selection.
 
+### config.requireHttps (optional)
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+Requires HTTPS for remote MCP servers and refuses unknown origins or redirects before sending a Payment Credential. Stdio, in-memory, and loopback transports remain allowed.
+
 ### config.tokens (optional)
 
 - **Type:** `readonly Spend.Token[]`

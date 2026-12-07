@@ -9,7 +9,7 @@ import { SpecCard } from '../../../components/SpecCard'
 
 # Solana [Native SOL and SPL token payments]
 
-The Solana payment method enables MPP payments on Solana using native SOL, SPL tokens, and Token-2022 assets. Solana supports two intents: [charge](#charge) for one-time payments and [session](#session) for reserved, pay-as-you-go billing.
+The Solana payment method enables MPP payments on Solana using native SOL, SPL tokens, and Token-2022 assets. The current SDK implements [charge](#charge) for one-time payments and [session](#session) for reserved, pay-as-you-go billing. The IETF Specification also defines a subscription intent, but this page doesn't provide a runnable SDK implementation.
 
 The reference implementation is provided by [`@solana/mpp`](https://github.com/solana-foundation/mpp-sdk), which extends [`mppx`](https://github.com/wevm/mppx) with Solana-native client and server handlers.
 
@@ -349,4 +349,5 @@ Native SOL is not supported as a channel currency. Clients paying in SOL must wr
 <Cards>
   <SpecCard title="Charge specification" to="https://paymentauth.org/draft-solana-charge-00" />
   <SpecCard title="Session specification" to="https://paymentauth.org/draft-solana-session-00" />
+  <SpecCard title="Subscription specification" to="https://paymentauth.org/draft-solana-subscription-00" />
 </Cards>

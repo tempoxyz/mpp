@@ -47,6 +47,6 @@ The Challenge to verify.
 
 ### secretKey
 
-- **Type:** `string`
+- **Type:** `string | readonly string[]`
 
-Server secret for HMAC-bound Challenge ID verification. Keep it server-side and load it from your environment or secret manager.
+Server secret for HMAC-bound Challenge ID verification. Pass an array during key rotation: the first key signs new Challenges and every key verifies existing Challenges. Keep keys server-side and load them from your environment or secret manager.

@@ -181,6 +181,13 @@ Called after a `402` Challenge is selected and before the wrapper retries the re
 
 Filters or reorders supported Challenges before Credential creation.
 
+### requireHttps (optional)
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+Refuses to send a Payment Credential to a non-HTTPS, non-loopback origin.
+
 ### tokens (optional)
 
 - **Type:** `readonly Spend.Token[]`

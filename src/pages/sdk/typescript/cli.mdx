@@ -271,7 +271,7 @@ $ challenge='Payment id="abc", realm="api.example.com", method="tempo", intent="
 $ mppx sign --challenge "$challenge"
 ```
 
-Use `--dry-run` to validate and parse a Challenge without signing:
+Use `--dry-run` to validate a Challenge and print its decoded fields without signing. JSON output contains a `challenges` array:
 
 ```bash [test.sh]
 $ mppx sign --challenge "$challenge" --dry-run

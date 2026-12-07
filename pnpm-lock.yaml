@@ -62,8 +62,8 @@ importers:
         specifier: ^11.17.2
         version: 11.17.2
       mppx:
-        specifier: 0.22.2
-        version: 0.22.2(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@stripe/agent-identity@0.3.0)(express@5.2.1)(hono@4.13.18)(typescript@6.0.3)(viem@2.57.19)
+        specifier: 0.22.7
+        version: 0.22.7(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@stripe/agent-identity@0.3.0)(express@5.2.1)(hono@4.13.18)(typescript@6.0.3)(viem@2.57.19)
       nuqs:
         specifier: 2.9.1
         version: 2.9.1(react@19.3.1)
@@ -81,7 +81,7 @@ importers:
         version: 4.3.3
       viem:
         specifier: 2.57.19
-        version: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+        version: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
       vocs:
         specifier: 2.12.0
         version: 2.12.0(@cfworker/json-schema@4.1.1)(@date-fns/tz@1.4.1)(@types/react@19.3.0)(@vue/compiler-sfc@3.5.43)(date-fns@4.1.0)(esbuild@0.28.2)(idb-keyval@6.3.0)(mermaid@11.17.2)(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.105.2(esbuild@0.28.2)))(react@19.3.1)(rolldown@1.2.18)(rollup@4.60.1)(typescript@6.0.3)(vite@8.3.4(@types/node@25.9.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(waku@1.0.0-rc.3(@types/node@25.9.8)(esbuild@0.28.2)(jiti@2.7.0)(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.105.2(esbuild@0.28.2)))(react@19.3.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.105.2(esbuild@0.28.2))
@@ -204,8 +204,8 @@ importers:
         specifier: 0.21.1
         version: 0.21.1(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@types/react@19.3.0)(@wagmi/core@3.6.9)(express@5.2.1)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.19)(wagmi@3.7.11)
       mppx:
-        specifier: 0.22.2
-        version: 0.22.2(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@stripe/agent-identity@0.3.0)(express@5.2.1)(hono@4.13.18)(typescript@6.0.3)(viem@2.57.19)
+        specifier: 0.22.7
+        version: 0.22.7(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@stripe/agent-identity@0.3.0)(express@5.2.1)(hono@4.13.18)(typescript@6.0.3)(viem@2.57.19)
       react:
         specifier: ~19.3.1
         version: 19.3.1
@@ -214,7 +214,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       viem:
         specifier: 2.57.19
-        version: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+        version: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
       wagmi:
         specifier: ^3.7.11
         version: 3.7.11(@tanstack/query-core@5.107.1)(@tanstack/react-query@5.107.1(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(accounts@0.21.1)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19)
@@ -4441,8 +4441,8 @@ packages:
       next:
         optional: true
 
-  mppx@0.22.2:
-    resolution: {integrity: sha512-jKBnXrr9V8K+DCEhrEkoH+jJxAiND5wIzGfye68rZKAgSyHobRNDy2wFV8y+0GWXb44B9ImuEizUW97sgjB2GA==}
+  mppx@0.22.7:
+    resolution: {integrity: sha512-2LyCHC6BZykQA0EHk/9u2sIGhX/o62yVRpjA9RN3DZspuxTikaiPh3yfTA/rBxHfjZy79ZDPvA90JnvnSIcTXQ==}
     hasBin: true
     peerDependencies:
       '@modelcontextprotocol/sdk': '>=1.25.0'
@@ -8207,7 +8207,7 @@ snapshots:
   '@wagmi/connectors@8.0.20(@wagmi/core@3.5.5)(accounts@0.14.12)(typescript@6.0.3)(viem@2.57.19)':
     dependencies:
       '@wagmi/core': 3.5.5(@tanstack/query-core@5.107.1)(@types/react@19.3.0)(accounts@0.14.12)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.19)
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
     optionalDependencies:
       accounts: 0.14.12(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@types/react@19.3.0)(@wagmi/core@3.5.5)(express@5.2.1)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.19)(wagmi@3.6.21)
       typescript: 6.0.3
@@ -8215,7 +8215,7 @@ snapshots:
   '@wagmi/connectors@8.2.4(@wagmi/core@3.6.9)(accounts@0.21.1)(typescript@6.0.3)(viem@2.57.19)':
     dependencies:
       '@wagmi/core': 3.6.9(@tanstack/query-core@5.107.1)(@types/react@19.3.0)(accounts@0.21.1)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.19)
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
     optionalDependencies:
       accounts: 0.21.1(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@types/react@19.3.0)(@wagmi/core@3.6.9)(express@5.2.1)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.19)(wagmi@3.7.11)
       typescript: 6.0.3
@@ -8224,7 +8224,7 @@ snapshots:
     dependencies:
       eventemitter3: 5.0.1
       mipd: 0.0.7(typescript@6.0.3)
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
       zustand: 5.0.0(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1))
     optionalDependencies:
       '@tanstack/query-core': 5.107.1
@@ -8240,7 +8240,7 @@ snapshots:
     dependencies:
       eventemitter3: 5.0.1
       mipd: 0.0.7(typescript@6.0.3)
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
       zustand: 5.0.0(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1))
     optionalDependencies:
       '@tanstack/query-core': 5.107.1
@@ -8362,7 +8362,7 @@ snapshots:
     optionalDependencies:
       '@wagmi/core': 3.5.5(@tanstack/query-core@5.107.1)(@types/react@19.3.0)(accounts@0.14.12)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.19)
       react: 19.3.1
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
       wagmi: 3.6.21(@tanstack/query-core@5.107.1)(@tanstack/react-query@5.107.1(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(accounts@0.14.12)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19)
     transitivePeerDependencies:
       - '@modelcontextprotocol/sdk'
@@ -8389,7 +8389,7 @@ snapshots:
     optionalDependencies:
       '@wagmi/core': 3.6.9(@tanstack/query-core@5.107.1)(@types/react@19.3.0)(accounts@0.21.1)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.19)
       react: 19.3.1
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
       wagmi: 3.7.11(@tanstack/query-core@5.107.1)(@tanstack/react-query@5.107.1(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(accounts@0.21.1)(react@19.3.1)(typescript@6.0.3)(viem@2.57.19)
     transitivePeerDependencies:
       - '@modelcontextprotocol/sdk'
@@ -10306,7 +10306,7 @@ snapshots:
       eventsource-parser: 3.1.1
       ox: 0.14.45(typescript@6.0.3)(zod@4.6.7)
       structured-headers: 2.0.3
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
       '@modelcontextprotocol/sdk': 1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7)
@@ -10315,11 +10315,11 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  mppx@0.22.2(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@stripe/agent-identity@0.3.0)(express@5.2.1)(hono@4.13.18)(typescript@6.0.3)(viem@2.57.19):
+  mppx@0.22.7(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@stripe/agent-identity@0.3.0)(express@5.2.1)(hono@4.13.18)(typescript@6.0.3)(viem@2.57.19):
     dependencies:
       ox: 0.14.65(typescript@6.0.3)(zod@4.6.7)
       structured-headers: 2.1.0
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
       '@modelcontextprotocol/sdk': 1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7)
@@ -10335,7 +10335,7 @@ snapshots:
       eventsource-parser: 3.1.1
       ox: 0.14.33(typescript@6.0.3)(zod@4.6.7)
       structured-headers: 2.0.3
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
       '@modelcontextprotocol/sdk': 1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7)
@@ -11476,7 +11476,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  viem@2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7):
+  viem@2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7):
     dependencies:
       '@noble/curves': 1.9.1
       '@noble/hashes': 1.8.0
@@ -11487,7 +11487,7 @@ snapshots:
       ox: 0.14.65(typescript@6.0.3)(zod@4.6.7)
       ws: 8.23.0
     optionalDependencies:
-      mppx: 0.22.2(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@stripe/agent-identity@0.3.0)(express@5.2.1)(hono@4.13.18)(typescript@6.0.3)(viem@2.57.19)
+      mppx: 0.22.7(@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7))(@stripe/agent-identity@0.3.0)(express@5.2.1)(hono@4.13.18)(typescript@6.0.3)(viem@2.57.19)
       typescript: 6.0.3
     transitivePeerDependencies:
       - bufferutil
@@ -11775,7 +11775,7 @@ snapshots:
       '@wagmi/core': 3.5.5(@tanstack/query-core@5.107.1)(@types/react@19.3.0)(accounts@0.14.12)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.19)
       react: 19.3.1
       use-sync-external-store: 1.4.0(react@19.3.1)
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
     optionalDependencies:
       typescript: 6.0.3
     transitivePeerDependencies:
@@ -11798,7 +11798,7 @@ snapshots:
       '@wagmi/core': 3.6.9(@tanstack/query-core@5.107.1)(@types/react@19.3.0)(accounts@0.21.1)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.19)
       react: 19.3.1
       use-sync-external-store: 1.4.0(react@19.3.1)
-      viem: 2.57.19(mppx@0.22.2)(typescript@6.0.3)(zod@4.6.7)
+      viem: 2.57.19(mppx@0.22.7)(typescript@6.0.3)(zod@4.6.7)
     optionalDependencies:
       typescript: 6.0.3
     transitivePeerDependencies:
