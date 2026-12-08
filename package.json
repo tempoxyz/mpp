@@ -34,7 +34,7 @@
     "@modelcontextprotocol/sdk": "^1.32.0",
     "@resvg/resvg-wasm": "^2.6.2",
     "@stripe/agent-identity": "0.3.0",
-    "@stripe/stripe-js": "^9.7.0",
+    "@stripe/stripe-js": "^10.4.0",
     "@vercel/blob": "^2.4.0",
     "accounts": "^0.14.12",
     "@tempoxyz/cfwm": "3.0.0",
