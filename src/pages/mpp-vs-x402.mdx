@@ -75,7 +75,47 @@ MPP is compatible with existing x402-style charge flows.
 
 The x402 "exact" model maps cleanly onto MPP's `charge` intent. With `mppx`, you can run x402-compatible EVM charges inline with an MPP route: the server emits both MPP and x402 Challenges, accepts either Credential format, and returns the matching Receipt header.
 
-For a working inline server setup, see [Use MPP with x402](/guides/use-mpp-with-x402#run-x402-inline-with-mppx).
+### Add MPP to an x402 server
+
+Swap the x402 middleware for the `mppx` wrapper. Keep your route table, resource server, facilitator, and handlers unchanged:
+
+```ts [server.ts]
+import { paymentMiddleware } from '@x402/express' // [!code --]
+import { mpp } from 'mppx/x402/express' // [!code ++]
+
+app.use(paymentMiddleware(routes, resourceServer)) // [!code --]
+app.use(mpp(routes, resourceServer, { secretKey: process.env.MPP_SECRET_KEY! })) // [!code ++]
+```
+
+x402 clients keep paying through your existing x402 setup, and MPP clients can now pay the same routes.
+
+### Serve both from `mppx`
+
+For a new service, configure one `mppx` route that accepts native MPP and x402 Credentials:
+
+```ts [server.ts]
+import express from 'express'
+import { Mppx, evm } from 'mppx/express'
+
+const mppx = Mppx.create({
+  methods: [
+    evm.charge({
+      currency: evm.assets.baseSepolia.USDC,
+      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+      x402: { facilitator: 'https://x402.org/facilitator' }, // [!code hl]
+    }),
+  ],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+
+const app = express()
+
+app.get('/api/data', mppx.evm.charge({ amount: '0.01' }), (req, res) => {
+  res.json({ data: 'premium content' })
+})
+```
+
+For Hono, Next.js, MCP, and client setups, see [Use MPP with x402](/guides/use-mpp-with-x402).
 
 ## Which one should you choose?
 
