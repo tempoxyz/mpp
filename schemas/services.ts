@@ -2588,6 +2588,86 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Odile Labs ─────────────────────────────────────────────────────────
+  {
+    id: "odile-labs",
+    name: "Odile Labs",
+    url: "https://odilelabs.com",
+    serviceUrl: "https://api.odilelabs.com",
+    description:
+      "AI phone calls and website tools for agents: place an informational call to a business, run a scored test call on an AI phone agent, audit a business website or build a receptionist demo from it, run a judged answer bracket, and quick lookups for a phone number's local time and upcoming marketing occasions.",
+    icon: "https://odilelabs.com/media/odile-icon-512.png",
+    categories: ["ai", "web"],
+    integration: "first-party",
+    tags: ["phone", "voice", "calls", "website-audit", "usdc", "base"],
+    status: "active",
+    docs: {
+      homepage: "https://odilelabs.com/a2a",
+      llmsTxt: "https://odilelabs.com/llms.txt",
+      apiReference: "https://api.odilelabs.com/openapi.json",
+    },
+    provider: { name: "Odile Labs", url: "https://odilelabs.com" },
+    realm: "api.odilelabs.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: { body: {} },
+        route: "POST /a2a/v1/x402/call",
+        desc: "Place one informational AI phone call to a business, charged per answered call",
+        amount: "1000000",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /a2a/v1/x402/test-call",
+        desc: "Run one scored test call on an AI phone agent, charged per answered call",
+        amount: "1000000",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /a2a/v1/x402/demo",
+        desc: "Build a hosted receptionist demo from a business website",
+        amount: "500000",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /a2a/v1/x402/audit",
+        desc: "Audit a website's mobile speed, AI booking access and basics",
+        amount: "250000",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /a2a/v1/x402/sitecheck",
+        desc: "One-fetch homepage check: status, title, phone numbers, booking link",
+        amount: "10000",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /a2a/v1/x402/arena",
+        desc: "Run a 16-contestant judged bracket on a task and return the winning answer",
+        amount: "2000000",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /a2a/v1/x402/hours",
+        desc: "Country and local time for an E.164 phone number",
+        amount: "3000",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /a2a/v1/x402/occasions",
+        desc: "Upcoming marketing-calendar occasions for a business type and country",
+        amount: "1000",
+      },
+    ],
+  },
+
   // ── Parallel ───────────────────────────────────────────────────────────
   {
     id: "parallel",
