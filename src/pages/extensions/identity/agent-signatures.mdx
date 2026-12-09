@@ -199,7 +199,7 @@ export const nonceStore = {
 
 Adapt `tryClaim` to your storage client's atomic insert-if-absent operation. It returns `true` when it records a new claim and `false` when an unexpired claim already exists. If your `AtomicStore` omits this optimized method, `mppx` falls back to its atomic `update` operation. See [`Store.tryClaim`](/sdk/typescript/core/Store.tryClaim).
 
-## Specifications
+## IETF Specification
 
 <Cards>
   <SpecCard
