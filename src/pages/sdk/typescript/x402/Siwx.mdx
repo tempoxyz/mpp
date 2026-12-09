@@ -68,7 +68,7 @@ Verifies EIP-1271 and EIP-6492 smart-wallet signatures. Its chain must match the
 
 - **Type:** `(parameters: { address: Address; chainId: number; request: Request }) => boolean | Promise<boolean>`
 
-Decides whether a verified wallet can access the resource without paying. Receives a request copy, which can read the body without consuming the handler's body. Returns `false` to continue to the normal payment Challenge. A successful grant yields a Receipt with the wallet's DID as its reference, but no funds move. A route can also configure `identity`: functions that verify caller proofs before access, or a payment-stage check that normally verifies who pays before settlement. Those checks must succeed too; on a SIWX grant the payment-stage check receives no payment Credential. See [identity checks](/extensions/identity#how-identity-checks-run).
+Decides whether a verified wallet can access the resource without paying. Receives a request copy, which can read the body without consuming the handler's body. Returns `false` to continue to the normal payment Challenge. A successful grant yields a Receipt with the wallet's DID as its reference, but no funds move. A route can also configure `identity`: functions that verify caller proofs before access, or a payment-stage check that normally verifies who pays before settlement. Those checks must succeed too; on a SIWX grant the payment-stage check receives no payment Credential. See [identity checks](/extensions/identity/how-it-works).
 
 ### origin
 

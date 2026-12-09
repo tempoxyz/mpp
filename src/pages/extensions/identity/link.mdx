@@ -1,0 +1,130 @@
+---
+title: "Link: recognize agents and verify claims"
+description: "Recognize agents with Link Agent Identity tokens, or require claims signed by Link, such as a verified email, before payment."
+imageDescription: "Know which Link agent is calling"
+---
+
+# Link [Recognize Link agents and require verified claims]
+
+[Link Agent Identity](https://docs.link.com/concepts/agent-identity) provides agent tokens without personal details and presentations of signed claims, such as a verified email. Use agent attestation for the former and claims verification for the latter. Neither proves that the identity owns the paying wallet.
+
+## Recognize a Link agent
+
+[`Link.Server.attestation`](/sdk/typescript/server/Link.attestation) verifies an Agent Attestation Token from `Authorization: PrivateToken`. Set `requiresAuth: true` so Payment Credentials use `Payment-Authorization` instead.
+
+```ts twoslash [server.ts]
+import * as Link from 'mppx/extensions/identity/link'
+import { Mppx, tempo } from 'mppx/server'
+
+// [!code hl:start]
+const agent = Link.Server.attestation()
+const mppx = Mppx.create({
+  methods: [tempo.charge({ testnet: true })],
+  requiresAuth: true,
+})
+// [!code hl:end]
+export const handler = mppx.charge({ amount: '0.05', identity: [agent] })
+```
+
+Configure [`Link.Client.attestation`](/sdk/typescript/client/Link.attestation) to obtain a token from your Link CLI integration. `getLinkToken` below is application code that returns the CLI's `authorization` value or a bare token.
+
+```ts twoslash [client.ts]
+import { Mppx, tempo } from 'mppx/client'
+import * as Link from 'mppx/extensions/identity/link'
+import type { Account } from 'viem'
+
+declare const account: Account
+declare function getLinkToken(): Promise<string | undefined>
+
+const client = Mppx.create({
+  // [!code hl:start]
+  identity: [Link.Client.attestation({
+    scope: ['https://api.example.com'],
+    token: () => getLinkToken(),
+  })],
+  // [!code hl:end]
+  methods: [tempo({ account })],
+  polyfill: false,
+})
+
+const response = await client.fetch('https://api.example.com/report')
+console.log(response.status)
+// @log: 200
+```
+
+- A missing token gets `401` with a `PrivateToken` challenge. The prover obtains a token and retries the unpaid request, then reuses it for that origin, including on the paid retry.
+- The token only establishes that Link issued it; it discloses no personal details and isn't single-use. Existing caller-supplied `Authorization` is left untouched.
+- Use [`Link.Server.tokenVerifier`](/sdk/typescript/server/Link.tokenVerifier) to configure the built-in Web Crypto verifier, or pass an `@stripe/agent-identity` verifier.
+
+## Require verified claims
+
+Install `@stripe/agent-identity` 0.3.0 or later for claims verification. Agent attestation alone uses Web Crypto and doesn't need this package.
+
+:::code-group
+
+```bash [npm]
+$ npm install @stripe/agent-identity
+```
+
+```bash [pnpm]
+$ pnpm add @stripe/agent-identity
+```
+
+```bash [bun]
+$ bun add @stripe/agent-identity
+```
+
+:::
+
+[`Link.Server.claims`](/sdk/typescript/server/Link.claims) verifies a presentation of claims signed by Link. Request both `email` and `email_verified` for a verified email; read it through `result.identity?.get(email)?.email` after success.
+
+```ts twoslash [server.ts]
+import * as Link from 'mppx/extensions/identity/link'
+import { Mppx, tempo } from 'mppx/server'
+
+// [!code hl:start]
+const email = Link.Server.claims({
+  audience: 'https://api.example.com',
+  claims: ['email', 'email_verified'],
+  purpose: 'Send your purchased report',
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+// [!code hl:end]
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+export const handler = mppx.charge({ amount: '0.05', identity: [email] })
+```
+
+Configure [`Link.Client.claims`](/sdk/typescript/client/Link.claims) with the claims you permit and a callback that obtains a presentation, for example through `link-cli identity credentials present`.
+
+```ts twoslash [client.ts]
+import { Mppx, tempo } from 'mppx/client'
+import * as Link from 'mppx/extensions/identity/link'
+import type { Account } from 'viem'
+
+declare const account: Account
+declare const present: Link.Present
+
+const client = Mppx.create({
+  // [!code hl:start]
+  identity: [Link.Client.claims({
+    claims: ['email', 'email_verified'],
+    present,
+    scope: ['https://api.example.com'],
+  })],
+  // [!code hl:end]
+  methods: [tempo({ account })],
+  polyfill: false,
+})
+
+const response = await client.fetch('https://api.example.com/report')
+console.log(response.status)
+// @log: 200
+```
+
+- A missing presentation gets `401` with `WWW-Authenticate: Identity-Presentation` and a claims challenge in the response body. The prover checks the audience, trusted issuer, format, and allowed claims before calling `present`.
+- The presentation travels in `Identity-Presentation`, bound to the configured API origin and a nonce signed by the server with `secretKey`. It remains reusable until the nonce expires (300 seconds by default), including on the paid retry.
+- Put the claims verifier first to retain its challenge body when other verifiers also return `missing`. Use a fixed public origin for `audience`, not a caller-controlled host.
+- Claims alone don't need `requiresAuth`. Add it if you also require agent attestation. Neither prover retries an already-paid attempt for identity recovery.
+- See [`Link.Client.claimsChallenge`](/sdk/typescript/client/Link.claimsChallenge) to parse the challenge yourself and [`Link.Server.presentationVerifier`](/sdk/typescript/server/Link.presentationVerifier) for verification options.
+
+Keep proofs at their intended origin. The client strips sensitive identity headers on cross-origin redirects, and the [proxy](/sdk/typescript/proxy) removes them before forwarding upstream. See [`Identity.Headers`](/sdk/typescript/core/Identity.Headers).

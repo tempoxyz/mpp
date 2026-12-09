@@ -1,0 +1,72 @@
+---
+title: "World ID: require a verified human"
+description: "Require approval from a World ID-verified human, through an attestation issuer you trust, before an agent can pay."
+imageDescription: "Put a verified human behind every agent"
+---
+
+# World ID [Require a verified human behind an agent]
+
+[`World.Server.verifier`](/sdk/typescript/server/World.verifier) requires approval from a World ID-verified human through an issuer you trust. A `world-id` attestation identifies the human by `(issuer, subject)`; a pairwise subject differs for each API audience, but only when the issuer uses that policy.
+
+```ts twoslash [server.ts]
+import * as World from 'mppx/extensions/identity/world'
+import { Mppx, tempo } from 'mppx/server'
+
+// [!code hl:start]
+const human = World.Server.verifier({
+  acr: [World.Constants.acr.orb, World.Constants.acr.orbFace],
+  audience: 'https://api.example.com',
+  issuer: 'https://world-id.example.com',
+})
+// [!code hl:end]
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+export const handler = mppx.charge({ amount: '0.01', identity: [human] })
+```
+
+`acr` selects the accepted World authentication classes: this verifier accepts Orb verification, with or without Face Auth. Configure [`World.Client.prover`](/sdk/typescript/client/World.prover) to display the approval link, then pass it in the MPP client's `identity` list:
+
+```ts twoslash [client.ts]
+import * as World from 'mppx/extensions/identity/world'
+
+// [!code hl:start]
+const identity = World.Client.prover({
+  issuers: ['https://world-id.example.com'],
+  scope: ['https://api.example.com'],
+  verification: ({ url, userCode }) => {
+    console.log(`Approve at ${url}; confirm code ${userCode}`)
+  },
+})
+// [!code hl:end]
+```
+
+Concurrent requests to one origin share an approval attempt. Return `false` from `verification` to decline. The prover polls at the issuer's interval, adds five seconds when the issuer returns the OAuth `slow_down` polling response, and retries temporary issuer failures until expiry. Failed or declined attempts wait 60 seconds before another attempt; valid attestations are reused until expiry. Use `World.Client.startDevice` and `pollDevice` for your own UI.
+
+## Run a World ID issuer
+
+Register a confidential client with World IdP and configure [`World.Issuer.create`](/sdk/typescript/core/World.Issuer.create) with persistent Ed25519 signing keys. This setup uses the World sandbox:
+
+```ts twoslash [issuer.ts]
+import * as World from 'mppx/extensions/identity/world'
+import { Store } from 'mppx/server'
+
+declare const signingKey: CryptoKeyPair
+declare const store: Store.AtomicStore
+
+// [!code hl:start]
+const issuer = World.Issuer.create({
+  audiences: ['https://api.example.com'],
+  clientId: process.env.WORLD_CLIENT_ID!,
+  clientSecret: process.env.WORLD_CLIENT_SECRET!,
+  secretKey: process.env.MPP_SECRET_KEY!,
+  signingKey,
+  store,
+  url: 'https://world-id.example.com',
+  worldIssuer: World.Constants.worldSandboxIssuer,
+})
+// [!code hl:end]
+export async function handler(request: Request) {
+  return await issuer.handle(request) ?? new Response('Not found', { status: 404 })
+}
+```
+
+The issuer serves `/world/device`, `/world/token`, and `/.well-known/jwks.json` under its `url`. Defaults are pairwise subjects derived from `secretKey`, Orb or Orb-with-Face authentication, and 3,600-second attestations. Persist `secretKey`: changing it changes every pairwise subject. `subject: 'world'` passes through World's subject instead. Use `authorize(request)` to restrict who can start approval attempts, or `limit: { key, max, window }` to cap starts per caller in a window measured in seconds, and allowlist `audiences`; without that policy it accepts any HTTPS origin. Production uses the default World IdP issuer rather than the sandbox.

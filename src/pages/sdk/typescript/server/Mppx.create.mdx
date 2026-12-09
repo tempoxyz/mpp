@@ -227,7 +227,7 @@ console.log(receipt.status)
 
 ## Route identity
 
-Pass `identity` in an intent handler's options to require identity on that route. Every listed verifier must be valid before the route issues a Challenge or accepts a Credential; use [`Identity.anyOf`](/sdk/typescript/core/Identity.anyOf) to accept one of several. See the [identity guide](/extensions/identity#how-identity-checks-run).
+Pass `identity` in an intent handler's options to require identity on that route. Every listed verifier must be valid before the route issues a Challenge or accepts a Credential; use [`Identity.anyOf`](/sdk/typescript/core/Identity.anyOf) to accept one of several. See the [identity guide](/extensions/identity/how-it-works).
 
 ```ts twoslash
 import * as Tap from 'mppx/extensions/identity/tap'
@@ -289,7 +289,7 @@ const charge = mppx.charge({ amount: '1', identity: { payment: kyc } })
 - **x402:** routes with a payment check reject x402 Credentials as `invalid` and don't offer x402.
 - **Unsupported:** routes with a preflight hook or the HTML checkout throw a `TypeError`.
 
-See [Check the payer before settlement](/extensions/identity#check-the-payer-before-settlement).
+See [Check the payer before settlement](/extensions/identity/how-it-works#payment-checks).
 
 ## Parameters
 

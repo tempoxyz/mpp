@@ -114,7 +114,7 @@ The client uses the canonical swapper for supported single-recipient charges whe
 
 ### Zero-dollar auth
 
-Set `amount: "0"` to issue an identity-only Challenge. The client returns a `proof` payload instead of `transaction` or `hash`, and the server verifies the signature against the `source` DID.
+Set `amount: "0"` to issue an identity-only Challenge. The client returns a `proof` payload instead of `transaction` or `hash`, and the server verifies the signature against the `source` DID. See [Payer identity](/guides/payer-identity) for patterns.
 
 ```ts twoslash
 import { Mppx, tempo } from "mppx/server";

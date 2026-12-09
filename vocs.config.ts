@@ -110,23 +110,13 @@ const mergedPageRedirects: {
     status: 308,
   },
   {
-    source: "/extensions/identity/email-otp",
-    destination: "/extensions/identity#email-otp",
-    status: 308,
-  },
-  {
-    source: "/extensions/identity/agent-signatures",
-    destination: "/extensions/identity#agent-signatures",
-    status: 308,
-  },
-  {
     source: "/extensions/identity/custom",
-    destination: "/extensions/identity#your-own-identity-provider",
+    destination: "/extensions/identity/build-your-own",
     status: 308,
   },
   {
     source: "/extensions/identity/payer",
-    destination: "/extensions/identity#payer-identity",
+    destination: "/guides/payer-identity",
     status: 308,
   },
   {
@@ -599,6 +589,7 @@ export default defineConfig({
           { text: "Monetize MCP servers", link: "/guides/monetize-mcp-server" },
           { text: "Monetize WebMCP tools", link: "/guides/webmcp-payments" },
           { text: "Accept x402 payments", link: "/guides/use-mpp-with-x402" },
+          { text: "Identify payers", link: "/guides/payer-identity" },
         ],
       },
       {
@@ -660,7 +651,63 @@ export default defineConfig({
             collapsed: false,
             items: [
               { text: "Discovery", link: "/extensions/discovery" },
-              { text: "Identity", link: "/extensions/identity" },
+              {
+                text: "Identity",
+                link: "/extensions/identity",
+                collapsed: true,
+                items: [
+                  {
+                    text: "How identity works",
+                    link: "/extensions/identity/how-it-works",
+                  },
+                  {
+                    text: "Partners",
+                    items: [
+                      { text: "Link", link: "/extensions/identity/link" },
+                      {
+                        text: "World ID",
+                        link: "/extensions/identity/world-id",
+                      },
+                      { text: "Poppy", link: "/extensions/identity/poppy" },
+                      { text: "x401", link: "/extensions/identity/x401" },
+                      {
+                        text: "Persona KYC",
+                        link: "/extensions/identity/persona",
+                      },
+                    ],
+                  },
+                  {
+                    text: "Tempo",
+                    items: [
+                      {
+                        text: "Tempo ID",
+                        link: "/extensions/identity/tempo-id",
+                      },
+                      {
+                        text: "Email OTP",
+                        link: "/extensions/identity/email-otp",
+                      },
+                    ],
+                  },
+                  {
+                    text: "Open standards",
+                    items: [
+                      {
+                        text: "ERC-8004",
+                        link: "/extensions/identity/erc-8004",
+                      },
+                      {
+                        text: "Agent signatures",
+                        link: "/extensions/identity/agent-signatures",
+                      },
+                    ],
+                  },
+                  {
+                    text: "Build your own",
+                    link: "/extensions/identity/build-your-own",
+                  },
+                ],
+              },
               { text: "Payment hooks", link: "/extensions/payment-hooks" },
               { text: "Refunds", link: "/extensions/refunds" },
               { text: "Relays", link: "/extensions/relays" },

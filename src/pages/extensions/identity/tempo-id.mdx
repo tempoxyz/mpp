@@ -1,0 +1,140 @@
+---
+title: "Tempo ID: bind payment to a signed-in user"
+description: "Verify Tempo ID access tokens and the accounts a user granted, or exchange tokens for origin-bound attestations."
+imageDescription: "Tie every payment to a signed-in user"
+---
+
+# Tempo ID [Bind payment to a signed-in user]
+
+Tempo ID signs users in and lets them grant apps access to Tempo Accounts. Use direct token verification when your API is the access token's audience and needs to check the paying account. Use attestations when several APIs need identity without receiving the user's access token.
+
+## Verify tokens and the payer
+
+The object form `identity: { request, payment }` separates checks before a Challenge (`request`) from a payer check before settlement (`payment`). The array form `identity: [verifier]` is shorthand for request checks; see [How identity works](/extensions/identity/how-it-works). These examples use Tempo’s Moderato testnet, chain ID `42431`.
+
+[`TempoId.Server.create`](/sdk/typescript/server/TempoId.create) verifies access tokens against Tempo ID's published keys. Set `requiresAuth: true`: the token uses `Authorization`, while the payment Credential uses `Payment-Authorization`.
+
+```ts twoslash [server.ts]
+import * as TempoId from 'mppx/extensions/identity/tempo'
+import { Mppx, Store, tempo } from 'mppx/server'
+
+// [!code hl:start]
+const tempoId = TempoId.Server.create({
+  audience: 'https://api.example.com',
+  chainId: 42431,
+  clientId: 'app_reports',
+  store: Store.memory(),
+})
+// [!code hl:end]
+const mppx = Mppx.create({
+  methods: [tempo.charge({ testnet: true })],
+  requiresAuth: true,
+})
+export const handler = mppx.charge({
+  amount: '0.01',
+  identity: { payment: tempoId.paymentCheck },
+})
+```
+
+- `verifier` checks the signed-in user before a payment Challenge. `paymentCheck` also requires a Tempo payment whose `source` names an account the user granted to the app on the configured chain. Zone payments are rejected.
+- Accounts with a compliance state reported in the Tempo ID access token other than `clear` cannot pay. An absent compliance entry is accepted; use `allow: (user) => boolean` on `TempoId.Server.create` if your policy requires explicit clearance.
+- Pass a shared atomic `store` across server instances to accept each DPoP proof once. `Store.memory()` is only for a single process. Omitting `store` allows proof reuse during its validity window.
+- Restrict `clientId` to your app or apps. Without it, any app's otherwise valid token passes. Set `audience` to the audience Tempo ID issues for this API; its default is the issuer's origin.
+
+[`TempoId.Client.prover`](/sdk/typescript/client/TempoId.prover) takes live token callbacks. Connect the application-owned session interface below to your Tempo ID session:
+
+```ts twoslash [client.ts]
+import { Mppx, tempo } from 'mppx/client'
+import * as TempoId from 'mppx/extensions/identity/tempo'
+import { privateKeyToAccount } from 'viem/accounts'
+
+declare const session: {
+  accessToken(): Promise<string>
+  idToken(): Promise<string | undefined>
+}
+const account = privateKeyToAccount(
+  '0x0123456789012345678901234567890123456789012345678901234567890123',
+)
+const client = Mppx.create({
+  // [!code hl:start]
+  identity: [TempoId.Client.prover({
+    accessToken: () => session.accessToken(),
+    idToken: () => session.idToken(),
+    scope: ['https://api.example.com'],
+  })],
+  // [!code hl:end]
+  methods: [tempo({ account })],
+  polyfill: false,
+})
+console.log((await client.fetch('https://api.example.com/report')).status)
+// @log: 200
+```
+
+DPoP (Demonstrating Proof of Possession) binds an access token to a signing key. Pass `dpop: { jwk, privateKey }` for such a token: the prover signs each request and paid retry afresh. `idToken` sends `Tempo-Id-Token` so an `allow` callback can read `email` and `emailVerified`; these fields are absent without an ID token. The payment account must be one the user granted to the app.
+
+## Exchange tokens for attestations
+
+A Tempo ID attestation issuer receives the user's access token; your APIs receive only origin-bound attestations. `tempo-id` identifies the user by user ID. `email` requires an ID token with a verified email. Both types carry `uid` to connect facts about the same user and `azp` to identify the app that exchanged the token.
+
+Run [`TempoId.Issuer.create`](/sdk/typescript/core/TempoId.Issuer.create) with persistent Ed25519 signing keys and a shared atomic store:
+
+```ts twoslash [issuer.ts]
+import * as TempoId from 'mppx/extensions/identity/tempo'
+import { Store } from 'mppx/server'
+
+declare const signingKey: CryptoKeyPair
+declare const store: Store.AtomicStore
+
+// [!code hl:start]
+const issuer = TempoId.Issuer.create({
+  chainId: 42431,
+  clientId: 'app_reports',
+  signingKey,
+  store,
+  url: 'https://attest.example.com',
+})
+// [!code hl:end]
+export async function handler(request: Request) {
+  return await issuer.handle(request) ?? new Response('Not found', { status: 404 })
+}
+```
+
+The issuer serves `POST /tempo-id/attest` and `GET /.well-known/jwks.json`. Access tokens must name the issuer's `url` as their audience by default; use `tokenAudience` to match your registered token audience. `clientId` and `store` are required. Attestations last 3,600 seconds by default.
+
+At the API, require the attestation with the generic verifier:
+
+```ts twoslash [server.ts]
+import * as Attestation from 'mppx/extensions/identity/attestation'
+import { Mppx, tempo } from 'mppx/server'
+
+// [!code hl:start]
+const user = Attestation.Server.verifier({
+  audience: 'https://api.example.com',
+  issuer: 'https://attest.example.com',
+  type: 'tempo-id',
+})
+// [!code hl:end]
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+export const handler = mppx.charge({ amount: '0.01', identity: [user] })
+```
+
+Configure [`TempoId.Client.attestations`](/sdk/typescript/client/TempoId.attestations) instead of the direct token prover:
+
+```ts twoslash [client.ts]
+import * as TempoId from 'mppx/extensions/identity/tempo'
+
+declare const session: {
+  accessToken(): Promise<string>
+  idToken(): Promise<string | undefined>
+}
+// [!code hl:start]
+const identity = TempoId.Client.attestations({
+  accessToken: () => session.accessToken(),
+  idToken: () => session.idToken(),
+  issuer: 'https://attest.example.com',
+  scope: ['https://api.example.com'],
+})
+// [!code hl:end]
+```
+
+Pass this prover in the MPP client's `identity` list. It obtains `tempo-id` and `email` by default, caches attestations per signed-in user, and drops the previous user's cache when the session changes. Issuer requests never trigger automatic payment. `TempoId.Client.attest` performs one exchange for your own UI: a `403` resolves to `undefined`, while other failures throw. Attestations prove identity, not ownership of the paying account; use direct `paymentCheck` for that binding.
