@@ -1,0 +1,59 @@
+---
+title: "ERC-8004: identify registered agents"
+description: "Resolve a registered agent wallet from an ERC-8004 Identity Registry and check its request signature or payment."
+imageDescription: "Recognize registered agents on-chain"
+---
+
+# ERC-8004 [Identify registered agents and their wallets]
+
+Use an ERC-8004 Identity Registry when the caller is a registered agent. [`Erc8004.Server.create`](/sdk/typescript/server/Erc8004.create) resolves the wallet through `getAgentWallet` and checks a signed request, a payment, or both. Supply your deployed registry address; this example assumes a registry on Moderato.
+
+```ts twoslash [server.ts]
+import * as Erc8004 from 'mppx/extensions/identity/erc8004'
+import { Mppx, Store, tempo } from 'mppx/server'
+import type { Address } from 'viem'
+
+declare const registry: Address
+
+// [!code hl:start]
+const agents = Erc8004.Server.create({
+  chainId: 42431,
+  registry,
+  rpcUrl: 'https://rpc.moderato.tempo.xyz',
+  store: Store.memory(),
+})
+// [!code hl:end]
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+export const handler = mppx.charge({
+  amount: '0.01',
+  identity: { payment: agents.paymentCheck, request: [agents.verifier] },
+})
+```
+
+[`Erc8004.Client.prover`](/sdk/typescript/client/Erc8004.prover) signs with the registered wallet:
+
+```ts twoslash [client.ts]
+import * as Erc8004 from 'mppx/extensions/identity/erc8004'
+import type { Address } from 'viem'
+import { privateKeyToAccount } from 'viem/accounts'
+
+declare const registry: Address
+const account = privateKeyToAccount(
+  '0x0123456789012345678901234567890123456789012345678901234567890123',
+)
+// [!code hl:start]
+const identity = Erc8004.Client.prover({
+  account,
+  agentId: 42n,
+  chainId: 42431,
+  registry,
+  scope: ['https://api.example.com'],
+})
+// [!code hl:end]
+```
+
+Pass this prover and the same payment account to your MPP client. The agent ID is `eip155:<chainId>:<registry>:<agentId>`. The prover sends `Agent-Id` and `Agent-Signature`, signing anew for each request and paid retry.
+
+- `verifier` requires the registered wallet's request signature before a Challenge. It supports EOA and ERC-1271 wallet verification.
+- `paymentCheck` can use a Tempo charge transaction or zero-dollar proof signed by that wallet without a separate signature. Hash Credentials, sessions, Zones, other methods, and unpaid requests still require the signature.
+- Use a shared atomic `store` across server instances. Without it, signatures remain reusable for their six-minute validity window. A chain other than the default requires `client` or `rpcUrl`.

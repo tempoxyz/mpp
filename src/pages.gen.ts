@@ -23,7 +23,18 @@ type Page =
   | { path: '/blog/subscriptions'; render: 'static' }
   | { path: '/brand'; render: 'static' }
   | { path: '/extensions/discovery'; render: 'static' }
+  | { path: '/extensions/identity/agent-signatures'; render: 'static' }
+  | { path: '/extensions/identity/build-your-own'; render: 'static' }
+  | { path: '/extensions/identity/email-otp'; render: 'static' }
+  | { path: '/extensions/identity/erc-8004'; render: 'static' }
+  | { path: '/extensions/identity/how-it-works'; render: 'static' }
   | { path: '/extensions/identity'; render: 'static' }
+  | { path: '/extensions/identity/link'; render: 'static' }
+  | { path: '/extensions/identity/persona'; render: 'static' }
+  | { path: '/extensions/identity/poppy'; render: 'static' }
+  | { path: '/extensions/identity/tempo-id'; render: 'static' }
+  | { path: '/extensions/identity/world-id'; render: 'static' }
+  | { path: '/extensions/identity/x401'; render: 'static' }
   | { path: '/extensions'; render: 'static' }
   | { path: '/extensions/payment-hooks'; render: 'static' }
   | { path: '/extensions/refunds'; render: 'static' }
@@ -38,6 +49,7 @@ type Page =
   | { path: '/guides/multiple-payment-methods'; render: 'static' }
   | { path: '/guides/one-time-payments'; render: 'static' }
   | { path: '/guides/pay-for-sessions'; render: 'static' }
+  | { path: '/guides/payer-identity'; render: 'static' }
   | { path: '/guides/payment-links'; render: 'static' }
   | { path: '/guides/private-payments'; render: 'static' }
   | { path: '/guides/proxy-existing-service'; render: 'static' }
