@@ -11258,7 +11258,7 @@ export const services: ServiceDef[] = [
       "Look up a US business by name in official US state business registry records. Returns candidate companies with the state's own ID, the status the state reports, entity type, formation date, and the date of the state file behind each answer.",
     icon: "https://registryverify.com/icon.png",
     categories: ["data"],
-    integration: "first-party",
+    integration: "third-party",
     tags: [
       "kyb",
       "business-verification",
@@ -11270,7 +11270,8 @@ export const services: ServiceDef[] = [
     docs: {
       homepage: "https://registryverify.com/business-lookup-api",
       llmsTxt: "https://registryverify.com/llms.txt",
-      apiReference: "https://registryverify.com/openapi.json",
+      apiReference:
+        "https://cmupojkok000bjz043ecdfmec-pay.myproceeds.xyz/openapi.json",
     },
     provider: { name: "Registry Verify", url: "https://registryverify.com" },
     realm: "cmupojkok000bjz043ecdfmec-pay.myproceeds.xyz",
@@ -11282,7 +11283,7 @@ export const services: ServiceDef[] = [
           path: "/api/pay/cmupojkok000bjz043ecdfmec/verify-us-business?name=publix&state=FL",
         },
         route: "GET /api/pay/cmupojkok000bjz043ecdfmec/verify-us-business",
-        desc: "Look up one business name in official US state registry records. Pass name and, optionally, state; with no state, every covered state is searched. Returns up to five candidate companies per state, closest name first.",
+        desc: "Look up one business name in official US state registry records. The query parameter name is required; state is optional, and with no state every covered state is searched. Returns up to five candidate companies per state, closest name first.",
         amount: "100000",
         unitType: "request",
       },
