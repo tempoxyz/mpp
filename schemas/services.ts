@@ -11247,6 +11247,109 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── OLEG x402 API & MCP Gateway ──────────────────────────────────────
+  {
+    id: "oleg-x402",
+    name: "OLEG x402 Verification & Security Audit",
+    url: "https://x402.fored.id",
+    serviceUrl: "https://x402.fored.id",
+    description:
+      "Deterministic Web3, smart-contract, DevSecOps, DNS/TLS, OpenAPI, and MCP verification utilities paid per call with zero signup or API keys. Exposes 316 Base/Polygon USDC HTTP 402 routes and 627 Streamable HTTP MCP tools.",
+    categories: ["data", "web", "blockchain"],
+    integration: "first-party",
+    tags: [
+      "security",
+      "audit",
+      "verification",
+      "dns",
+      "tls",
+      "openapi",
+      "mcp",
+      "devsecops",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://x402.fored.id",
+      llmsTxt: "https://x402.fored.id/llms.txt",
+      apiReference: "https://x402.fored.id/openapi.json",
+    },
+    provider: {
+      name: "OLEG (foredstudio)",
+      url: "https://x402.fored.id",
+    },
+    realm: "x402.fored.id",
+    intent: "charge",
+    payments: [
+      {
+        method: "tempo",
+        currency: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/api/dns-tls-audit?domain=example.com",
+        },
+        route: "GET /api/dns-tls-audit",
+        desc: "Single-call DNS (SPF/DMARC/CAA), TLS certificate, and HTTPS security header audit with risk score and verdict.",
+        amount: "50000",
+        unitType: "request",
+        docs: "https://x402.fored.id/openapi.json",
+      },
+      {
+        healthCheck: {
+          path: "/api/repo-audit?repo=tempoxyz/mpp",
+        },
+        route: "GET /api/repo-audit",
+        desc: "GitHub repository supply-chain, security policy, and maintenance audit.",
+        amount: "100000",
+        unitType: "request",
+        docs: "https://x402.fored.id/openapi.json",
+      },
+      {
+        healthCheck: {
+          path: "/api/x402-probe?url=https://x402.fored.id",
+        },
+        route: "GET /api/x402-probe",
+        desc: "HTTP 402 / x402 v2 endpoint compliance, payment header, and latency probe.",
+        amount: "50000",
+        unitType: "request",
+        docs: "https://x402.fored.id/openapi.json",
+      },
+      {
+        healthCheck: {
+          path: "/api/headers-security-audit?url=https://x402.fored.id",
+        },
+        route: "GET /api/headers-security-audit",
+        desc: "Deep HTTP security headers, CSP, CORS, and cookie flags audit.",
+        amount: "50000",
+        unitType: "request",
+        docs: "https://x402.fored.id/openapi.json",
+      },
+      {
+        healthCheck: {
+          path: "/api/ssl-cert-inspect?domain=example.com",
+        },
+        route: "GET /api/ssl-cert-inspect",
+        desc: "Detailed X.509/TLS certificate chain, expiry, and cipher suite inspection.",
+        amount: "50000",
+        unitType: "request",
+        docs: "https://x402.fored.id/openapi.json",
+      },
+      {
+        healthCheck: {
+          path: "/api/openapi-lint?url=https://x402.fored.id/openapi.json",
+        },
+        route: "GET /api/openapi-lint",
+        desc: "OpenAPI / Swagger JSON specification validator and security linter.",
+        amount: "100000",
+        unitType: "request",
+        docs: "https://x402.fored.id/openapi.json",
+      },
+    ],
+  },
 ];
 
 export {
