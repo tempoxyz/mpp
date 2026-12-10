@@ -1310,7 +1310,30 @@ body,
 
 [data-v-content] {
   /* Prevent content area from growing after load (avoids jitter) */
-  max-width: var(--spacing-content);
+  max-width: var(--vocs-spacing-content);
+}
+
+/*
+ * Vocs sizes the outline column like the 300px sidebar and caps the article at 70ch,
+ * which cramps code blocks on wide screens. Where the outline shows, widen the article
+ * to whatever the sidebar and a 240px outline leave, up to 1040px. No ch units, so
+ * the width doesn't shift when fonts load.
+ */
+@media (min-width: 1377px) {
+  :root {
+    --vocs-spacing-content: min(
+      1040px,
+      calc(100vw - var(--vocs-spacing-sidebar) - 240px)
+    );
+  }
+
+  [data-v-gutter-right] {
+    width: calc(
+      100vw -
+      var(--vocs-spacing-gutter) -
+      var(--vocs-spacing-content)
+    );
+  }
 }
 
 pre,
