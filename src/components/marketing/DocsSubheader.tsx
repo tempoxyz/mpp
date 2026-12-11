@@ -87,6 +87,7 @@ export function DocsSubheader() {
 export function DocsHeader() {
   const { path } = useRouter();
   const [hidden, setHidden] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-check the page layout after each client navigation
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1080px)");
     const update = () =>
