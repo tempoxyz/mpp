@@ -11247,6 +11247,48 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Registry Verify ─────────────────────────────────────────────────
+  {
+    id: "registry-verify",
+    name: "Registry Verify",
+    url: "https://registryverify.com",
+    serviceUrl: "https://cmupojkok000bjz043ecdfmec-pay.myproceeds.xyz",
+    description:
+      "Look up a US business by name in official US state business registry records. Returns candidate companies with the state's own ID, the status the state reports, entity type, formation date, and the date of the state file behind each answer.",
+    icon: "https://registryverify.com/icon.png",
+    categories: ["data"],
+    integration: "third-party",
+    tags: [
+      "kyb",
+      "business-verification",
+      "company-registry",
+      "public-records",
+      "compliance",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://registryverify.com/business-lookup-api",
+      llmsTxt: "https://registryverify.com/llms.txt",
+      apiReference:
+        "https://cmupojkok000bjz043ecdfmec-pay.myproceeds.xyz/openapi.json",
+    },
+    provider: { name: "Registry Verify", url: "https://registryverify.com" },
+    realm: "cmupojkok000bjz043ecdfmec-pay.myproceeds.xyz",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/api/pay/cmupojkok000bjz043ecdfmec/verify-us-business?name=publix&state=FL",
+        },
+        route: "GET /api/pay/cmupojkok000bjz043ecdfmec/verify-us-business",
+        desc: "Look up one business name in official US state registry records. The query parameter name is required; state is optional, and with no state every covered state is searched. Returns up to five candidate companies per state, closest name first.",
+        amount: "100000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
