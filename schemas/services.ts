@@ -2165,6 +2165,75 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── FMF Tools ──────────────────────────────────────────────────────────
+  {
+    id: "fmf-tools",
+    name: "FMF Tools",
+    url: "https://tools.fmf-x402.workers.dev",
+    serviceUrl: "https://since.fmf-x402.workers.dev",
+    description:
+      "FMF Since tells an agent what changed since its last call: package releases and yanks (npm, PyPI, cargo, Go, Maven, NuGet, RubyGems), whole lockfiles, runtime and framework lifecycle, newly exploited CVEs (CISA KEV) and web platform Baseline. It is part of the FMF checker family of single-purpose checks (claim quotes, docs vs live, idempotency replay, pagination completeness, write read-back and more), listed in the FMF Tools directory.",
+    categories: ["data", "web"],
+    integration: "first-party",
+    tags: [
+      "changes",
+      "dependencies",
+      "lockfile",
+      "cve",
+      "kev",
+      "runtimes",
+      "checker",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://tools.fmf-x402.workers.dev",
+      llmsTxt: "https://since.fmf-x402.workers.dev/llms.txt",
+      apiReference: "https://since.fmf-x402.workers.dev/openapi.json",
+    },
+    provider: { name: "FMF Tools", url: "https://tools.fmf-x402.workers.dev" },
+    realm: "since.fmf-x402.workers.dev",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /v1/since",
+        desc: "What changed since your last call (mixed watchlist, up to 30 items)",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "POST /v1/since/packages",
+        desc: "Dependency changes since a date or your version (batch 20)",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        route: "POST /v1/since/lockfile",
+        desc: "Changes for a whole lockfile or manifest (up to 2,000 packages)",
+        amount: "20000",
+        unitType: "request",
+      },
+      {
+        route: "POST /v1/since/runtimes",
+        desc: "Runtime, framework and OS lifecycle changes since a date",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        route: "POST /v1/since/exploited",
+        desc: "Vulnerabilities newly confirmed as exploited since a date",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        route: "POST /v1/since/web-platform",
+        desc: "Web platform features that became Baseline since a date",
+        amount: "5000",
+        unitType: "request",
+      },
+    ],
+  },
+
   // ── Glue ───────────────────────────────────────────────────────────────
   {
     id: "glue",
