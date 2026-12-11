@@ -1471,6 +1471,85 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Mermail ─────────────────────────────────────────────────────────────
+  {
+    id: "mermail",
+    name: "Mermail",
+    url: "https://mermail.app",
+    serviceUrl: "https://console.mermail.app",
+    description:
+      "Hosted email inboxes for AI agents. Create an agent inbox, then send a transactional email, reply, or forward from that inbox. Pay per call on Tempo or Base. No API key.",
+    icon: "https://mermail.app/brand/apple-icon.png",
+    categories: ["ai", "social"],
+    integration: "first-party",
+    tags: [
+      "email",
+      "inbox",
+      "agent-inbox",
+      "transactional-email",
+      "send",
+      "reply",
+      "forward",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://docs.mermail.app/ai/agent-marketplace",
+      llmsTxt: "https://docs.mermail.app/llms.txt",
+      apiReference: "https://console.mermail.app/openapi.json",
+    },
+    provider: { name: "Mermail", url: "https://mermail.app" },
+    realm: "console.mermail.app",
+    intent: "charge",
+    payments: [
+      TEMPO_PAYMENT,
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      { method: "evm", currency: usdc(8453).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        healthCheck: { body: {} },
+        route: "POST /api/agent/v1/mailboxes",
+        desc: "Create a hosted agent inbox",
+        amount: "2000000",
+        unitType: "request",
+        docs: "https://docs.mermail.app/ai/agent-marketplace",
+      },
+      {
+        healthCheck: {
+          path: "/api/agent/v1/mailboxes/example/emails",
+          body: {},
+        },
+        route: "POST /api/agent/v1/mailboxes/:mailboxId/emails",
+        desc: "Send a transactional email from an agent inbox",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://docs.mermail.app/ai/agent-marketplace",
+      },
+      {
+        healthCheck: {
+          path: "/api/agent/v1/mailboxes/example/emails/example/reply",
+          body: {},
+        },
+        route: "POST /api/agent/v1/mailboxes/:mailboxId/emails/:emailId/reply",
+        desc: "Reply to an email from an agent inbox",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://docs.mermail.app/ai/agent-marketplace",
+      },
+      {
+        healthCheck: {
+          path: "/api/agent/v1/mailboxes/example/emails/example/forward",
+          body: {},
+        },
+        route: "POST /api/agent/v1/mailboxes/:mailboxId/emails/:emailId/forward",
+        desc: "Forward an email from an agent inbox",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://docs.mermail.app/ai/agent-marketplace",
+      },
+    ],
+  },
+
   // ── Allium ──────────────────────────────────────────────────────────────
   {
     id: "allium",
