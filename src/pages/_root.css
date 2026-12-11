@@ -3396,3 +3396,36 @@ nav[data-v-sidebar] button,
     padding-inline: 0.4375rem !important;
   }
 }
+
+/* ---- Site header on docs pages ----
+   DocsHeader (src/components/marketing/DocsSubheader.tsx) server-renders the
+   marketing header plus the section tabs on docs routes. At 1080px and wider
+   they replace the Vocs top bar and sidebar logo. Marketing pages and minimal
+   pages (404) keep their own header, and below 1080px the Vocs mobile bar
+   stays. These rules apply on first paint, before hydration. */
+@media (max-width: 1079.98px) {
+  [data-docs-header] {
+    display: none;
+  }
+}
+body:has(.marketing-route, [data-layout="minimal"]) [data-docs-header] {
+  display: none;
+}
+@media (min-width: 1080px) {
+  body:has([data-docs-header]):not(
+      :has(.marketing-route, [data-layout="minimal"])
+    )
+    :is([data-v-gutter-top], [data-v-gutter-logo]) {
+    display: none !important;
+  }
+  body:has([data-docs-header]):not(
+      :has(.marketing-route, [data-layout="minimal"])
+    )
+    [data-layout] {
+    --vocs-spacing-topNav: 116px;
+  }
+  /* The header's spacer: Vocs offsets the page with --vocs-spacing-topNav. */
+  [data-docs-header] > header + div {
+    display: none;
+  }
+}

@@ -14,6 +14,7 @@ import lockupDarkRaw from "../assets/lockup-dark.svg?raw";
 import lockupLightRaw from "../assets/lockup-light.svg?raw";
 import logoDarkRaw from "../assets/logo-dark.svg?raw";
 import logoLightRaw from "../assets/logo-light.svg?raw";
+import { DocsHeader } from "../components/marketing/DocsSubheader.js";
 import { StructuredData } from "../components/StructuredData.js";
 import { type LottieAnimation, loadLottiePlayer } from "../lib/lottie.js";
 import { breadcrumbData } from "../lib/structured-data.js";
@@ -557,12 +558,17 @@ function LogoMenu({
   );
 }
 
+/** The site logo: the Vocs logo, or the shared header's logo on docs pages. */
+const logoSelector = "[data-v-logo], [data-docs-header] header a[href='/']";
+const logoLinkSelector =
+  "[data-v-logo] a, [data-docs-header] header a[href='/']";
+
 function LogoContextMenu() {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      const logo = (e.target as HTMLElement).closest("[data-v-logo]");
+      const logo = (e.target as HTMLElement).closest(logoSelector);
       if (!logo) return;
       e.preventDefault();
       setPos({ x: e.clientX, y: e.clientY });
@@ -609,7 +615,7 @@ function useLogoFullReload() {
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement).closest?.(
-        "[data-v-logo] a",
+        logoLinkSelector,
       ) as HTMLAnchorElement | null;
       if (!anchor) return;
       if (window.location.pathname === "/") return;
@@ -957,6 +963,7 @@ export default function Layout(
         type="application/rss+xml"
       />
       {breadcrumbs && <StructuredData data={breadcrumbs} />}
+      <DocsHeader />
       <MobileNavPortal />
       <LogoContextMenu />
       {props.children}
