@@ -47,7 +47,7 @@ The server verifies whichever Credential it receives. Intent shorthand such as `
 
 ## Server setup
 
-:::warning[Set `MPP_SECRET_KEY` before you start]
+:::warning[Set MPP_SECRET_KEY before you start]
 You generate `MPP_SECRET_KEY`; run `openssl rand -hex 32` to create one. `Mppx.create()` reads it by default and throws if it is not set. Keep it server-side and never log it. See [Security](/advanced/security).
 :::
 
