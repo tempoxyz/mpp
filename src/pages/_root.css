@@ -1967,6 +1967,24 @@ a[href*="/payment-methods/tempo"][class*="vocs:rounded-md"]
     height: 100% !important;
     padding-top: 1rem !important;
   }
+  /* Docs pages: keep the section switcher (Get started, Guides, ...) at the top of the drawer */
+  body:not(:has([data-layout="minimal"])) [data-v-mobile-nav]
+    > div:first-child:has(button[aria-label]) {
+    display: flex !important;
+    height: var(--vocs-spacing-topNav) !important;
+    padding-top: 0 !important;
+  }
+  body:not(:has([data-layout="minimal"]))
+    [data-v-mobile-nav]
+    > div:first-child:has(button[aria-label])
+    + div {
+    height: calc(100% - var(--vocs-spacing-topNav)) !important;
+    padding-top: 0.5rem !important;
+  }
+  /* Section switcher menu renders in a portal: lift it above the drawer */
+  body:has([data-v-mobile-nav][role="dialog"]) div:has(> [role="menu"]) {
+    z-index: 300 !important;
+  }
   [data-v-mobile-nav] {
     border-left: none !important;
     min-height: 100dvh !important;
@@ -3230,5 +3248,151 @@ nav[data-v-sidebar] button,
     font-size: 3rem !important;
     letter-spacing: -0.03em !important;
     line-height: 1 !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Docs navigation: sentence-case section tabs and sidebar.
+ * Section tabs (Get started, Guides, Concepts, Payment methods, Reference)
+ * read as plain text tabs, and sidebar/outline labels use the body font in
+ * sentence case so long lists scan quickly. The marketing home page keeps its
+ * own header.
+ * ------------------------------------------------------------------------- */
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav a,
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav button {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  color: var(--vocs-text-color-secondary) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.875rem !important;
+  font-weight: 450;
+  letter-spacing: -0.005em !important;
+  padding: 0.375rem 0.625rem !important;
+  text-transform: none !important;
+}
+
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav a::before,
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav a::after {
+  content: none !important;
+}
+
+:root:not(:has([data-layout="minimal"]))
+  [data-v-gutter-top]
+  nav
+  a:is(:hover, :focus-visible) {
+  background-color: color-mix(
+    in srgb,
+    var(--vocs-text-color-heading) 6%,
+    transparent
+  ) !important;
+  color: var(--vocs-text-color-heading) !important;
+}
+
+:root:not(:has([data-layout="minimal"]))
+  [data-v-gutter-top]
+  nav
+  a[data-v-active="true"] {
+  background-color: color-mix(
+    in srgb,
+    var(--vocs-text-color-heading) 9%,
+    transparent
+  ) !important;
+  color: var(--vocs-text-color-heading) !important;
+}
+
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav ul {
+  gap: 0.125rem !important;
+}
+
+:root:not(:has([data-layout="minimal"])) nav[data-v-sidebar] a,
+:root:not(:has([data-layout="minimal"])) nav[data-v-sidebar] button,
+:root:not(:has([data-layout="minimal"])) [data-v-outline-items] a {
+  font-family: var(--font-sans) !important;
+  font-size: 0.875rem !important;
+  letter-spacing: -0.005em !important;
+  text-transform: none !important;
+}
+
+:root:not(:has([data-layout="minimal"])) [data-v-outline-items] a {
+  font-size: 0.8125rem !important;
+}
+
+:root:not(:has([data-layout="minimal"]))
+  nav[data-v-sidebar]
+  [data-v-sidebar-group]
+  > span,
+:root:not(:has([data-layout="minimal"]))
+  nav[data-v-sidebar]
+  [data-v-sidebar-group]
+  > button {
+  font-size: 0.8125rem !important;
+}
+
+:root:not(:has([data-layout="minimal"]))
+  [data-v-gutter-top]
+  nav
+  a:focus-visible {
+  outline: 2px solid var(--vocs-text-color-heading) !important;
+  outline-offset: 2px;
+}
+
+/* Fit the section tabs and search on narrower desktops */ @media (
+    max-width: 1439px
+  ) {
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top-left]
+    > div:last-child {
+    width: auto !important;
+  }
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top]
+    button[data-base-ui-click-trigger][aria-haspopup="dialog"] {
+    min-width: 0;
+    width: 11rem !important;
+  }
+  :root:not(:has([data-layout="minimal"])) [data-v-gutter-top] > nav {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :root:not(:has([data-layout="minimal"])) [data-v-gutter-top] > nav a {
+    padding-inline: 0.5rem !important;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1279px) {
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top]
+    button[data-base-ui-click-trigger][aria-haspopup="dialog"] {
+    width: 2.25rem !important;
+    padding-inline: 0 !important;
+    justify-content: center !important;
+  }
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top]
+    button[data-base-ui-click-trigger][aria-haspopup="dialog"]
+    > div:first-child {
+    font-size: 0;
+    gap: 0 !important;
+  }
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top]
+    button[data-base-ui-click-trigger][aria-haspopup="dialog"]
+    > div:first-child
+    svg {
+    height: 1rem;
+    width: 1rem;
+  }
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top]
+    button[data-base-ui-click-trigger][aria-haspopup="dialog"]
+    > div:last-child {
+    display: none !important;
+  }
+  :root:not(:has([data-layout="minimal"])) [data-v-gutter-top] > nav a {
+    font-size: 0.8125rem !important;
+    padding-inline: 0.4375rem !important;
   }
 }

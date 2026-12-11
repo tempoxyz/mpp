@@ -58,6 +58,29 @@ function pageName(text: string, group: string | undefined): string {
   return text.startsWith(".") && group ? `${group}${text}` : text;
 }
 
+/**
+ * A section's landing page is listed as "Overview" under a group named after
+ * the section (such as /protocol under "Protocol"). Its crumb uses the group
+ * name, so it does not read the same as the site-wide /overview page.
+ */
+function isSectionOverview(item: SidebarItem, group: string | undefined) {
+  if (item.text !== "Overview" || !item.link || !group) return false;
+  const slug = group.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return item.link.split("/").pop() === slug;
+}
+
+/** The section landing pages in a sidebar, with the name of their group. */
+function sectionOverviews(items: readonly SidebarItem[]): Crumb[] {
+  return items.flatMap((group) =>
+    (group.items ?? [])
+      .filter((item) => isSectionOverview(item, group.text))
+      .map((item) => ({
+        name: group.text as string,
+        path: item.link as string,
+      })),
+  );
+}
+
 function findTrail(
   items: readonly SidebarItem[],
   path: string,
@@ -66,7 +89,15 @@ function findTrail(
 ): Crumb[] | undefined {
   for (const item of items) {
     if (item.link === path && item.text)
-      return [...ancestors, { name: pageName(item.text, group), path }];
+      return [
+        ...ancestors,
+        {
+          name: isSectionOverview(item, group)
+            ? (group as string)
+            : pageName(item.text, group),
+          path,
+        },
+      ];
     if (item.items) {
       const crumb = groupCrumb(item, path);
       const trail = findTrail(
@@ -87,8 +118,18 @@ export function breadcrumbTrail(
   path: string,
 ): Crumb[] | undefined {
   if (path === "/") return undefined;
-  const trail = findTrail(sidebarItemsFor(sidebar, path), path, []);
-  if (!trail) return undefined;
+  const items = sidebarItemsFor(sidebar, path);
+  const found = findTrail(items, path, []);
+  if (!found) return undefined;
+  // Keep the section crumb for pages in other groups of the section, such
+  // as /payment-methods/stripe under "Production".
+  const section = sectionOverviews(items).find((crumb) =>
+    path.startsWith(`${crumb.path}/`),
+  );
+  const trail =
+    section && !found.some((crumb) => crumb.path === section.path)
+      ? [section, ...found]
+      : found;
   const root: Crumb[] =
     path.startsWith("/sdk/") && trail[0]?.path !== "/sdk"
       ? [

@@ -191,6 +191,206 @@ const baseUrl = (() => {
 // Read lazily: the config also loads at runtime, where only the build needs dates.
 let pageDates: ReturnType<typeof readLastModifiedDates> | undefined;
 
+// Docs sections: each top nav tab owns a sidebar. Pages keep their URLs; the
+// sidebar map assigns each path prefix to a section (the deepest key wins).
+const getStartedSidebar = [
+  {
+    text: "Get started",
+    items: [
+      { text: "Overview", link: "/overview" },
+      {
+        text: "Quickstart",
+        link: "/quickstart",
+        items: [
+          { text: "Add payments to your API", link: "/quickstart/server" },
+          { text: "Use with agents", link: "/quickstart/agent" },
+          { text: "Use with your app", link: "/quickstart/client" },
+        ],
+      },
+      { text: "Build with an LLM", link: "/guides/building-with-an-llm" },
+      { text: "FAQ", link: "/faq" },
+    ],
+  },
+  {
+    text: "Use cases",
+    items: [
+      { text: "Agentic payments", link: "/use-cases/agentic-payments" },
+      { text: "API monetization", link: "/use-cases/api-monetization" },
+      { text: "Micropayments", link: "/use-cases/micropayments" },
+    ],
+  },
+  {
+    text: "Compare",
+    items: [{ text: "MPP vs x402", link: "/mpp-vs-x402" }],
+  },
+  {
+    text: "About",
+    items: [{ text: "Governance", link: "/governance" }],
+  },
+];
+
+const guidesSidebar = [
+  {
+    text: "Guides",
+    items: [{ text: "All guides", link: "/guides" }],
+  },
+  {
+    text: "Sell",
+    items: [
+      { text: "Charge per request", link: "/guides/one-time-payments" },
+      { text: "Bill by usage", link: "/guides/usage-based" },
+      { text: "Sell subscriptions", link: "/guides/subscription-payments" },
+      { text: "Accept cards", link: "/guides/accept-card-payments" },
+      { text: "Split payments", link: "/guides/split-payments" },
+      {
+        text: "Accept multiple methods",
+        link: "/guides/multiple-payment-methods",
+      },
+      { text: "Create payment links", link: "/guides/payment-links" },
+      {
+        text: "Proxy an existing service",
+        link: "/guides/proxy-existing-service",
+      },
+      { text: "Monetize MCP servers", link: "/guides/monetize-mcp-server" },
+      { text: "Monetize WebMCP tools", link: "/guides/webmcp-payments" },
+      { text: "Accept x402 payments", link: "/guides/use-mpp-with-x402" },
+      { text: "Identify payers", link: "/guides/payer-identity" },
+    ],
+  },
+  {
+    text: "Buy",
+    items: [
+      { text: "Use with agents", link: "/quickstart/agent" },
+      { text: "Manage agent spend", link: "/guides/managing-agent-spend" },
+      { text: "Pay for sessions", link: "/guides/pay-for-sessions" },
+      { text: "Wallets", link: "/tools/wallet" },
+      {
+        text: "Agent SDKs",
+        collapsed: false,
+        items: [
+          {
+            text: "Cloudflare Agents",
+            link: "/partner-integrations/cloudflare-agents",
+          },
+          { text: "MCP SDK", link: "/partner-integrations/mcp-sdk" },
+          { text: "OpenClaw", link: "/partner-integrations/openclaw" },
+          {
+            text: "Vercel AI SDK",
+            link: "/partner-integrations/vercel-ai-sdk",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    text: "Production",
+    items: [{ text: "Security best practices", link: "/advanced/security" }],
+  },
+];
+
+const conceptsSidebar = [
+  {
+    text: "Protocol",
+    items: [
+      { text: "Overview", link: "/protocol" },
+      { text: "HTTP 402", link: "/protocol/http-402" },
+      { text: "Challenges", link: "/protocol/challenges" },
+      { text: "Credentials", link: "/protocol/credentials" },
+      { text: "Receipts", link: "/protocol/receipts" },
+      { text: "Transports", link: "/protocol/transports" },
+    ],
+  },
+  {
+    text: "Intents",
+    items: [
+      { text: "Overview", link: "/intents" },
+      { text: "Charge", link: "/intents/charge" },
+      { text: "Session", link: "/intents/session" },
+      { text: "Subscription", link: "/intents/subscription" },
+    ],
+  },
+  {
+    text: "Extensions",
+    items: [
+      { text: "Overview", link: "/extensions" },
+      { text: "Discovery", link: "/extensions/discovery" },
+      {
+        text: "Identity",
+        link: "/extensions/identity",
+        collapsed: true,
+        items: [
+          {
+            text: "How identity works",
+            link: "/extensions/identity/how-it-works",
+          },
+          { text: "Link", link: "/extensions/identity/link" },
+          { text: "World ID", link: "/extensions/identity/world-id" },
+          { text: "Poppy", link: "/extensions/identity/poppy" },
+          { text: "x401", link: "/extensions/identity/x401" },
+          { text: "Persona KYC", link: "/extensions/identity/persona" },
+          { text: "Tempo ID", link: "/extensions/identity/tempo-id" },
+          { text: "Email OTP", link: "/extensions/identity/email-otp" },
+          { text: "ERC-8004", link: "/extensions/identity/erc-8004" },
+          {
+            text: "Agent signatures",
+            link: "/extensions/identity/agent-signatures",
+          },
+          {
+            text: "Build your own",
+            link: "/extensions/identity/build-your-own",
+          },
+        ],
+      },
+      { text: "Payment hooks", link: "/extensions/payment-hooks" },
+      { text: "Refunds", link: "/extensions/refunds" },
+      { text: "Relays", link: "/extensions/relays" },
+      { text: "Third-party extensions", link: "/extensions/third-party" },
+    ],
+  },
+];
+
+const paymentMethodsSidebar = [
+  {
+    text: "Payment methods",
+    items: [{ text: "Overview", link: "/payment-methods" }],
+  },
+  {
+    text: "Production",
+    items: [
+      {
+        text: "Tempo",
+        link: "/payment-methods/tempo",
+        collapsed: true,
+        items: [
+          { text: "Charge", link: "/payment-methods/tempo/charge" },
+          { text: "Session", link: "/payment-methods/tempo/session" },
+          { text: "Subscription", link: "/payment-methods/tempo/subscription" },
+          { text: "Private payments", link: "/guides/private-payments" },
+        ],
+      },
+      { text: "Stripe", link: "/payment-methods/stripe" },
+      { text: "Card", link: "/payment-methods/card" },
+      { text: "Lightning", link: "/payment-methods/lightning" },
+    ],
+  },
+  {
+    text: "Available",
+    items: [
+      { text: "EVM", link: "/payment-methods/evm" },
+      { text: "Solana", link: "/payment-methods/solana" },
+      { text: "XRPL", link: "/payment-methods/xrpl" },
+      { text: "Stellar", link: "/payment-methods/stellar" },
+      { text: "Monad", link: "/payment-methods/monad" },
+      { text: "NEAR Intents", link: "/payment-methods/nearintents" },
+      { text: "RedotPay", link: "/payment-methods/redotpay" },
+    ],
+  },
+  {
+    text: "Build your own",
+    items: [{ text: "Custom", link: "/payment-methods/custom" }],
+  },
+];
+
 export default defineConfig({
   accentColor: "#ffffff",
   colorScheme: "dark",
@@ -551,206 +751,17 @@ export default defineConfig({
       ? `${base}/og.png`
       : `${base}/api/og?title=%title&description=%description&path=${encodeURIComponent(path)}`,
   sidebar: {
-    "/": [
-      {
-        text: "Get started",
-        items: [
-          { text: "Overview", link: "/overview" },
-          {
-            text: "Quickstart",
-            link: "/quickstart",
-            items: [
-              { text: "Add payments to your API", link: "/quickstart/server" },
-              { text: "Use with agents", link: "/quickstart/agent" },
-              { text: "Use with your app", link: "/quickstart/client" },
-            ],
-          },
-          { text: "Build with an LLM", link: "/guides/building-with-an-llm" },
-          { text: "Security best practices", link: "/advanced/security" },
-        ],
-      },
-      {
-        text: "For sellers",
-        items: [
-          { text: "Charge per request", link: "/guides/one-time-payments" },
-          { text: "Bill by usage", link: "/guides/usage-based" },
-          { text: "Sell subscriptions", link: "/guides/subscription-payments" },
-          { text: "Accept cards", link: "/guides/accept-card-payments" },
-          { text: "Split payments", link: "/guides/split-payments" },
-          {
-            text: "Accept multiple methods",
-            link: "/guides/multiple-payment-methods",
-          },
-          { text: "Create payment links", link: "/guides/payment-links" },
-          {
-            text: "Proxy an existing service",
-            link: "/guides/proxy-existing-service",
-          },
-          { text: "Monetize MCP servers", link: "/guides/monetize-mcp-server" },
-          { text: "Monetize WebMCP tools", link: "/guides/webmcp-payments" },
-          { text: "Accept x402 payments", link: "/guides/use-mpp-with-x402" },
-          { text: "Identify payers", link: "/guides/payer-identity" },
-        ],
-      },
-      {
-        text: "For buyers",
-        items: [
-          {
-            text: "Agents",
-            items: [
-              { text: "Manage spend", link: "/guides/managing-agent-spend" },
-              {
-                text: "Agent SDKs",
-                items: [
-                  {
-                    text: "Cloudflare Agents",
-                    link: "/partner-integrations/cloudflare-agents",
-                  },
-                  { text: "MCP SDK", link: "/partner-integrations/mcp-sdk" },
-                  { text: "OpenClaw", link: "/partner-integrations/openclaw" },
-                  {
-                    text: "Vercel AI SDK",
-                    link: "/partner-integrations/vercel-ai-sdk",
-                  },
-                ],
-              },
-            ],
-          },
-          { text: "Pay for sessions", link: "/guides/pay-for-sessions" },
-          { text: "Wallets", link: "/tools/wallet" },
-        ],
-      },
-      {
-        text: "Concepts",
-        items: [
-          {
-            text: "Protocol",
-            link: "/protocol",
-            collapsed: false,
-            items: [
-              { text: "HTTP 402", link: "/protocol/http-402" },
-              { text: "Challenges", link: "/protocol/challenges" },
-              { text: "Credentials", link: "/protocol/credentials" },
-              { text: "Receipts", link: "/protocol/receipts" },
-              { text: "Transports", link: "/protocol/transports" },
-            ],
-          },
-          {
-            text: "Intents",
-            link: "/intents",
-            collapsed: false,
-            items: [
-              { text: "Charge", link: "/intents/charge" },
-              { text: "Session", link: "/intents/session" },
-              { text: "Subscription", link: "/intents/subscription" },
-            ],
-          },
-          {
-            text: "Extensions",
-            link: "/extensions",
-            collapsed: false,
-            items: [
-              { text: "Discovery", link: "/extensions/discovery" },
-              {
-                text: "Identity",
-                link: "/extensions/identity",
-                collapsed: true,
-                items: [
-                  {
-                    text: "How identity works",
-                    link: "/extensions/identity/how-it-works",
-                  },
-                  {
-                    text: "Partners",
-                    items: [
-                      { text: "Link", link: "/extensions/identity/link" },
-                      {
-                        text: "World ID",
-                        link: "/extensions/identity/world-id",
-                      },
-                      { text: "Poppy", link: "/extensions/identity/poppy" },
-                      { text: "x401", link: "/extensions/identity/x401" },
-                      {
-                        text: "Persona KYC",
-                        link: "/extensions/identity/persona",
-                      },
-                    ],
-                  },
-                  {
-                    text: "Tempo",
-                    items: [
-                      {
-                        text: "Tempo ID",
-                        link: "/extensions/identity/tempo-id",
-                      },
-                      {
-                        text: "Email OTP",
-                        link: "/extensions/identity/email-otp",
-                      },
-                    ],
-                  },
-                  {
-                    text: "Open standards",
-                    items: [
-                      {
-                        text: "ERC-8004",
-                        link: "/extensions/identity/erc-8004",
-                      },
-                      {
-                        text: "Agent signatures",
-                        link: "/extensions/identity/agent-signatures",
-                      },
-                    ],
-                  },
-                  {
-                    text: "Build your own",
-                    link: "/extensions/identity/build-your-own",
-                  },
-                ],
-              },
-              { text: "Payment hooks", link: "/extensions/payment-hooks" },
-              { text: "Refunds", link: "/extensions/refunds" },
-              { text: "Relays", link: "/extensions/relays" },
-              {
-                text: "Third-party extensions",
-                link: "/extensions/third-party",
-              },
-            ],
-          },
-        ],
-      },
-      {
-        text: "Payment methods",
-        items: [
-          { text: "Overview", link: "/payment-methods" },
-          {
-            text: "Tempo",
-            link: "/payment-methods/tempo",
-            collapsed: true,
-            items: [
-              { text: "Charge", link: "/payment-methods/tempo/charge" },
-              { text: "Session", link: "/payment-methods/tempo/session" },
-              {
-                text: "Subscription",
-                link: "/payment-methods/tempo/subscription",
-              },
-              { text: "Private payments", link: "/guides/private-payments" },
-            ],
-          },
-          { text: "EVM", link: "/payment-methods/evm" },
-          { text: "Stripe", link: "/payment-methods/stripe" },
-          { text: "Card", link: "/payment-methods/card" },
-          { text: "Lightning", link: "/payment-methods/lightning" },
-          { text: "Solana", link: "/payment-methods/solana" },
-          { text: "XRPL", link: "/payment-methods/xrpl" },
-          { text: "Stellar", link: "/payment-methods/stellar" },
-          { text: "Monad", link: "/payment-methods/monad" },
-          { text: "NEAR Intents", link: "/payment-methods/nearintents" },
-          { text: "RedotPay", link: "/payment-methods/redotpay" },
-          { text: "Custom", link: "/payment-methods/custom" },
-        ],
-      },
-    ],
+    "/": getStartedSidebar,
+    "/guides": guidesSidebar,
+    "/guides/building-with-an-llm": getStartedSidebar,
+    "/guides/private-payments": paymentMethodsSidebar,
+    "/partner-integrations": guidesSidebar,
+    "/tools": guidesSidebar,
+    "/advanced": guidesSidebar,
+    "/protocol": conceptsSidebar,
+    "/intents": conceptsSidebar,
+    "/extensions": conceptsSidebar,
+    "/payment-methods": paymentMethodsSidebar,
     "/sdk": [
       { text: "Overview", link: "/sdk" },
       { text: "SDK features", link: "/sdk/features" },
@@ -1603,6 +1614,12 @@ export default defineConfig({
       { text: "Rust", link: "/sdk/rust" },
       { text: "Go", link: "/sdk/go" },
       { text: "Ruby", link: "/sdk/ruby" },
+      {
+        text: "Specification",
+        items: [
+          { text: "IETF Specification", link: "https://paymentauth.org" },
+        ],
+      },
     ],
   },
   socials: [
@@ -1628,16 +1645,58 @@ export default defineConfig({
   },
   topNav: [
     {
-      text: "Docs",
-      items: [
-        {
-          text: "Overview",
-          link: "/overview",
-          match: (path) => path !== "/" && !path?.startsWith("/sdk"),
-        },
-        { text: "SDKs", link: "/sdk" },
-        { text: "IETF Specification", link: "https://paymentauth.org" },
-      ],
+      text: "Get started",
+      link: "/overview",
+      match: (path) =>
+        !!path &&
+        [
+          "/overview",
+          "/quickstart",
+          "/faq",
+          "/use-cases",
+          "/mpp-vs-x402",
+          "/governance",
+          "/guides/building-with-an-llm",
+        ].some((prefix) => path === prefix || path.startsWith(`${prefix}/`)),
+    },
+    {
+      text: "Guides",
+      link: "/guides",
+      match: (path) =>
+        !!path &&
+        !["/guides/building-with-an-llm", "/guides/private-payments"].some(
+          (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+        ) &&
+        ["/guides", "/partner-integrations", "/tools", "/advanced"].some(
+          (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+        ),
+    },
+    {
+      text: "Concepts",
+      link: "/protocol",
+      match: (path) =>
+        !!path &&
+        ["/protocol", "/intents", "/extensions"].some(
+          (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+        ),
+    },
+    {
+      text: "Payment methods",
+      link: "/payment-methods",
+      match: (path) =>
+        !!path &&
+        ["/payment-methods", "/guides/private-payments"].some(
+          (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+        ),
+    },
+    {
+      text: "Reference",
+      link: "/sdk",
+      match: (path) =>
+        !!path &&
+        ["/sdk"].some(
+          (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+        ),
     },
     { text: "Services", link: "/services" },
     { text: "Playground", link: "/playground" },
