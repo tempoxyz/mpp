@@ -110,6 +110,12 @@ export interface EndpointDef {
 export interface ServiceDef {
   id: string;
   name: string;
+  /**
+   * GitHub logins that maintain this listing. A pull request whose author is
+   * an owner of every entry it edits or removes merges once its checks pass
+   * (`scripts/service-prs.ts`).
+   */
+  owners?: string[];
   /** Upstream provider URL (e.g. "https://api.openai.com") */
   url: string;
   /** MPP service URL — where this service is accessed through the proxy (e.g. "https://openai.mpp.tempo.xyz") */
@@ -140,6 +146,7 @@ export const services: ServiceDef[] = [
   {
     id: "aisa",
     name: "AIsa MPP Data APIs",
+    owners: ["liuhaonan00"],
     url: "https://aisa.one",
     serviceUrl: "https://api.aisa.one",
     description:
@@ -1035,6 +1042,7 @@ export const services: ServiceDef[] = [
   {
     id: "livecheck",
     name: "Livecheck",
+    owners: ["moyecj-snap"],
     url: "https://livecheck.fly.dev",
     serviceUrl: "https://livecheck.fly.dev",
     description:
@@ -1084,6 +1092,7 @@ export const services: ServiceDef[] = [
   {
     id: "laso-finance",
     name: "Laso Finance",
+    owners: ["huntermonk"],
     url: "https://laso.finance",
     serviceUrl: "https://laso.finance",
     description:
@@ -1173,6 +1182,7 @@ export const services: ServiceDef[] = [
   {
     id: "agentfax",
     name: "agentfax",
+    owners: ["stevekrouse"],
     url: "https://agentfax.val.run",
     serviceUrl: "https://agentfax.val.run",
     description:
@@ -1605,6 +1615,7 @@ export const services: ServiceDef[] = [
   {
     id: "architect-inference",
     name: "Architect Inference",
+    owners: ["loc-nguyen-architect"],
     url: "https://architect.co/inference",
     serviceUrl: "https://router.inference.architect.co",
     description:
@@ -1825,6 +1836,7 @@ export const services: ServiceDef[] = [
   {
     id: "buildwithlocus",
     name: "Build With Locus",
+    owners: ["wjorgensen"],
     url: "https://mpp.buildwithlocus.com",
     serviceUrl: "https://mpp.buildwithlocus.com",
     description:
@@ -2022,6 +2034,7 @@ export const services: ServiceDef[] = [
   {
     id: "doma",
     name: "Doma",
+    owners: ["aoxborrow"],
     url: "https://doma.xyz",
     serviceUrl: "https://mpp.doma.xyz",
     description:
@@ -2054,6 +2067,7 @@ export const services: ServiceDef[] = [
   {
     id: "dripstack",
     name: "DripStack",
+    owners: ["0xCLARITY"],
     url: "https://dripstack.xyz",
     serviceUrl: "https://dripstack.xyz",
     description: "MPP-enabled content retrieval from Substack publications.",
@@ -2169,6 +2183,7 @@ export const services: ServiceDef[] = [
   {
     id: "glue",
     name: "Glue",
+    owners: ["figtracer"],
     url: "https://glue.figtracer.com",
     serviceUrl: "https://glue.figtracer.com",
     description:
@@ -2218,6 +2233,7 @@ export const services: ServiceDef[] = [
   {
     id: "govlaws",
     name: "GovLaws",
+    owners: ["itsaark"],
     url: "https://govlaws.ai",
     serviceUrl: "https://govlaws.ai",
     description:
@@ -2265,6 +2281,7 @@ export const services: ServiceDef[] = [
   {
     id: "moltycash",
     name: "molty.cash",
+    owners: ["0xsnackbaker"],
     url: "https://api.molty.cash",
     serviceUrl: "https://api.molty.cash",
     description:
@@ -2686,6 +2703,7 @@ export const services: ServiceDef[] = [
   {
     id: "conduit",
     name: "Conduit",
+    owners: ["mirshko"],
     url: "https://mpp.conduit.xyz/",
     serviceUrl: "https://mpp.conduit.xyz",
     description:
@@ -3207,6 +3225,7 @@ export const services: ServiceDef[] = [
   {
     id: "quicknode",
     name: "Quicknode",
+    owners: ["Vittitow"],
     url: "https://quicknode.com/",
     serviceUrl: "https://mpp.quicknode.com",
     description:
@@ -3253,6 +3272,7 @@ export const services: ServiceDef[] = [
   {
     id: "pinata",
     name: "Pinata IPFS",
+    owners: ["PauloMadro"],
     url: "https://pinata.cloud",
     serviceUrl: "https://mpp.pinata.cloud",
     description:
@@ -4407,6 +4427,7 @@ export const services: ServiceDef[] = [
   {
     id: "martin-estate",
     name: "Martin Estate Winery",
+    owners: ["vvillait88"],
     url: "https://www.martinestate.com",
     serviceUrl: "https://agents.martinestate.com",
     description:
@@ -4462,6 +4483,7 @@ export const services: ServiceDef[] = [
   {
     id: "sayer-and-stone",
     name: "Sayer & Stone",
+    owners: ["vvillait88"],
     url: "https://www.sayerandstone.com",
     serviceUrl: "https://agents.sayerandstone.com",
     description:
@@ -4517,6 +4539,7 @@ export const services: ServiceDef[] = [
   {
     id: "megapot",
     name: "Megapot",
+    owners: ["rishabluthra"],
     url: "https://megapot.io",
     serviceUrl: "https://megapot.mpp.paysponge.com",
     description:
@@ -4552,6 +4575,7 @@ export const services: ServiceDef[] = [
   {
     id: "locus",
     name: "Locus",
+    owners: ["wjorgensen"],
     url: "https://paywithlocus.com",
     serviceUrl: "https://locus-task.mpp.paywithlocus.com",
     description:
@@ -4610,6 +4634,7 @@ export const services: ServiceDef[] = [
   {
     id: "alphavantage",
     name: "Alpha Vantage",
+    owners: ["cdermott7"],
     url: "https://www.alphavantage.co",
     serviceUrl: "https://alphavantage.mpp.paywithlocus.com",
     description:
@@ -4798,6 +4823,7 @@ export const services: ServiceDef[] = [
   {
     id: "apollo",
     name: "Apollo",
+    owners: ["cdermott7"],
     url: "https://www.apollo.io",
     serviceUrl: "https://apollo.mpp.paywithlocus.com",
     description:
@@ -4870,6 +4896,7 @@ export const services: ServiceDef[] = [
   {
     id: "autoexchange",
     name: "Auto.exchange",
+    owners: ["j-s"],
     url: "https://auto.exchange",
     serviceUrl: "https://api.auto.exchange",
     description:
@@ -4922,6 +4949,7 @@ export const services: ServiceDef[] = [
   {
     id: "billboard",
     name: "Billboard",
+    owners: ["cdermott7"],
     url: "https://x.com/MPPBillboard",
     serviceUrl: "https://billboard.mpp.paywithlocus.com",
     description:
@@ -4957,6 +4985,7 @@ export const services: ServiceDef[] = [
   {
     id: "brave",
     name: "Brave Search",
+    owners: ["cdermott7"],
     url: "https://brave.com/search",
     serviceUrl: "https://brave.mpp.paywithlocus.com",
     description:
@@ -5210,6 +5239,7 @@ export const services: ServiceDef[] = [
   {
     id: "coingecko",
     name: "CoinGecko",
+    owners: ["cdermott7"],
     url: "https://www.coingecko.com",
     serviceUrl: "https://coingecko.mpp.paywithlocus.com",
     description:
@@ -5325,6 +5355,7 @@ export const services: ServiceDef[] = [
   {
     id: "deepgram",
     name: "Deepgram",
+    owners: ["cdermott7"],
     url: "https://deepgram.com",
     serviceUrl: "https://deepgram.mpp.paywithlocus.com",
     description:
@@ -5375,6 +5406,7 @@ export const services: ServiceDef[] = [
   {
     id: "deepl",
     name: "DeepL",
+    owners: ["cdermott7"],
     url: "https://www.deepl.com",
     serviceUrl: "https://deepl.mpp.paywithlocus.com",
     description:
@@ -5418,6 +5450,7 @@ export const services: ServiceDef[] = [
   {
     id: "deepseek",
     name: "DeepSeek",
+    owners: ["cdermott7"],
     url: "https://deepseek.com",
     serviceUrl: "https://deepseek.mpp.paywithlocus.com",
     description:
@@ -5539,6 +5572,7 @@ export const services: ServiceDef[] = [
   {
     id: "diffbot-kg",
     name: "Diffbot KG",
+    owners: ["cdermott7"],
     url: "https://www.diffbot.com",
     serviceUrl: "https://diffbot-kg.mpp.paywithlocus.com",
     description:
@@ -5575,6 +5609,7 @@ export const services: ServiceDef[] = [
   {
     id: "diffbot-nl",
     name: "Diffbot NL",
+    owners: ["cdermott7"],
     url: "https://www.diffbot.com",
     serviceUrl: "https://diffbot-nl.mpp.paywithlocus.com",
     description:
@@ -5680,6 +5715,7 @@ export const services: ServiceDef[] = [
   {
     id: "grok",
     name: "Grok",
+    owners: ["cdermott7"],
     url: "https://x.ai",
     serviceUrl: "https://grok.mpp.paywithlocus.com",
     description:
@@ -5746,6 +5782,7 @@ export const services: ServiceDef[] = [
   {
     id: "groq",
     name: "Groq",
+    owners: ["cdermott7"],
     url: "https://groq.com",
     serviceUrl: "https://groq.mpp.paywithlocus.com",
     description:
@@ -5856,6 +5893,7 @@ export const services: ServiceDef[] = [
   {
     id: "ipinfo",
     name: "IPinfo",
+    owners: ["cdermott7"],
     url: "https://ipinfo.io",
     serviceUrl: "https://ipinfo.mpp.paywithlocus.com",
     description:
@@ -6057,6 +6095,7 @@ export const services: ServiceDef[] = [
   {
     id: "mistral",
     name: "Mistral AI",
+    owners: ["cdermott7"],
     url: "https://mistral.ai",
     serviceUrl: "https://mistral.mpp.paywithlocus.com",
     description:
@@ -6356,6 +6395,7 @@ export const services: ServiceDef[] = [
   {
     id: "screenshotone",
     name: "ScreenshotOne",
+    owners: ["cdermott7"],
     url: "https://screenshotone.com",
     serviceUrl: "https://screenshotone.mpp.paywithlocus.com",
     description:
@@ -6594,6 +6634,7 @@ export const services: ServiceDef[] = [
   {
     id: "tako",
     name: "Tako",
+    owners: ["robertabbott"],
     url: "https://tako.com",
     serviceUrl: "https://tako.com",
     description:
@@ -6681,6 +6722,7 @@ export const services: ServiceDef[] = [
   {
     id: "tavily",
     name: "Tavily",
+    owners: ["cdermott7"],
     url: "https://tavily.com",
     serviceUrl: "https://tavily.mpp.paywithlocus.com",
     description:
@@ -6730,6 +6772,7 @@ export const services: ServiceDef[] = [
   {
     id: "wolframalpha",
     name: "Wolfram|Alpha",
+    owners: ["cdermott7"],
     url: "https://www.wolframalpha.com",
     serviceUrl: "https://wolframalpha.mpp.paywithlocus.com",
     description:
@@ -6807,6 +6850,7 @@ export const services: ServiceDef[] = [
   {
     id: "papercut",
     name: "Papercut",
+    owners: ["rahuldotiyer"],
     url: "https://papercut.lol",
     serviceUrl: "https://papercut.lol",
     description:
@@ -6840,6 +6884,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-fantastic-jobs",
     name: "Fantastic Jobs",
+    owners: ["ChristianPickettCode"],
     url: "https://data.fantastic.jobs",
     serviceUrl: "https://mpp.orthogonal.com/fantastic-jobs",
     description:
@@ -6872,6 +6917,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-sixtyfour",
     name: "Sixtyfour API",
+    owners: ["ChristianPickettCode"],
     url: "https://api.sixtyfour.ai",
     serviceUrl: "https://mpp.orthogonal.com/sixtyfour",
     description:
@@ -6915,6 +6961,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-fiber",
     name: "Fiber AI API",
+    owners: ["ChristianPickettCode"],
     url: "https://api.fiber.ai",
     serviceUrl: "https://mpp.orthogonal.com/fiber",
     description:
@@ -7400,6 +7447,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-openmart",
     name: "Openmart",
+    owners: ["ChristianPickettCode"],
     url: "https://api.openmart.ai",
     serviceUrl: "https://mpp.orthogonal.com/openmart",
     description:
@@ -7445,6 +7493,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-edges",
     name: "Edges",
+    owners: ["ChristianPickettCode"],
     url: "https://api.edges.run/v1",
     serviceUrl: "https://mpp.orthogonal.com/edges",
     description:
@@ -7722,6 +7771,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-captaindata",
     name: "CaptainData",
+    owners: ["ChristianPickettCode"],
     url: "https://api.captaindata.com/v1",
     serviceUrl: "https://mpp.orthogonal.com/captaindata",
     description:
@@ -7787,6 +7837,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-baseten",
     name: "Baseten Model APIs",
+    owners: ["ChristianPickettCode"],
     url: "https://inference.baseten.co",
     serviceUrl: "https://mpp.orthogonal.com/baseten",
     description:
@@ -7815,6 +7866,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-seltz",
     name: "Seltz",
+    owners: ["ChristianPickettCode"],
     url: "https://api.seltz.ai",
     serviceUrl: "https://mpp.orthogonal.com/seltz",
     description:
@@ -7844,6 +7896,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-scrapegraphai",
     name: "ScrapeGraphAI",
+    owners: ["ChristianPickettCode"],
     url: "https://v2-api.scrapegraphai.com",
     serviceUrl: "https://mpp.orthogonal.com/scrapegraphai",
     description:
@@ -7892,6 +7945,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-openfunnel",
     name: "OpenFunnel",
+    owners: ["ChristianPickettCode"],
     url: "https://api.openfunnel.dev",
     serviceUrl: "https://mpp.orthogonal.com/openfunnel",
     description:
@@ -7958,6 +8012,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-contactout",
     name: "ContactOut",
+    owners: ["ChristianPickettCode"],
     url: "https://api.contactout.com",
     serviceUrl: "https://mpp.orthogonal.com/contactout",
     description:
@@ -8010,6 +8065,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-tavily",
     name: "Tavily API",
+    owners: ["ChristianPickettCode"],
     url: "https://api.tavily.com",
     serviceUrl: "https://mpp.orthogonal.com/tavily",
     description:
@@ -8059,6 +8115,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-serper-scrape",
     name: "Serper Scrape",
+    owners: ["ChristianPickettCode"],
     url: "https://scrape.serper.dev",
     serviceUrl: "https://mpp.orthogonal.com/serper-scrape",
     description:
@@ -8085,6 +8142,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-peopledatalabs",
     name: "People Data Labs",
+    owners: ["ChristianPickettCode"],
     url: "https://api.peopledatalabs.com",
     serviceUrl: "https://mpp.orthogonal.com/peopledatalabs",
     description:
@@ -8142,6 +8200,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-olostep",
     name: "Olostep API",
+    owners: ["ChristianPickettCode"],
     url: "https://api.olostep.com",
     serviceUrl: "https://mpp.orthogonal.com/olostep",
     description:
@@ -8190,6 +8249,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-riveter",
     name: "Riveter API",
+    owners: ["ChristianPickettCode"],
     url: "https://api.riveterhq.com",
     serviceUrl: "https://mpp.orthogonal.com/riveter",
     description:
@@ -8220,6 +8280,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-happenstance",
     name: "Happenstance",
+    owners: ["ChristianPickettCode"],
     url: "https://api.happenstance.ai",
     serviceUrl: "https://mpp.orthogonal.com/happenstance",
     description:
@@ -8246,6 +8307,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-apollo",
     name: "Apollo API",
+    owners: ["ChristianPickettCode"],
     url: "https://api.apollo.io",
     serviceUrl: "https://mpp.orthogonal.com/apollo",
     description:
@@ -8315,6 +8377,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-context-dev",
     name: "Context.dev",
+    owners: ["ChristianPickettCode"],
     url: "https://api.context.dev/v1",
     serviceUrl: "https://mpp.orthogonal.com/context-dev",
     description:
@@ -8471,6 +8534,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-precip",
     name: "Precip AI - Hyperlocal Weather Data API",
+    owners: ["ChristianPickettCode"],
     url: "https://api.precip.ai",
     serviceUrl: "https://mpp.orthogonal.com/precip",
     description:
@@ -8577,6 +8641,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-nyne",
     name: "Nyne.ai",
+    owners: ["ChristianPickettCode"],
     url: "https://api.nyne.ai",
     serviceUrl: "https://mpp.orthogonal.com/nyne",
     description:
@@ -8680,6 +8745,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-company-enrich",
     name: "Company Enrich",
+    owners: ["ChristianPickettCode"],
     url: "https://api.companyenrich.com",
     serviceUrl: "https://mpp.orthogonal.com/company-enrich",
     description:
@@ -8777,6 +8843,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-fundable",
     name: "Fundable",
+    owners: ["ChristianPickettCode"],
     url: "https://tryfundable.ai/api/v1",
     serviceUrl: "https://mpp.orthogonal.com/fundable",
     description:
@@ -8858,6 +8925,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-didit",
     name: "Didit API",
+    owners: ["ChristianPickettCode"],
     url: "https://verification.didit.me",
     serviceUrl: "https://mpp.orthogonal.com/didit",
     description:
@@ -8902,6 +8970,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-influencers-club",
     name: "Influencers Club",
+    owners: ["ChristianPickettCode"],
     url: "https://api-dashboard.influencers.club",
     serviceUrl: "https://mpp.orthogonal.com/influencers-club",
     description:
@@ -8979,6 +9048,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-bytemine",
     name: "Bytemine",
+    owners: ["ChristianPickettCode"],
     url: "https://bvjmtgaxijpyasjtaqiv.supabase.co/functions/v1/api-gateway",
     serviceUrl: "https://mpp.orthogonal.com/bytemine",
     description:
@@ -9133,6 +9203,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-brand-dev",
     name: "Brand.dev API",
+    owners: ["ChristianPickettCode"],
     url: "https://api.brand.dev",
     serviceUrl: "https://mpp.orthogonal.com/brand-dev",
     description:
@@ -9232,6 +9303,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-notte",
     name: "Notte",
+    owners: ["ChristianPickettCode"],
     url: "https://api.notte.cc",
     serviceUrl: "https://mpp.orthogonal.com/notte",
     description:
@@ -9304,6 +9376,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-coresignal",
     name: "Coresignal",
+    owners: ["ChristianPickettCode"],
     url: "https://api.coresignal.com/cdapi",
     serviceUrl: "https://mpp.orthogonal.com/coresignal",
     description:
@@ -9451,6 +9524,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-linkup",
     name: "Linkup API",
+    owners: ["ChristianPickettCode"],
     url: "https://api.linkup.so/v1",
     serviceUrl: "https://mpp.orthogonal.com/linkup",
     description:
@@ -9493,6 +9567,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-scrapecreators",
     name: "Scrape Creators",
+    owners: ["ChristianPickettCode"],
     url: "https://api.scrapecreators.com",
     serviceUrl: "https://mpp.orthogonal.com/scrapecreators",
     description:
@@ -10158,6 +10233,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-tako",
     name: "Tako via Orthogonal",
+    owners: ["ChristianPickettCode"],
     url: "https://trytako.com/api",
     serviceUrl: "https://mpp.orthogonal.com/tako",
     description:
@@ -10214,6 +10290,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-andi",
     name: "Andi Search API",
+    owners: ["ChristianPickettCode"],
     url: "https://search-api.andisearch.com/api",
     serviceUrl: "https://mpp.orthogonal.com/andi",
     description: "AI Search for the Next Generation",
@@ -10243,6 +10320,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-voygr",
     name: "Voygr",
+    owners: ["ChristianPickettCode"],
     url: "https://dev.voygr.tech",
     serviceUrl: "https://mpp.orthogonal.com/voygr",
     description:
@@ -10269,6 +10347,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-ocean-io",
     name: "Ocean.io",
+    owners: ["ChristianPickettCode"],
     url: "https://api.ocean.io",
     serviceUrl: "https://mpp.orthogonal.com/ocean-io",
     description:
@@ -10322,6 +10401,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-tomba",
     name: "Tomba API",
+    owners: ["ChristianPickettCode"],
     url: "https://api.tomba.io",
     serviceUrl: "https://mpp.orthogonal.com/tomba",
     description: "Email finding and verification API",
@@ -10461,6 +10541,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-crustdata",
     name: "Crustdata",
+    owners: ["ChristianPickettCode"],
     url: "https://api.crustdata.com",
     serviceUrl: "https://mpp.orthogonal.com/crustdata",
     description:
@@ -10507,6 +10588,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-agentmail",
     name: "AgentMail via Orthogonal",
+    owners: ["ChristianPickettCode"],
     url: "https://api.agentmail.to",
     serviceUrl: "https://mpp.orthogonal.com/agentmail",
     description:
@@ -10563,6 +10645,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-predictleads",
     name: "PredictLeads",
+    owners: ["ChristianPickettCode"],
     url: "https://predictleads.com/api",
     serviceUrl: "https://mpp.orthogonal.com/predictleads",
     description:
@@ -10722,6 +10805,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-serper",
     name: "Serper",
+    owners: ["ChristianPickettCode"],
     url: "https://google.serper.dev",
     serviceUrl: "https://mpp.orthogonal.com/serper",
     description:
@@ -10815,6 +10899,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-aviato",
     name: "Aviato",
+    owners: ["ChristianPickettCode"],
     url: "https://data.api.aviato.co",
     serviceUrl: "https://mpp.orthogonal.com/aviato",
     description:
@@ -10979,6 +11064,7 @@ export const services: ServiceDef[] = [
   {
     id: "tempvpn",
     name: "TempVPN",
+    owners: ["protocolwhisper"],
     url: "https://registry.tempvpn.xyz",
     serviceUrl: "https://registry.tempvpn.xyz",
     description:
@@ -11039,6 +11125,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-agentphone",
     name: "AgentPhone",
+    owners: ["ChristianPickettCode"],
     url: "https://api.agentphone.ai",
     serviceUrl: "https://mpp.orthogonal.com/agentphone",
     description:
@@ -11179,6 +11266,7 @@ export const services: ServiceDef[] = [
   {
     id: "kernel",
     name: "KERNEL",
+    owners: ["masnwilliams"],
     url: "https://www.kernel.sh",
     serviceUrl: "https://api.onkernel.com",
     description:
@@ -11210,6 +11298,7 @@ export const services: ServiceDef[] = [
   {
     id: "apify",
     name: "Apify",
+    owners: ["MQ37"],
     url: "https://apify.com",
     serviceUrl: "https://agi.apify.com",
     description:
