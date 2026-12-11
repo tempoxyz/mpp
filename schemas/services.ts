@@ -11247,6 +11247,53 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── QuantumRand ──────────────────────────────────────────────────────
+  {
+    id: "quantumrand",
+    name: "QuantumRand",
+    url: "https://quantumrand.org",
+    serviceUrl: "https://api.quantumrand.org",
+    description:
+      "Random bytes, integers and floats from a quantum random number generator. A request is validated before any payment is looked at and charged only after its values are generated, and every answer of /v1/random carries a signed receipt.",
+    icon: "https://quantumrand.org/favicon.svg",
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["randomness", "random-numbers", "entropy", "qrng", "usdc", "base"],
+    status: "active",
+    docs: {
+      homepage: "https://quantumrand.org/docs/payments",
+      llmsTxt: "https://quantumrand.org/llms.txt",
+      apiReference: "https://quantumrand.org/openapi.json",
+    },
+    provider: { name: "QuantumRand", url: "https://quantumrand.org" },
+    realm: "api.quantumrand.org",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: { path: "/v1/random?count=32" },
+        route: "GET /v1/random",
+        desc: "Random bytes, integers in a range or floats, with a signed receipt",
+        amount: "13000",
+        unitType: "request",
+        docs: "https://quantumrand.org/docs/random",
+      },
+      {
+        healthCheck: { body: { block_size: 32, block_count: 1 } },
+        route: "POST /v1/entropy",
+        desc: "Blocks of entropy in the QRNG Open API's format",
+        amount: "13000",
+        unitType: "request",
+        docs: "https://quantumrand.org/docs/entropy",
+      },
+    ],
+  },
 ];
 
 export {
