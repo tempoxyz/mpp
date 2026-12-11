@@ -68,7 +68,7 @@ export default {
 }
 ```
 
-Fund the settlement account with a fee token; OUSD can't pay fees. Set `settle`'s `feeToken` if the account default is unsuitable.
+Fund the settlement account with a fee token such as OUSD, USDC.e, or pathUSD. Set `settle`'s `feeToken` if the account default is unsuitable.
 
 :::info[Go live]
 Before going live, set `chainId: 4217`, use `tempo` from `viem/chains`, and fund a mainnet settlement account with a fee token such as USDC.e.
@@ -255,7 +255,7 @@ Processes a queue batch in order; returns `Promise<void>`. When an accepted vouc
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `account` (optional) | `Account` | Client account | Account submitting the settlement. |
-| `candidateFeeTokens` (optional) | `readonly Address[]` | Channel token | Candidate fee tokens for sponsored settlement; include a fee-paying token when the channel currency can't pay fees. |
+| `candidateFeeTokens` (optional) | `readonly Address[]` | Channel token | Candidate fee tokens for sponsored settlement; include a fee-paying token when the channel currency is not suitable for fees. |
 | `closeSearchFromBlock` (optional) | `bigint` | `0n` | Earliest close-event search block for channels without a supervision checkpoint; choose a block at or before every channel opening. |
 | `escrowContract` (optional) | `Address` | TIP-1034 precompile | Settlement contract override. |
 | `feePayer` (optional) | `Account \| true` | None | Sponsor account, or `true` with a hosted fee-payer transport. |

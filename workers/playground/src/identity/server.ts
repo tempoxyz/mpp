@@ -84,7 +84,7 @@ function createApp(env: Env, origin: string) {
       account,
       chainId: Chain.testnet.id,
       currency: "0x20c0000000000000000000006a37DA5C996874BE", // OUSD on Tempo
-      // No feePayer: the payer pays its own network fee in pathUSD (OUSD can't pay fees).
+      // No feePayer: the payer pays its own network fee in pathUSD.
       // Moderato's sponsored simulation rejects fee-payer transactions as of 2026-11-09.
       getClient: () => client,
       recipient: account.address,
