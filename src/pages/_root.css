@@ -1968,8 +1968,7 @@ a[href*="/payment-methods/tempo"][class*="vocs:rounded-md"]
     padding-top: 1rem !important;
   }
   /* Docs pages: keep the section switcher (Get started, Guides, ...) at the top of the drawer */
-  body:not(:has([data-layout="minimal"]))
-    [data-v-mobile-nav]
+  body:not(:has([data-layout="minimal"])) [data-v-mobile-nav]
     > div:first-child:has(button[aria-label]) {
     display: flex !important;
     height: var(--vocs-spacing-topNav) !important;
