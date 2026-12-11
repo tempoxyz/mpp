@@ -232,10 +232,19 @@ function MobileNav() {
       </div>
       <div data-marketing-mobile-menu-links="">
         <a href="/overview" onClick={closeMenu}>
-          Docs
+          Get started
+        </a>
+        <a href="/guides" onClick={closeMenu}>
+          Guides
+        </a>
+        <a href="/protocol" onClick={closeMenu}>
+          Concepts
+        </a>
+        <a href="/payment-methods" onClick={closeMenu}>
+          Payment methods
         </a>
         <a href="/sdk" onClick={closeMenu}>
-          SDKs
+          Reference
         </a>
         <a href="/services" onClick={closeMenu}>
           Services

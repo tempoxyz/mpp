@@ -3232,3 +3232,73 @@ nav[data-v-sidebar] button,
     line-height: 1 !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Docs navigation: sentence-case section tabs and sidebar.
+ * Section tabs (Get started, Guides, Concepts, Payment methods, Reference)
+ * read as plain text tabs, and sidebar/outline labels use the body font in
+ * sentence case so long lists scan quickly. The marketing home page keeps its
+ * own header.
+ * ------------------------------------------------------------------------- */
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav a,
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav button {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  color: var(--vocs-text-color-secondary) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.875rem !important;
+  font-weight: 450;
+  letter-spacing: -0.005em !important;
+  padding: 0.375rem 0.625rem !important;
+  text-transform: none !important;
+}
+
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav a::before,
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav a::after {
+  content: none !important;
+}
+
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav a:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--vocs-text-color-heading) 6%,
+    transparent
+  ) !important;
+  color: var(--vocs-text-color-heading) !important;
+}
+
+:root:not(:has([data-layout="minimal"]))
+  [data-v-gutter-top]
+  nav
+  a[data-v-active="true"] {
+  background-color: color-mix(
+    in srgb,
+    var(--vocs-text-color-heading) 9%,
+    transparent
+  ) !important;
+  color: var(--vocs-text-color-heading) !important;
+}
+
+:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav ul {
+  gap: 0.125rem !important;
+}
+
+nav[data-v-sidebar] a,
+nav[data-v-sidebar] button,
+[data-v-outline-items] a {
+  font-family: var(--font-sans) !important;
+  font-size: 0.875rem !important;
+  letter-spacing: -0.005em !important;
+  text-transform: none !important;
+}
+
+[data-v-outline-items] a {
+  font-size: 0.8125rem !important;
+}
+
+nav[data-v-sidebar] [data-v-sidebar-group] > span,
+nav[data-v-sidebar] [data-v-sidebar-group] > button {
+  font-size: 0.8125rem !important;
+}

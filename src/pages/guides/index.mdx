@@ -1,0 +1,47 @@
+---
+title: "MPP guides: sell and buy with HTTP 402 payments"
+description: "Step-by-step guides to charge for APIs, MCP tools, and content with MPP, or to let agents and apps pay for them."
+imageDescription: "Guides for building with MPP"
+---
+
+import { Card, Cards } from 'vocs'
+
+# Guides [Step-by-step builds for sellers and buyers]
+
+Each guide builds one working integration with `mppx`, from install to a paid request on testnet. New to MPP? Start with the [quickstart](/quickstart).
+
+## Sell
+
+Charge buyers for your API, tools, or content.
+
+<Cards>
+  <Card icon="lucide:receipt" title="Charge per request" description="One payment per request, settled on-chain" to="/guides/one-time-payments" />
+  <Card icon="lucide:gauge" title="Bill by usage" description="Reserve funds once, bill per request or per token" to="/guides/usage-based" />
+  <Card icon="lucide:calendar-sync" title="Sell subscriptions" description="Bill buyers on a recurring schedule" to="/guides/subscription-payments" />
+  <Card icon="lucide:credit-card" title="Accept cards" description="Charge Visa and Mastercard through Stripe" to="/guides/accept-card-payments" />
+  <Card icon="lucide:split" title="Split payments" description="Pay several recipients in one transaction" to="/guides/split-payments" />
+  <Card icon="lucide:layers" title="Accept multiple methods" description="Stablecoins, cards, and Lightning on one endpoint" to="/guides/multiple-payment-methods" />
+  <Card icon="lucide:link" title="Create payment links" description="Share a link buyers pay from their browser" to="/guides/payment-links" />
+  <Card icon="lucide:shield" title="Proxy an existing service" description="Put a payment gate in front of any API" to="/guides/proxy-existing-service" />
+  <Card icon="lucide:plug" title="Monetize MCP servers" description="Charge per tool call" to="/guides/monetize-mcp-server" />
+  <Card icon="lucide:globe" title="Monetize WebMCP tools" description="Let browser agents pay for actions on your site" to="/guides/webmcp-payments" />
+  <Card icon="lucide:repeat" title="Accept x402 payments" description="Serve MPP and x402 clients from one endpoint" to="/guides/use-mpp-with-x402" />
+  <Card icon="lucide:fingerprint" title="Identify payers" description="Use the payer as identity, with zero-dollar auth" to="/guides/payer-identity" />
+</Cards>
+
+## Buy
+
+Let agents and apps pay for MPP services.
+
+<Cards>
+  <Card icon="lucide:bot" title="Use with agents" description="Give Claude Code, Codex, or your own agent a wallet" to="/quickstart/agent" />
+  <Card icon="lucide:wallet" title="Manage agent spend" description="Spending caps, allowed recipients, and expiry" to="/guides/managing-agent-spend" />
+  <Card icon="lucide:activity" title="Pay for sessions" description="Pay metered APIs as you go" to="/guides/pay-for-sessions" />
+  <Card icon="lucide:key-round" title="Wallets" description="Choose a wallet for your agent or app" to="/tools/wallet" />
+</Cards>
+
+## Go to production
+
+<Cards>
+  <Card icon="lucide:lock" title="Security best practices" description="Protect server secrets and payment Credentials" to="/advanced/security" />
+</Cards>
