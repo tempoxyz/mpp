@@ -1967,6 +1967,25 @@ a[href*="/payment-methods/tempo"][class*="vocs:rounded-md"]
     height: 100% !important;
     padding-top: 1rem !important;
   }
+  /* Docs pages: keep the section switcher (Get started, Guides, ...) at the top of the drawer */
+  body:not(:has([data-layout="minimal"]))
+    [data-v-mobile-nav]
+    > div:first-child:has(button[aria-label]) {
+    display: flex !important;
+    height: var(--vocs-spacing-topNav) !important;
+    padding-top: 0 !important;
+  }
+  body:not(:has([data-layout="minimal"]))
+    [data-v-mobile-nav]
+    > div:first-child:has(button[aria-label])
+    + div {
+    height: calc(100% - var(--vocs-spacing-topNav)) !important;
+    padding-top: 0.5rem !important;
+  }
+  /* Section switcher menu renders in a portal: lift it above the drawer */
+  body:has([data-v-mobile-nav][role="dialog"]) div:has(> [role="menu"]) {
+    z-index: 300 !important;
+  }
   [data-v-mobile-nav] {
     border-left: none !important;
     min-height: 100dvh !important;
