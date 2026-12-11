@@ -3398,25 +3398,20 @@ nav[data-v-sidebar] button,
 }
 
 /* ---- Site header on docs pages ----
-   Docs pages render the marketing header (src/components/marketing/Header.tsx)
-   plus the section tabs (DocsSubheader.tsx) from _layout.tsx. At 1080px and
-   wider they replace the Vocs top bar and sidebar logo; below that the Vocs
+   DocsHeader (src/components/marketing/DocsSubheader.tsx) renders the
+   marketing header plus the section tabs on docs pages at 1080px and wider,
+   in place of the Vocs top bar and sidebar logo. Marketing pages, blog posts
+   and 404 (minimal layout) keep their own header, and below 1080px the Vocs
    mobile bar stays. */
-[data-docs-header] {
-  display: none;
-}
 @media (min-width: 1080px) {
-  body:has([data-v-gutter-top]):not(:has(.marketing-route)) [data-docs-header] {
-    display: block;
-  }
-  /* The header's spacer: Vocs offsets the page with --vocs-spacing-topNav. */
-  [data-docs-header] > header + div {
-    display: none;
-  }
   body:has([data-docs-header]) :is([data-v-gutter-top], [data-v-gutter-logo]) {
     display: none !important;
   }
   body:has([data-docs-header]) [data-layout] {
     --vocs-spacing-topNav: 116px;
+  }
+  /* The header's spacer: Vocs offsets the page with --vocs-spacing-topNav. */
+  [data-docs-header] > header + div {
+    display: none;
   }
 }

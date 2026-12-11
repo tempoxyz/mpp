@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import config from "../../vocs.config";
-import { activeSection, docsSections } from "./docs-sections";
+import config from "../../vocs.config.js";
+import { activeSection, docsSections } from "./docs-sections.js";
 
 const paths = [
   "/overview",

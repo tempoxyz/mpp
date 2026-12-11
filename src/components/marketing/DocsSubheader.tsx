@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "waku";
-import { activeSection, docsSections } from "../../lib/docs-sections";
-import { cx } from "./cx";
+import { activeSection, docsSections } from "../../lib/docs-sections.js";
+import { cx } from "./cx.js";
+import { Header } from "./Header.js";
 
 function SearchIcon() {
   return (
@@ -52,7 +53,7 @@ export function DocsSubheader() {
   const { path } = useRouter();
   const section = activeSection(path);
   return (
-    <div className="fixed inset-x-0 top-[70px] z-50 border-y border-[#1f1f1f] bg-[var(--marketing-page-bg,#101010)]">
+    <div className="fixed inset-x-0 top-[70px] z-[49] border-y border-[#1f1f1f] bg-[var(--marketing-page-bg,#101010)]">
       <div className="mx-auto flex h-[44px] w-full max-w-[1728px] items-center gap-1 px-[42px]">
         <nav aria-label="Docs sections" className="flex items-center gap-1">
           {docsSections.map((item) => (
@@ -73,6 +74,34 @@ export function DocsSubheader() {
           <SearchButton />
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The marketing header and section tabs, shown on docs pages at 1080px and
+ * wider. Mounts only there, so other pages and mobile skip the logo animation.
+ */
+export function DocsHeader() {
+  const { path } = useRouter();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1080px)");
+    const update = () =>
+      setShow(
+        wide.matches &&
+          activeSection(path) !== undefined &&
+          !document.querySelector(".marketing-route, [data-layout='minimal']"),
+      );
+    update();
+    wide.addEventListener("change", update);
+    return () => wide.removeEventListener("change", update);
+  }, [path]);
+  if (!show) return null;
+  return (
+    <div data-docs-header="">
+      <Header active="docs" />
+      <DocsSubheader />
     </div>
   );
 }

@@ -12,6 +12,7 @@ export type DocsSection = {
   text: string;
 };
 
+/** Docs sections in tab order. */
 export const docsSections: DocsSection[] = [
   {
     link: "/overview",
@@ -49,12 +50,17 @@ function under(path: string, prefix: string) {
   return path === prefix || path.startsWith(`${prefix}/`);
 }
 
+/** Whether `path` belongs to `section`: under one of its prefixes and not excluded. */
 export function matchesSection(section: DocsSection, path: string | undefined) {
   if (!path) return false;
   if (section.exclude?.some((prefix) => under(path, prefix))) return false;
   return section.prefixes.some((prefix) => under(path, prefix));
 }
 
+/**
+ * The section `path` belongs to. Returns the first match, so `exclude` and the
+ * order of `docsSections` decide overlaps such as /guides/private-payments.
+ */
 export function activeSection(path: string | undefined) {
   return docsSections.find((section) => matchesSection(section, path));
 }
