@@ -11247,6 +11247,94 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── EmpirioLabs AI ─────────────────────────────────────────────────────
+  {
+    id: "empiriolabs",
+    name: "EmpirioLabs AI",
+    url: "https://empiriolabs.ai",
+    serviceUrl: "https://api.empiriolabs.ai",
+    description:
+      "Unified AI platform API covering chat, reasoning, image, video, audio, speech, transcription, realtime voice, OCR, and 3D models, plus GPU Cloud, Hosted Agents, and MCP. Fund prepaid credits with Base USDC with no prior signup, then mint API keys with SIGN-IN-WITH-X.",
+    icon: "https://empiriolabs.ai/images/favicon-192.png",
+    categories: ["ai", "compute", "media"],
+    integration: "first-party",
+    tags: [
+      "llm",
+      "inference",
+      "multimodal",
+      "image-generation",
+      "video-generation",
+      "audio",
+      "gpu-cloud",
+      "mcp",
+      "usdc",
+      "base",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://docs.empiriolabs.ai/billing-credits#x402-payments",
+      llmsTxt: "https://empiriolabs.ai/llms.txt",
+      apiReference: "https://api.empiriolabs.ai/openapi.json",
+    },
+    provider: { name: "EmpirioLabs AI", url: "https://empiriolabs.ai" },
+    realm: "api.empiriolabs.ai",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: { amount: 10 },
+        },
+        route: "POST /v1/x402/credits",
+        desc: "Buy prepaid EmpirioLabs AI credits with USDC on Base (autonomous wallet onboarding with no prior signup, or top up an existing account with an API key).",
+        dynamic: true,
+        amountHint: "$5.00 to $1,900.00 USD (+5% bonus at $1,000+)",
+        docs: "https://docs.empiriolabs.ai/billing-credits#x402-payments",
+      },
+      {
+        healthCheck: false,
+        route: "GET /v1/x402/account",
+        desc: "Inspect wallet account ID, spendable credit balance, active API key prefixes, and recent purchases (SIGN-IN-WITH-X or API key).",
+        docs: "https://docs.empiriolabs.ai/billing-credits#x402-payments",
+      },
+      {
+        healthCheck: false,
+        route: "POST /v1/x402/keys",
+        desc: "Mint or atomically rotate an EmpirioLabs AI API key for a funded Base wallet account (SIGN-IN-WITH-X).",
+        docs: "https://docs.empiriolabs.ai/billing-credits#x402-payments",
+      },
+      {
+        healthCheck: false,
+        route: "DELETE /v1/x402/keys/:key_id",
+        desc: "Revoke one customer API key owned by the Base wallet account (SIGN-IN-WITH-X).",
+        docs: "https://docs.empiriolabs.ai/billing-credits#x402-payments",
+      },
+      {
+        healthCheck: false,
+        route: "GET /v1/x402/credits/:payment_id",
+        desc: "Check credit purchase settlement status and retrieve the PDF invoice URL (SIGN-IN-WITH-X or API key).",
+        docs: "https://docs.empiriolabs.ai/billing-credits#x402-payments",
+      },
+      {
+        healthCheck: false,
+        route: "GET /v1/x402/credits/:payment_id/invoice",
+        desc: "Download the numbered EmpirioLabs.ai LLC PDF invoice for a credited USDC purchase (SIGN-IN-WITH-X or API key).",
+        docs: "https://docs.empiriolabs.ai/billing-credits#x402-payments",
+      },
+      {
+        route: "GET /v1/models",
+        desc: "List all available EmpirioLabs AI models with pricing, parameter schemas, and capability flags (free).",
+        docs: "https://docs.empiriolabs.ai/api-reference-overview",
+      },
+    ],
+  },
 ];
 
 export {
