@@ -2018,6 +2018,84 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Cutline ─────────────────────────────────────────────────────────────
+  {
+    id: "cutline",
+    name: "Cutline",
+    url: "https://cutlinedrops.com",
+    serviceUrl: "https://cutlinedrops.com",
+    description:
+      "Live TikTok, Instagram Reels, and YouTube Shorts view verification, engagement anomaly detection, and creator authenticity audits paid per call in Base USDC.",
+    icon: "https://cutlinedrops.com/favicon.svg",
+    categories: ["social", "media"],
+    integration: "first-party",
+    tags: [
+      "tiktok",
+      "instagram",
+      "youtube-shorts",
+      "view-verification",
+      "creator-audit",
+      "social-analytics",
+      "usdc",
+      "base",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://cutlinedrops.com/verify",
+      llmsTxt: "https://cutlinedrops.com/llms.txt",
+      apiReference: "https://cutlinedrops.com/openapi.json",
+    },
+    provider: { name: "Cutline", url: "https://cutlinedrops.com" },
+    realm: "cutlinedrops.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            url: "https://www.youtube.com/shorts/aqz-KE-bpKQ",
+            cpmUsd: 3.5,
+          },
+        },
+        route: "POST /api/x402/verify-post",
+        desc: "Live-verify views, likes, uploader handle, and engagement anomaly score for one TikTok, Reels, or Shorts URL",
+        amount: "10000",
+        docs: "https://cutlinedrops.com/openapi.json",
+      },
+      {
+        healthCheck: {
+          body: {
+            urls: ["https://www.youtube.com/shorts/aqz-KE-bpKQ"],
+            handle: "@blenderofficial",
+            cpmUsd: 3.5,
+          },
+        },
+        route: "POST /api/x402/audit-creator",
+        desc: "Creator authenticity and fake-view audit across up to 15 public short-form video URLs (0-100 score + recommended CPM)",
+        amount: "20000",
+        docs: "https://cutlinedrops.com/openapi.json",
+      },
+      {
+        healthCheck: {
+          body: {
+            urls: ["https://www.youtube.com/shorts/aqz-KE-bpKQ"],
+            cpmUsd: 3.5,
+          },
+        },
+        route: "POST /api/x402/verify-batch",
+        desc: "Bulk live-verify up to 250 TikTok, Instagram Reels, and YouTube Shorts URLs in parallel with payout math and CSV",
+        amount: "50000",
+        docs: "https://cutlinedrops.com/openapi.json",
+      },
+    ],
+  },
+
   // ── Doma ────────────────────────────────────────────────────────────────
   {
     id: "doma",
