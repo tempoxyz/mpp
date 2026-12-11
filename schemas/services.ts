@@ -11369,7 +11369,11 @@ export const services: ServiceDef[] = [
     endpoints: [
       {
         healthCheck: {
-          body: { query: "Stripe Machine Payments Protocol", mode: "serp", num_results: 5 },
+          body: {
+            query: "Stripe Machine Payments Protocol",
+            mode: "serp",
+            num_results: 5,
+          },
         },
         route: "POST /api/pay/search",
         desc: "Live web search with Google SERP results or cited AI synthesis",
@@ -11379,7 +11383,11 @@ export const services: ServiceDef[] = [
       },
       {
         healthCheck: {
-          body: { url: "https://stripe.com/pricing", mode: "fast", output: "markdown" },
+          body: {
+            url: "https://stripe.com/pricing",
+            mode: "fast",
+            output: "markdown",
+          },
         },
         route: "POST /api/pay/scrape",
         desc: "Extract clean LLM-ready Markdown or HTML from any public URL",
@@ -11389,7 +11397,12 @@ export const services: ServiceDef[] = [
       },
       {
         healthCheck: {
-          body: { url: "https://stripe.com", width: 1280, height: 720, format: "png" },
+          body: {
+            url: "https://stripe.com",
+            width: 1280,
+            height: 720,
+            format: "png",
+          },
         },
         route: "POST /api/pay/screenshot",
         desc: "Capture a rendered PNG, JPG, or WebP screenshot of any public webpage",
@@ -11409,7 +11422,11 @@ export const services: ServiceDef[] = [
       },
       {
         healthCheck: {
-          body: { first_name: "Patrick", last_name: "Collison", domain: "stripe.com" },
+          body: {
+            first_name: "Patrick",
+            last_name: "Collison",
+            domain: "stripe.com",
+          },
         },
         route: "POST /api/pay/emails",
         desc: "Find a verified work email address from name and company domain",
@@ -11419,7 +11436,11 @@ export const services: ServiceDef[] = [
       },
       {
         healthCheck: {
-          body: { first_name: "Satya", last_name: "Nadella", company: "Microsoft" },
+          body: {
+            first_name: "Satya",
+            last_name: "Nadella",
+            company: "Microsoft",
+          },
         },
         route: "POST /api/pay/profiles",
         desc: "Enrich a professional profile from LinkedIn URL or name and company",
@@ -11539,7 +11560,8 @@ export const services: ServiceDef[] = [
       {
         healthCheck: {
           body: {
-            query: "How does HTTP 402 Machine Payments Protocol work with USDC?",
+            query:
+              "How does HTTP 402 Machine Payments Protocol work with USDC?",
             depth: "standard",
             max_sources: 5,
           },
