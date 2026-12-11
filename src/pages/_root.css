@@ -3397,10 +3397,11 @@ nav[data-v-sidebar] button,
   }
 }
 
-/* ---- Shared site header (src/components/marketing/Header.tsx) ----
-   Docs pages render the same header as the marketing pages from _layout.tsx.
-   On desktop it replaces the Vocs top bar and sidebar logo; below 1080px the
-   Vocs mobile bar (search and the sidebar drawer) stays. */
+/* ---- Site header on docs pages ----
+   Docs pages render the marketing header (src/components/marketing/Header.tsx)
+   plus the section tabs (DocsSubheader.tsx) from _layout.tsx. At 1080px and
+   wider they replace the Vocs top bar and sidebar logo; below that the Vocs
+   mobile bar stays. */
 [data-docs-header] {
   display: none;
 }
@@ -3408,13 +3409,14 @@ nav[data-v-sidebar] button,
   body:has([data-v-gutter-top]):not(:has(.marketing-route)) [data-docs-header] {
     display: block;
   }
+  /* The header's spacer: Vocs offsets the page with --vocs-spacing-topNav. */
+  [data-docs-header] > header + div {
+    display: none;
+  }
   body:has([data-docs-header]) :is([data-v-gutter-top], [data-v-gutter-logo]) {
     display: none !important;
   }
   body:has([data-docs-header]) [data-layout] {
-    --vocs-spacing-topNav: 61px;
-  }
-  body:has([data-site-header][data-sections]) [data-layout] {
-    --vocs-spacing-topNav: 105px;
+    --vocs-spacing-topNav: 116px;
   }
 }
