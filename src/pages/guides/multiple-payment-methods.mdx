@@ -47,6 +47,10 @@ The server verifies whichever Credential it receives. Intent shorthand such as `
 
 ## Server setup
 
+:::warning[Set `MPP_SECRET_KEY` before you start]
+You generate `MPP_SECRET_KEY`; run `openssl rand -hex 32` to create one. `Mppx.create()` reads it by default and throws if it is not set. Keep it server-side and never log it. See [Security](/advanced/security).
+:::
+
 ::::steps
 
 ### Install dependencies
@@ -92,7 +96,7 @@ const mppx = Mppx.create({
       mnemonic: process.env.MNEMONIC!,
     }),
   ],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 ```
 
@@ -101,7 +105,6 @@ const mppx = Mppx.create({
 Compose the methods explicitly so each offer receives an equivalent price in its native unit. Resolve the Lightning amount from a trusted BTC/USD price feed, then pass the dollar amount to Tempo and Stripe and the converted satoshi amount to Lightning.
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import Stripe from 'stripe'
 import { Mppx, stripe, tempo } from 'mppx/server'
 import { spark } from '@buildonspark/lightning-mpp-sdk/server'
@@ -128,7 +131,7 @@ const mppx = Mppx.create({
       mnemonic: process.env.MNEMONIC!,
     }),
   ],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 
 // [!code focus:start]
@@ -178,7 +181,6 @@ The `Mppx.create` configuration is the same across frameworks—only the route h
 ### Hono
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import { Hono } from 'hono'
 import Stripe from 'stripe'
 import { Mppx, stripe, tempo } from 'mppx/hono'
@@ -207,7 +209,7 @@ const mppx = Mppx.create({
       mnemonic: process.env.MNEMONIC!,
     }),
   ],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 
 const description = 'Premium API access'
@@ -229,7 +231,6 @@ app.get(
 ### Express
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import express from 'express'
 import Stripe from 'stripe'
 import { Mppx, stripe, tempo } from 'mppx/express'
@@ -258,7 +259,7 @@ const mppx = Mppx.create({
       mnemonic: process.env.MNEMONIC!,
     }),
   ],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 
 const description = 'Premium API access'
@@ -280,7 +281,6 @@ app.get(
 ### Next.js
 
 ```ts [app/api/resource/route.ts]
-import crypto from 'crypto'
 import Stripe from 'stripe'
 import { Mppx, stripe, tempo } from 'mppx/nextjs'
 import { spark } from '@buildonspark/lightning-mpp-sdk/server'
@@ -307,7 +307,7 @@ const mppx = Mppx.create({
       mnemonic: process.env.MNEMONIC!,
     }),
   ],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 
 const description = 'Premium API access'

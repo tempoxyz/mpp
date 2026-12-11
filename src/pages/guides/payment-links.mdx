@@ -44,6 +44,10 @@ https://picsum.photos/1024/1024 and return the URL as JSON.`}
 
 ## Manual mode
 
+:::warning[Set `MPP_SECRET_KEY` before you start]
+You generate `MPP_SECRET_KEY`; run `openssl rand -hex 32` to create one. `Mppx.create()` reads it by default and throws if it is not set. Keep it server-side and never log it. See [Security](/advanced/security).
+:::
+
 Select your framework to follow a step-by-step guide. If your framework isn't listed, choose **Other** for a generic [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) approach compatible with most TypeScript server frameworks.
 
 <Tabs>
@@ -67,7 +71,6 @@ $ bun add mppx viem
 ### Set up `Mppx` instance with `html: true`
 
 ```ts [app/api/photo/route.ts]
-import crypto from 'crypto'
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
@@ -77,7 +80,7 @@ export const mppx = Mppx.create({
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     testnet: true,
   })],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 ```
 
@@ -86,7 +89,6 @@ export const mppx = Mppx.create({
 Create the photo route with `mppx.charge`. Browsers see a payment page; programmatic clients get the standard `402` flow.
 
 ```ts [app/api/photo/route.ts]
-import crypto from 'crypto'
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
@@ -96,7 +98,7 @@ export const mppx = Mppx.create({
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     testnet: true,
   })],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 
 // [!code focus:start]
@@ -141,7 +143,6 @@ $ bun add mppx hono viem
 ### Set up `Mppx` instance with `html: true`
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -154,14 +155,13 @@ const mppx = Mppx.create({
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     testnet: true,
   })],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 ```
 
 ### Create the `/api/photo` route
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -174,7 +174,7 @@ const mppx = Mppx.create({
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     testnet: true,
   })],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 
 // [!code focus:start]
@@ -219,7 +219,6 @@ $ bun add mppx express viem
 ### Set up `Mppx` instance with `html: true`
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
@@ -232,14 +231,13 @@ const mppx = Mppx.create({
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     testnet: true,
   })],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 ```
 
 ### Create the `/api/photo` route
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
@@ -252,7 +250,7 @@ const mppx = Mppx.create({
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     testnet: true,
   })],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 
 // [!code focus:start]
@@ -302,7 +300,6 @@ $ bun add mppx viem
 ### Set up `Mppx` instance with `html: true`
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
@@ -312,7 +309,7 @@ const mppx = Mppx.create({
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     testnet: true,
   })],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 ```
 
@@ -321,7 +318,6 @@ const mppx = Mppx.create({
 The server detects the `Accept` header and returns a payment page for browsers. Programmatic clients get the standard `402` flow.
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
@@ -331,7 +327,7 @@ const mppx = Mppx.create({
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     testnet: true,
   })],
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 
 // [!code focus:start]

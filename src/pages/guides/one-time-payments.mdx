@@ -38,6 +38,10 @@ https://picsum.photos/1024/1024 and return the URL as JSON.`}
 
 ## Manual mode
 
+:::warning[Set `MPP_SECRET_KEY` before you start]
+You generate `MPP_SECRET_KEY`; run `openssl rand -hex 32` to create one. `Mppx.create()` reads it by default and throws if it is not set. Keep it server-side and never log it. See [Security](/advanced/security).
+:::
+
 Select your framework to follow a step-by-step guide. If your framework isn't listed, choose **Other** for a generic [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) approach compatible with most TypeScript server frameworks.
 
 <Tabs>
@@ -69,7 +73,7 @@ Set up an `Mppx` instance with the `tempo` method.
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -83,11 +87,10 @@ export const mppx = Mppx.create({
 Create the photo route. This route is **currently unpaid**.
 
 ```ts [app/api/photo/route.ts]
-import crypto from 'crypto'
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -109,11 +112,10 @@ Add payment verification using `mppx.charge` as route middleware.
 The handler runs only after payment is verified.
 
 ```ts [app/api/photo/route.ts]
-import crypto from 'crypto'
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -175,7 +177,7 @@ import { Mppx, tempo } from 'mppx/hono'
 const app = new Hono()
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -189,14 +191,13 @@ const mppx = Mppx.create({
 Create the photo route. This route is **currently unpaid**.
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
 const app = new Hono()
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -218,14 +219,13 @@ Add payment verification using `mppx.charge` as route middleware.
 The handler runs only after payment is verified.
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
 const app = new Hono()
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -277,7 +277,7 @@ $ bun add mppx viem
 
 ### Set up `Mppx` instance
 
-Set up an `Mppx` instance with the `tempo` method.
+Set up an `Mppx` instance with the `tempo` method. Workers read secrets from the `env` binding, so create the instance from `env` inside `fetch`. Store the key with `npx wrangler secret put MPP_SECRET_KEY`, and put it in `.dev.vars` for local development.
 
 - `recipient` is the address where you receive payments.
 - `currencies: [address]` accepts only OUSD when configuring a Tempo factory. Per-route overrides use singular `currency`.
@@ -285,14 +285,18 @@ Set up an `Mppx` instance with the `tempo` method.
 ```ts [src/index.ts]
 import { Mppx, tempo } from 'mppx/server'
 
-const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
-  methods: [tempo.charge({
-    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
-    testnet: true,
-  })],
-})
+type Env = { MPP_SECRET_KEY: string }
+
+function createMppx(env: Env) {
+  return Mppx.create({
+    secretKey: env.MPP_SECRET_KEY,
+    methods: [tempo.charge({
+      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+      testnet: true,
+    })],
+  })
+}
 ```
 
 ### Create the `/api/photo` route
@@ -300,21 +304,24 @@ const mppx = Mppx.create({
 Create the photo route. This route is **currently unpaid**.
 
 ```ts [src/index.ts]
-import crypto from 'crypto'
 import { Mppx, tempo } from 'mppx/server'
 
-const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
-  methods: [tempo.charge({
-    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
-    testnet: true,
-  })],
-})
+type Env = { MPP_SECRET_KEY: string }
+
+function createMppx(env: Env) {
+  return Mppx.create({
+    secretKey: env.MPP_SECRET_KEY,
+    methods: [tempo.charge({
+      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+      testnet: true,
+    })],
+  })
+}
 
 // [!code focus:start]
 export default {
-  async fetch(request: Request) {
+  async fetch(request: Request, env: Env) {
     const res = await fetch('https://picsum.photos/1024/1024')
     return Response.json({ url: res.url })
   },
@@ -327,21 +334,25 @@ export default {
 Add payment verification using `mppx.charge`. If the status is `402`, return the Challenge. Otherwise, fetch the photo and attach a Receipt to the response.
 
 ```ts [src/index.ts]
-import crypto from 'crypto'
 import { Mppx, tempo } from 'mppx/server'
 
-const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
-  methods: [tempo.charge({
-    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
-    testnet: true,
-  })],
-})
+type Env = { MPP_SECRET_KEY: string }
+
+function createMppx(env: Env) {
+  return Mppx.create({
+    secretKey: env.MPP_SECRET_KEY,
+    methods: [tempo.charge({
+      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+      testnet: true,
+    })],
+  })
+}
 
 // [!code focus:start]
 export default {
-  async fetch(request: Request) {
+  async fetch(request: Request, env: Env) {
+    const mppx = createMppx(env) // [!code ++]
     const result = await mppx.charge({ // [!code ++]
       amount: '0.01', // [!code ++]
       description: 'Random stock photo', // [!code ++]
@@ -400,7 +411,7 @@ import { Mppx, tempo } from 'mppx/express'
 const app = express()
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -414,14 +425,13 @@ const mppx = Mppx.create({
 Create the photo route. This route is **currently unpaid**.
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
 const app = express()
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -443,14 +453,13 @@ Add payment verification using `mppx.charge` as route middleware.
 The handler runs only after payment is verified.
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
 const app = express()
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -516,7 +525,7 @@ Set up an `Mppx` instance with the `tempo` method.
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -530,11 +539,10 @@ const mppx = Mppx.create({
 Create the photo route. This route is **currently unpaid**.
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
@@ -557,11 +565,10 @@ Bun.serve({
 Add payment verification using `mppx.charge`. If the status is `402`, return the Challenge. Otherwise, fetch the photo and attach a Receipt to the response.
 
 ```ts [server.ts]
-import crypto from 'crypto'
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY || crypto.randomBytes(32).toString('base64'),
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
