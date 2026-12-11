@@ -260,6 +260,7 @@ const guidesSidebar = [
   {
     text: "Buy",
     items: [
+      { text: "Use with agents", link: "/quickstart/agent" },
       { text: "Manage agent spend", link: "/guides/managing-agent-spend" },
       { text: "Pay for sessions", link: "/guides/pay-for-sessions" },
       { text: "Wallets", link: "/tools/wallet" },

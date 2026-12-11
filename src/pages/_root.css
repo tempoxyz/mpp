@@ -3278,7 +3278,10 @@ nav[data-v-sidebar] button,
   content: none !important;
 }
 
-:root:not(:has([data-layout="minimal"])) [data-v-gutter-top] nav a:hover {
+:root:not(:has([data-layout="minimal"]))
+  [data-v-gutter-top]
+  nav
+  a:is(:hover, :focus-visible) {
   background-color: color-mix(
     in srgb,
     var(--vocs-text-color-heading) 6%,
@@ -3303,20 +3306,93 @@ nav[data-v-sidebar] button,
   gap: 0.125rem !important;
 }
 
-nav[data-v-sidebar] a,
-nav[data-v-sidebar] button,
-[data-v-outline-items] a {
+:root:not(:has([data-layout="minimal"])) nav[data-v-sidebar] a,
+:root:not(:has([data-layout="minimal"])) nav[data-v-sidebar] button,
+:root:not(:has([data-layout="minimal"])) [data-v-outline-items] a {
   font-family: var(--font-sans) !important;
   font-size: 0.875rem !important;
   letter-spacing: -0.005em !important;
   text-transform: none !important;
 }
 
-[data-v-outline-items] a {
+:root:not(:has([data-layout="minimal"])) [data-v-outline-items] a {
   font-size: 0.8125rem !important;
 }
 
-nav[data-v-sidebar] [data-v-sidebar-group] > span,
-nav[data-v-sidebar] [data-v-sidebar-group] > button {
+:root:not(:has([data-layout="minimal"]))
+  nav[data-v-sidebar]
+  [data-v-sidebar-group]
+  > span,
+:root:not(:has([data-layout="minimal"]))
+  nav[data-v-sidebar]
+  [data-v-sidebar-group]
+  > button {
   font-size: 0.8125rem !important;
+}
+
+:root:not(:has([data-layout="minimal"]))
+  [data-v-gutter-top]
+  nav
+  a:focus-visible {
+  outline: 2px solid var(--vocs-text-color-heading) !important;
+  outline-offset: 2px;
+}
+
+/* Fit the section tabs and search on narrower desktops */ @media (
+    max-width: 1439px
+  ) {
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top-left]
+    > div:last-child {
+    width: auto !important;
+  }
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top]
+    button[data-base-ui-click-trigger][aria-haspopup="dialog"] {
+    min-width: 0;
+    width: 11rem !important;
+  }
+  :root:not(:has([data-layout="minimal"])) [data-v-gutter-top] > nav {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :root:not(:has([data-layout="minimal"])) [data-v-gutter-top] > nav a {
+    padding-inline: 0.5rem !important;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1279px) {
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top]
+    button[data-base-ui-click-trigger][aria-haspopup="dialog"] {
+    width: 2.25rem !important;
+    padding-inline: 0 !important;
+    justify-content: center !important;
+  }
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top]
+    button[data-base-ui-click-trigger][aria-haspopup="dialog"]
+    > div:first-child {
+    font-size: 0;
+    gap: 0 !important;
+  }
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top]
+    button[data-base-ui-click-trigger][aria-haspopup="dialog"]
+    > div:first-child
+    svg {
+    height: 1rem;
+    width: 1rem;
+  }
+  :root:not(:has([data-layout="minimal"]))
+    [data-v-gutter-top]
+    button[data-base-ui-click-trigger][aria-haspopup="dialog"]
+    > div:last-child {
+    display: none !important;
+  }
+  :root:not(:has([data-layout="minimal"])) [data-v-gutter-top] > nav a {
+    font-size: 0.8125rem !important;
+    padding-inline: 0.4375rem !important;
+  }
 }

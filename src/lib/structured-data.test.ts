@@ -61,6 +61,49 @@ describe("breadcrumbTrail", () => {
     ]);
   });
 
+  it("names section landing pages after their section, not Overview", () => {
+    const sections = {
+      "/payment-methods": [
+        {
+          items: [{ link: "/payment-methods", text: "Overview" }],
+          text: "Payment methods",
+        },
+        {
+          items: [
+            {
+              items: [
+                { link: "/payment-methods/tempo/charge", text: "Charge" },
+              ],
+              link: "/payment-methods/tempo",
+              text: "Tempo",
+            },
+            { link: "/payment-methods/stripe", text: "Stripe" },
+          ],
+          text: "Production",
+        },
+      ],
+    };
+    expect(breadcrumbTrail(sections, "/payment-methods")).toEqual([
+      { name: "Home", path: "/" },
+      { name: "Payment methods", path: "/payment-methods" },
+    ]);
+    expect(breadcrumbTrail(sections, "/payment-methods/stripe")).toEqual([
+      { name: "Home", path: "/" },
+      { name: "Payment methods", path: "/payment-methods" },
+      { name: "Stripe", path: "/payment-methods/stripe" },
+    ]);
+    expect(breadcrumbTrail(sections, "/payment-methods/tempo/charge")).toEqual([
+      { name: "Home", path: "/" },
+      { name: "Payment methods", path: "/payment-methods" },
+      { name: "Tempo", path: "/payment-methods/tempo" },
+      { name: "Charge", path: "/payment-methods/tempo/charge" },
+    ]);
+    expect(breadcrumbTrail(sidebar, "/overview")).toEqual([
+      { name: "Home", path: "/" },
+      { name: "Overview", path: "/overview" },
+    ]);
+  });
+
   it("returns nothing for the home page and pages outside the sidebar", () => {
     expect(breadcrumbTrail(sidebar, "/")).toBeUndefined();
     expect(breadcrumbTrail(sidebar, "/blog")).toBeUndefined();
