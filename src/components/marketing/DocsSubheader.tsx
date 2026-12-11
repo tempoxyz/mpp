@@ -79,25 +79,26 @@ export function DocsSubheader() {
 }
 
 /**
- * The marketing header and section tabs, shown on docs pages at 1080px and
- * wider. Mounts only there, so other pages and mobile skip the logo animation.
+ * The marketing header and section tabs on docs section routes. Rendered on
+ * the server so the first paint has the final header; CSS in _root.css hides
+ * it below 1080px and on minimal pages such as 404. After hydration it
+ * unmounts where it is hidden, so those pages stop the logo animation.
  */
 export function DocsHeader() {
   const { path } = useRouter();
-  const [show, setShow] = useState(false);
+  const [hidden, setHidden] = useState(false);
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1080px)");
     const update = () =>
-      setShow(
-        wide.matches &&
-          activeSection(path) !== undefined &&
-          !document.querySelector(".marketing-route, [data-layout='minimal']"),
+      setHidden(
+        !wide.matches ||
+          !!document.querySelector(".marketing-route, [data-layout='minimal']"),
       );
     update();
     wide.addEventListener("change", update);
     return () => wide.removeEventListener("change", update);
   }, [path]);
-  if (!show) return null;
+  if (hidden || !activeSection(path)) return null;
   return (
     <div data-docs-header="">
       <Header active="docs" />
