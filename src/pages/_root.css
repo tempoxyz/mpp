@@ -3396,3 +3396,25 @@ nav[data-v-sidebar] button,
     padding-inline: 0.4375rem !important;
   }
 }
+
+/* ---- Shared site header (src/components/marketing/Header.tsx) ----
+   Docs pages render the same header as the marketing pages from _layout.tsx.
+   On desktop it replaces the Vocs top bar and sidebar logo; below 1080px the
+   Vocs mobile bar (search and the sidebar drawer) stays. */
+[data-docs-header] {
+  display: none;
+}
+@media (min-width: 1080px) {
+  body:has([data-v-gutter-top]):not(:has(.marketing-route)) [data-docs-header] {
+    display: block;
+  }
+  body:has([data-docs-header]) :is([data-v-gutter-top], [data-v-gutter-logo]) {
+    display: none !important;
+  }
+  body:has([data-docs-header]) [data-layout] {
+    --vocs-spacing-topNav: 61px;
+  }
+  body:has([data-site-header][data-sections]) [data-layout] {
+    --vocs-spacing-topNav: 105px;
+  }
+}

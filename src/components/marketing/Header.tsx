@@ -1,116 +1,187 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "waku";
+import { Link, useRouter } from "waku";
+import { activeSection, docsSections } from "../../lib/docs-sections";
 import { cx } from "./cx";
-import { Dropdown } from "./Dropdown";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
 import { LogoLottie } from "./LogoLottie";
-import { useWipeHover } from "./useWipeHover";
-import { WipeBands } from "./WipeBands";
 
 export type ActiveKey = "blog" | "docs" | "playground" | "sdks" | "services";
 
-const docsLinks = [
-  { href: "/overview", key: "docs" as const, label: "Overview" },
-  { href: "/sdk", key: "sdks" as const, label: "SDKs" },
-];
 const links = [
+  { href: "/overview", key: "docs" as const, label: "Docs" },
   { href: "/services", key: "services" as const, label: "Services" },
   { href: "/playground", key: "playground" as const, label: "Playground" },
   { href: "/blog", key: "blog" as const, label: "Blog" },
 ];
-const mobileLinks = [
-  { href: "/overview", label: "Docs" },
-  { href: "/sdk", label: "SDKs" },
-  ...links,
+const shortcuts = [
+  { href: "/quickstart/agent", label: "Use with agents" },
+  { href: "/quickstart/server", label: "Charge for my API" },
 ];
+const startHref = "/quickstart";
 const specHref = "https://paymentauth.org/";
 const githubHref = "https://github.com/tempoxyz/mpp";
-const tagClass =
-  "flex items-center justify-center border border-border bg-[#101010] px-3 py-1.5 font-mono text-sm uppercase leading-4 tracking-[-0.14px] text-secondary transition-colors hover:text-offwhite";
-const navLinkShape =
-  "relative inline-flex items-center justify-center overflow-hidden border py-1.5 font-mono text-sm uppercase tracking-[-0.14px] leading-4 whitespace-nowrap";
-const navLinkBase = `${navLinkShape} px-3`;
 
-type NavItem =
-  | {
-      external: false;
-      href: string;
-      key: ActiveKey;
-      label: string;
-    }
-  | {
-      external: true;
-      href: string;
-      icon: IconName;
-      label: string;
-    };
+function activeFor(path: string): ActiveKey | undefined {
+  if (path === "/") return undefined;
+  if (path === "/blog" || path.startsWith("/blog/")) return "blog";
+  if (path === "/services" || path.startsWith("/services/")) return "services";
+  if (path === "/playground" || path.startsWith("/playground/"))
+    return "playground";
+  return "docs";
+}
 
-function NavLink({ active, item }: { active?: ActiveKey; item: NavItem }) {
-  const selected = !item.external && item.key === active;
-  const ref = useRef<HTMLElement>(null);
-  useWipeHover(ref, !selected);
-  const className = cx(
-    navLinkBase,
-    selected
-      ? "border-[rgba(235,235,235,0.4)] bg-[#262626] text-offwhite"
-      : "border-border bg-[#101010] text-secondary",
-  );
-  const content = (
-    <>
-      {!selected && <WipeBands />}
-      <span className="wipe-label relative z-10 inline-flex items-center gap-2">
-        {item.label}
-        {item.external && <Icon name={item.icon} />}
-      </span>
-    </>
-  );
-  if (!item.external) {
-    return (
-      <Link
-        className={className}
-        data-wipe=""
-        ref={ref as React.Ref<HTMLAnchorElement>}
-        to={item.href}
-      >
-        {content}
-      </Link>
-    );
-  }
+/** Opens docs search with a query. Vocs opens its search dialog when `q` is set. */
+function searchHref(query: string) {
+  return `/overview?q=${encodeURIComponent(query)}`;
+}
+
+function SearchIcon({ size = 16 }: { size?: number }) {
   return (
-    <a
-      className={className}
-      data-wipe=""
-      href={item.href}
-      ref={ref as React.Ref<HTMLAnchorElement>}
-      rel="noopener noreferrer"
-      target="_blank"
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height={size}
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+      width={size}
     >
-      {content}
-    </a>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
   );
 }
 
+function MenuIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="20"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.75"
+      viewBox="0 0 24 24"
+      width="20"
+    >
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+
+function useModifierKey() {
+  const [key, setKey] = useState("⌘");
+  useEffect(() => {
+    if (!/(Mac|iPhone|iPod|iPad)/i.test(window.navigator.platform))
+      setKey("Ctrl");
+  }, []);
+  return key;
+}
+
+const searchBoxClass =
+  "flex h-[34px] w-[200px] items-center gap-2 rounded-lg border border-[#2a2a2a] bg-[#161616] px-3 text-left font-sans text-sm text-[#8a8a8a] transition-colors hover:border-[#3a3a3a] hover:text-offwhite min-[1280px]:w-[260px]";
+const keyClass =
+  "ml-auto rounded border border-[#333] px-1.5 py-px font-mono text-xs leading-4 text-[#666]";
+
+/** On docs pages: opens the Vocs search dialog that the docs layout mounts. */
+function DocsSearchButton() {
+  const modifier = useModifierKey();
+  const open = () => {
+    const trigger = document.querySelector<HTMLButtonElement>(
+      "[data-v-gutter-top-left] button",
+    );
+    if (trigger) trigger.click();
+    else window.location.assign(searchHref(""));
+  };
+  return (
+    <button className={searchBoxClass} onClick={open} type="button">
+      <SearchIcon size={14} />
+      Search docs
+      <kbd className={keyClass}>{modifier} K</kbd>
+    </button>
+  );
+}
+
+/** On marketing pages: a plain input that opens docs search with the query. */
+function SearchInput() {
+  const modifier = useModifierKey();
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        ref.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <form
+      action="/overview"
+      className={cx(searchBoxClass, "focus-within:border-[#4a4a4a]")}
+      onSubmit={(event) => {
+        event.preventDefault();
+        window.location.assign(searchHref(ref.current?.value.trim() ?? ""));
+      }}
+    >
+      <SearchIcon size={14} />
+      <input
+        aria-label="Search docs"
+        className="min-w-0 flex-1 bg-transparent text-offwhite outline-none placeholder:text-[#8a8a8a]"
+        name="q"
+        placeholder="Search docs"
+        ref={ref}
+        type="search"
+      />
+      <kbd className={keyClass}>{modifier} K</kbd>
+    </form>
+  );
+}
+
+function Logo({ animated }: { animated: boolean }) {
+  return (
+    <Link
+      aria-label="Machine Payment Protocol — home"
+      className="flex shrink-0 items-center"
+      to="/"
+    >
+      {animated ? (
+        // The animation canvas is wider than the logo; the negative margin
+        // keeps the nav next to the logo itself.
+        <LogoLottie className="-mr-[139px] block aspect-[763/74] h-[24px] min-[1080px]:-mr-[104px] min-[1080px]:h-[18px] overflow-hidden" />
+      ) : (
+        <img
+          alt="MPP"
+          className="h-[18px] w-auto"
+          height={18}
+          src="/marketing/mpp-logo.svg"
+        />
+      )}
+    </Link>
+  );
+}
+
+/**
+ * The site header, shared by the marketing pages and the docs.
+ * `variant="docs"` adds the docs section tabs and opens the docs search.
+ */
 export function Header({
   active,
   overlay = false,
+  variant = "marketing",
 }: {
   active?: ActiveKey;
   overlay?: boolean;
+  variant?: "docs" | "marketing";
 }) {
+  const { path } = useRouter();
+  const docs = variant === "docs";
+  const current = active ?? activeFor(path);
+  const section = docs && current === "docs" ? activeSection(path) : undefined;
+  const showSections = docs && current === "docs";
   const [menuOpen, setMenuOpen] = useState(false);
-  const navItems: NavItem[] = links.map((link) => ({
-    ...link,
-    external: false as const,
-  }));
-  const docsItems = [
-    ...docsLinks.map((link) => ({
-      href: link.href,
-      internal: true,
-      label: link.label,
-      selected: link.key === active,
-    })),
-    { href: specHref, label: "IETF Specification" },
-  ];
 
   useEffect(() => {
     document.documentElement.classList.toggle("overflow-hidden", menuOpen);
@@ -129,37 +200,41 @@ export function Header({
     <>
       <header
         className={cx(
-          "fixed inset-x-0 top-0 z-50 w-full",
+          "fixed inset-x-0 top-0 z-50 w-full border-b border-[#1f1f1f]",
           overlay
             ? "bg-gradient-to-b from-[#101010] to-transparent"
             : "bg-[var(--marketing-page-bg,#101010)]",
         )}
+        data-sections={showSections ? "" : undefined}
+        data-site-header={variant}
       >
-        <div className="mx-auto flex w-full max-w-[1728px] items-center justify-between gap-4 px-4 py-4 md:px-12 md:py-5">
-          <Link
-            aria-label="Machine Payment Protocol — home"
-            className="flex min-w-0 items-center"
-            to="/"
-          >
-            <LogoLottie className="block aspect-[763/74] w-[206px] max-w-full overflow-hidden" />
-          </Link>
+        <div className="mx-auto flex h-[60px] w-full max-w-[1728px] items-center gap-9 px-4 md:px-12">
+          <Logo animated />
 
-          <nav className="hidden flex-wrap items-center justify-end gap-2 min-[1080px]:flex">
-            <Dropdown
-              active={active === "docs" || active === "sdks"}
-              items={docsItems}
-              label="Docs"
-              size="sm"
-            />
-            {navItems.map((item) => (
-              <NavLink active={active} item={item} key={item.label} />
+          <nav
+            aria-label="Main"
+            className="hidden items-center gap-[26px] min-[1080px]:flex"
+          >
+            {links.map((link) => (
+              <Link
+                aria-current={link.key === current ? "page" : undefined}
+                className={cx(
+                  "font-sans text-sm font-medium transition-colors hover:text-white",
+                  link.key === current ? "text-white" : "text-secondary",
+                )}
+                key={link.key}
+                to={link.href}
+              >
+                {link.label}
+              </Link>
             ))}
+          </nav>
+
+          <div className="ml-auto hidden items-center gap-3 min-[1080px]:flex">
+            {docs ? <DocsSearchButton /> : <SearchInput />}
             <a
               aria-label="GitHub"
-              className={cx(
-                navLinkShape,
-                "border-border bg-[#101010] px-1.5 text-secondary transition-colors hover:text-offwhite",
-              )}
+              className="flex p-1.5 text-secondary transition-colors hover:text-offwhite"
               href={githubHref}
               rel="noopener noreferrer"
               target="_blank"
@@ -167,20 +242,72 @@ export function Header({
             >
               <Icon name="github" />
             </a>
-          </nav>
+            <Link
+              className="inline-flex h-[34px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-offwhite px-3.5 font-sans text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-white"
+              to={startHref}
+            >
+              Start building <span aria-hidden="true">→</span>
+            </Link>
+          </div>
 
-          <button
-            aria-expanded={menuOpen}
-            aria-label="Open menu"
-            className={cx(tagClass, "ml-auto min-[1080px]:hidden")}
-            onClick={() => setMenuOpen(true)}
-            type="button"
-          >
-            Menu
-          </button>
+          <div className="ml-auto flex items-center gap-1 min-[1080px]:hidden">
+            <button
+              aria-label="Search docs"
+              className="flex size-9 items-center justify-center text-offwhite"
+              onClick={() => setMenuOpen(true)}
+              type="button"
+            >
+              <SearchIcon size={20} />
+            </button>
+            <button
+              aria-expanded={menuOpen}
+              aria-label="Open menu"
+              className="flex size-9 items-center justify-center text-offwhite"
+              onClick={() => setMenuOpen(true)}
+              type="button"
+            >
+              <MenuIcon />
+            </button>
+          </div>
         </div>
+
+        {showSections && (
+          <div className="mx-auto hidden h-[44px] w-full max-w-[1728px] items-center gap-1 border-t border-[#1f1f1f] px-4 min-[1080px]:flex md:px-[42px]">
+            <nav aria-label="Docs sections" className="flex items-center gap-1">
+              {docsSections.map((item) => (
+                <Link
+                  aria-current={item === section ? "page" : undefined}
+                  className={cx(
+                    "whitespace-nowrap rounded-md px-2.5 py-1.5 font-sans text-sm transition-colors hover:text-white",
+                    item === section
+                      ? "bg-[#262626] text-white"
+                      : "text-[#9a9a9a]",
+                  )}
+                  key={item.link}
+                  to={item.link}
+                >
+                  {item.text}
+                </Link>
+              ))}
+            </nav>
+            <div className="ml-auto flex items-center gap-5 font-sans text-sm">
+              <span className="hidden text-[#5a5a5a] min-[1200px]:inline">
+                I want to
+              </span>
+              {shortcuts.map((item) => (
+                <Link
+                  className="whitespace-nowrap text-offwhite transition-colors hover:text-white"
+                  key={item.href}
+                  to={item.href}
+                >
+                  {item.label} <span aria-hidden="true">→</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </header>
-      {!overlay && <div className="h-[62px] md:h-[70px]" />}
+      {!overlay && !docs && <div className="h-[61px]" />}
 
       {menuOpen && (
         <div
@@ -189,31 +316,24 @@ export function Header({
           className="fixed inset-0 z-[90] flex flex-col bg-[#101010] min-[1080px]:hidden"
           role="dialog"
         >
-          <div className="flex items-center justify-between px-4 py-4">
-            <Link
-              aria-label="Machine Payment Protocol — home"
-              className="flex shrink-0 items-center"
-              to="/"
-            >
-              <img
-                alt="MPP"
-                className="h-[20px] w-auto"
-                src="/marketing/mpp-logo.svg"
-              />
-            </Link>
+          <div className="flex h-[60px] items-center justify-between px-4 md:px-12">
+            <Logo animated={false} />
             <button
               aria-label="Close menu"
-              className={tagClass}
+              className="flex size-9 items-center justify-center font-sans text-sm text-offwhite"
               onClick={() => setMenuOpen(false)}
               type="button"
             >
               Close
             </button>
           </div>
-          <nav className="flex flex-1 flex-col justify-start gap-4 overflow-y-auto px-4 pb-12 pt-8">
-            {mobileLinks.map((link) => (
+          <div className="px-4 pt-4 md:px-12 [&_form]:w-full">
+            <SearchInput />
+          </div>
+          <nav className="flex flex-1 flex-col justify-start gap-4 overflow-y-auto px-4 pb-12 pt-8 md:px-12">
+            {links.map((link) => (
               <Link
-                className="font-sans text-5xl leading-none tracking-[-0.48px] text-white"
+                className="font-sans text-4xl leading-none tracking-[-0.48px] text-white"
                 key={link.label}
                 onClick={() => setMenuOpen(false)}
                 to={link.href}
@@ -222,7 +342,7 @@ export function Header({
               </Link>
             ))}
             <a
-              className="flex items-center gap-2 font-sans text-5xl leading-none tracking-[-0.48px] text-white"
+              className="flex items-center gap-2 font-sans text-4xl leading-none tracking-[-0.48px] text-white"
               href={specHref}
               rel="noopener noreferrer"
               target="_blank"
@@ -231,7 +351,7 @@ export function Header({
               <Icon name="arrow-linkout" size={24} />
             </a>
             <a
-              className="flex items-center gap-2 font-sans text-5xl leading-none tracking-[-0.48px] text-white"
+              className="flex items-center gap-2 font-sans text-4xl leading-none tracking-[-0.48px] text-white"
               href={githubHref}
               rel="noopener noreferrer"
               target="_blank"
@@ -239,6 +359,13 @@ export function Header({
               GitHub
               <Icon name="arrow-linkout" size={24} />
             </a>
+            <Link
+              className="mt-4 inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-offwhite px-4 font-sans text-base font-semibold text-[#0a0a0a]"
+              onClick={() => setMenuOpen(false)}
+              to={startHref}
+            >
+              Start building <span aria-hidden="true">→</span>
+            </Link>
           </nav>
         </div>
       )}

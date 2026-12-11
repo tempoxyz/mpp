@@ -14,6 +14,7 @@ import lockupDarkRaw from "../assets/lockup-dark.svg?raw";
 import lockupLightRaw from "../assets/lockup-light.svg?raw";
 import logoDarkRaw from "../assets/logo-dark.svg?raw";
 import logoLightRaw from "../assets/logo-light.svg?raw";
+import { Header } from "../components/marketing/Header";
 import { StructuredData } from "../components/StructuredData.js";
 import { type LottieAnimation, loadLottiePlayer } from "../lib/lottie.js";
 import { breadcrumbData } from "../lib/structured-data.js";
@@ -957,6 +958,9 @@ export default function Layout(
         type="application/rss+xml"
       />
       {breadcrumbs && <StructuredData data={breadcrumbs} />}
+      <div data-docs-header="">
+        <Header variant="docs" />
+      </div>
       <MobileNavPortal />
       <LogoContextMenu />
       {props.children}
