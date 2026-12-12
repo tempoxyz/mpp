@@ -1,0 +1,12 @@
+# Allow the Service PRs workflow (.github/workflows/service-prs.yml, run on
+# main by its schedule or by hand) to comment on, close and squash-merge
+# service directory pull requests. scripts/service-prs.ts merges only edits
+# whose author owns every entry they change, after CI Gate and Service checks
+# pass on the head commit.
+subject: repo:tempoxyz@211589300/mpp@1144842521:ref:refs/heads/main
+claim_pattern:
+  event_name: (schedule|workflow_dispatch)
+  workflow_ref: tempoxyz/mpp/\.github/workflows/service-prs\.yml@refs/heads/main
+permissions:
+  contents: write
+  pull_requests: write
