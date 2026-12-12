@@ -6,7 +6,7 @@
 subject: repo:tempoxyz@211589300/mpp@1144842521:ref:refs/heads/main
 claim_pattern:
   event_name: (schedule|workflow_dispatch)
-  job_workflow_ref: tempoxyz/mpp/\.github/workflows/service-prs\.yml@refs/heads/main
+  workflow_ref: tempoxyz/mpp/\.github/workflows/service-prs\.yml@refs/heads/main
 permissions:
   contents: write
   pull_requests: write

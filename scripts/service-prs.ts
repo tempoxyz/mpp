@@ -32,7 +32,7 @@ interface PullRequest {
   draft: boolean;
   head: { repo: { full_name: string } | null; sha: string };
   number: number;
-  user: { login: string };
+  user: { id: number; login: string };
 }
 
 async function github<T>(
@@ -59,15 +59,29 @@ async function github<T>(
     method: options.method ?? "GET",
   });
   if (!response.ok)
-    throw new Error(
+    throw new HttpError(
       `${options.method ?? "GET"} ${path}: HTTP ${response.status}`,
+      response.status,
     );
-  return (
-    options.accept === "application/vnd.github.raw"
-      ? response.text()
-      : response.json()
-  ) as Promise<T>;
+  // Some writes, such as approving a workflow run, answer with no body.
+  const text = await response.text();
+  if (options.accept === "application/vnd.github.raw") return text as T;
+  return (text ? JSON.parse(text) : {}) as T;
 }
+
+class HttpError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+/**
+ * Statuses that a pull request's own state causes (its head no longer has the
+ * registry, or it conflicts with main): reported, not failures of the run.
+ */
+const PR_STATUSES = new Set([404, 405, 409]);
 
 async function paginate<T>(path: string): Promise<T[]> {
   const items: T[] = [];
@@ -88,19 +102,19 @@ const registryAt = (ref: string) =>
 const owners = new Map(
   services.map((service) => [
     service.id,
-    (service.owners ?? []).map((login) => login.toLowerCase()),
+    (service.owners ?? []).map((owner) => owner.id),
   ]),
 );
 
 async function triage(pr: PullRequest): Promise<string> {
-  const files = await paginate<{ filename: string }>(
-    `/repos/${repository}/pulls/${pr.number}/files`,
-  );
-  if (!files.some((file) => file.filename === REGISTRY))
-    return "no service changes";
-  const { merge_base_commit } = await github<{
+  // Every gate reads the captured head commit, never the live pull request,
+  // so what gets checked is exactly what the merge (pinned to it) lands.
+  const { files = [], merge_base_commit } = await github<{
+    files?: { filename: string }[];
     merge_base_commit: { sha: string };
   }>(`/repos/${repository}/compare/main...${pr.head.sha}`);
+  if (!files.some((file) => file.filename === REGISTRY))
+    return "no service changes";
   const diff = diffServices(
     await registryAt(merge_base_commit.sha),
     await registryAt(pr.head.sha),
@@ -124,7 +138,7 @@ async function triage(pr: PullRequest): Promise<string> {
   }
 
   const edited = [...diff.changed, ...diff.removed];
-  const author = pr.user.login.toLowerCase();
+  const author = pr.user.id;
   if (files.length !== 1 || diff.other)
     return "changes more than service entries";
   if (edited.length === 0) return "changes no service entry";
@@ -174,6 +188,10 @@ for (const pr of await paginate<PullRequest>(
     if (outcome !== "no service changes")
       console.log(`#${pr.number}: ${outcome}`);
   } catch (error) {
+    if (error instanceof HttpError && PR_STATUSES.has(error.status)) {
+      console.log(`#${pr.number}: skipped: ${error.message}`);
+      continue;
+    }
     failed = true;
     console.error(
       `#${pr.number}: ${error instanceof Error ? error.message : error}`,

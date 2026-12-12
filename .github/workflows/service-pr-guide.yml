@@ -27,7 +27,7 @@ jobs:
               '',
               'To list a new service, register it on **[MPPScan](https://mppscan.com/register)**: agents discover it there without a pull request. Pull requests that add a service close after 7 days.',
               '',
-              'To edit or remove a listing you maintain, add your GitHub login to its `owners` in `schemas/services.ts`. An owner\'s edit to their own listings merges automatically once its checks pass.',
+              'To edit or remove a listing you maintain, add your GitHub account to its `owners` in `schemas/services.ts` (`{ id, login }`; `gh api users/<login> --jq .id` prints your ID). An owner\'s edit to their own listings merges automatically once its checks pass.',
             ].join('\n');
 
             await github.rest.issues.createComment({

@@ -95,7 +95,10 @@ ${beta}`,
 
   it("ignores the properties it is told to", () => {
     const after = file(
-      alpha.replace('name: "Alpha"', 'name: "Alpha", owners: ["octocat"]'),
+      alpha.replace(
+        'name: "Alpha"',
+        'name: "Alpha", owners: [{ id: 583231, login: "octocat" }]',
+      ),
     );
     expect(diffServices(file(alpha), after).changed).toEqual(["alpha"]);
     expect(diffServices(file(alpha), after, ["owners"]).changed).toEqual([]);
