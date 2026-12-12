@@ -2032,6 +2032,69 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── ContextDB Cloud ────────────────────────────────────────────────────
+  {
+    id: "contextdb",
+    name: "ContextDB Cloud",
+    owners: [{ id: 270767460, login: "atomsai" }],
+    url: "https://contextdb.ai",
+    serviceUrl: "https://api.contextdb.ai",
+    description:
+      "Pay-per-call Hosted Alpha memory API for AI agents. Store, recall, and import user memories, assemble turn-start context, and run advisory pre-action recall_for_action evaluations (act, ask, or abstain enforced by the host) with no uptime SLA.",
+    icon: "https://cdn.contextdb.ai/v1/brand/20260830-1/contextdb-favicon.svg",
+    categories: ["ai", "data", "storage"],
+    integration: "first-party",
+    tags: ["memory", "agents", "context", "recall", "verification"],
+    status: "beta",
+    docs: {
+      homepage: "https://contextdb.ai/docs",
+      llmsTxt: "https://contextdb.ai/llms.txt",
+      apiReference: "https://api.contextdb.ai/openapi.json",
+    },
+    provider: { name: "ContextDB", url: "https://contextdb.ai" },
+    realm: "api.contextdb.ai",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT, STRIPE_PAYMENT],
+    docsBase: "https://api.contextdb.ai/openapi.json",
+    endpoints: [
+      {
+        healthCheck: { body: { user_id: "mpp-health-probe" } },
+        route: "POST /v1/remember",
+        desc: "Store one memory",
+        amount: "500",
+        unitType: "request",
+      },
+      {
+        healthCheck: { body: { user_id: "mpp-health-probe" } },
+        route: "POST /v1/recall",
+        desc: "Recall memories for grounding",
+        amount: "500",
+        unitType: "request",
+      },
+      {
+        healthCheck: { body: { user_id: "mpp-health-probe" } },
+        route: "POST /v1/context",
+        desc: "Assemble a turn-start context continuity bundle",
+        amount: "500",
+        unitType: "request",
+      },
+      {
+        healthCheck: { body: { user_id: "mpp-health-probe" } },
+        route: "POST /v1/recall_for_action",
+        desc: "Advisory pre-action evaluation returning act, ask, or abstain with trusted memory",
+        amount: "500",
+        unitType: "request",
+      },
+      {
+        healthCheck: { body: { user_id: "mpp-health-probe" } },
+        route: "POST /v1/memories/import",
+        desc: "Import portable memories (cmf/v1, ChatGPT, Claude, Mem0, or Markdown)",
+        amount: "2500",
+        unitType: "request",
+      },
+    ],
+  },
+
   // ── Doma ────────────────────────────────────────────────────────────────
   {
     id: "doma",
