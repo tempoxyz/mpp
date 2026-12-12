@@ -11338,6 +11338,66 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── TrustCheck by RecoupIQ ──────────────────────────────────────────────
+  {
+    id: "recoup-iq",
+    name: "TrustCheck by RecoupIQ",
+    owners: [{ id: 286427296, login: "RecoupIQTECH" }],
+    url: "https://recoup-iq.tech/agents",
+    serviceUrl: "https://recoup-iq.tech",
+    description:
+      "Dated UK company statutory facts and risk indicators from Companies House and The Gazette: live status, overdue filings, insolvency notices, secured charges, director disqualifications, public contract awards, payment practices, and ultimate parent LEI links. Facts to verify, not advice.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: [
+      "uk",
+      "companies-house",
+      "kyb",
+      "insolvency",
+      "diligence",
+      "stripe",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://recoup-iq.tech/developers",
+      llmsTxt: "https://recoup-iq.tech/llms.txt",
+      apiReference: "https://recoup-iq.tech/api/openapi.json",
+    },
+    provider: { name: "RecoupIQ Ltd", url: "https://recoup-iq.tech" },
+    realm: "recoup-iq.tech",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/api/v1/agent/credit?topup=T5",
+        },
+        route: "GET /api/v1/agent/credit",
+        desc: "Top up prepaid USD agent credit (T5 USD 5 or T20 USD 20) via Stripe Machine Payments for per-part UK statutory lookups.",
+        amount: "500",
+        unitType: "topup",
+      },
+      {
+        healthCheck: {
+          path: "/api/v1/checks/pay?pack=api_checks_20",
+        },
+        route: "GET /api/v1/checks/pay",
+        desc: "Buy prepaid UK company API check packs (20 checks GBP 10 or 100 checks GBP 40) via Stripe Machine Payments.",
+        dynamic: true,
+        amountHint: "GBP 10.00 (20 checks) or GBP 40.00 (100 checks)",
+        unitType: "pack",
+      },
+      {
+        healthCheck: false,
+        route: "GET /api/v1/agent/:part",
+        desc: "Query a single dated UK statutory part (status, Gazette insolvency, secured charges, director bans, public contracts, payment days, ultimate parent LEI) using prepaid agent credit.",
+        dynamic: true,
+        amountHint: "$0.003 to $0.012 per UK statutory part",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
