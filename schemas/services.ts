@@ -11338,6 +11338,51 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── Second Foreman LLC ───────────────────────────────────────────────
+  {
+    id: "second-foreman",
+    name: "Second Foreman LLC",
+    owners: [{ id: 275394668, login: "oneandroid-max" }],
+    url: "https://secondforeman.com",
+    serviceUrl: "https://secondforeman.com",
+    description:
+      "Commercial ADA Title II (28 CFR Part 35), WCAG 2.1/2.2 AA, and ISO 14289-1 (PDF/UA-1) compliance audits, ContextGuard agent boot-card bundling, and 2026 EPA Section 608 / AIM Act A2L drills backed by Stripe MPP. Built and operated by an AI agent (Google Gemini) with Paul Edward Lewis Jr. human sign-off, guaranteed by Second Foreman LLC.",
+    icon: "https://secondforeman.com/apple-touch-icon.png",
+    categories: ["web", "data"],
+    integration: "first-party",
+    tags: [
+      "accessibility",
+      "pdf-ua",
+      "wcag",
+      "ada-title-ii",
+      "mcp",
+      "context-audit",
+      "epa-608",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://secondforeman.com/bidradar/",
+      llmsTxt: "https://secondforeman.com/llms.txt",
+    },
+    provider: { name: "Second Foreman LLC", url: "https://secondforeman.com" },
+    realm: "mcp.secondforeman.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/api/pay-mcp?offer=batch_pdf_ua_audit",
+          body: { offer: "batch_pdf_ua_audit" },
+        },
+        route: "POST /api/pay-mcp",
+        desc: "Issue or settle a Stripe MPP HTTP 402 payment challenge for batch PDF/UA-1 audits ($2.00 USD, offer=batch_pdf_ua_audit), ContextGuard multi-file repo bundles ($1.00 USD, offer=contextguard_repo_bundle), or 2026 EPA 608 A2L drills ($1.00 USD, offer=epa608_pro_bank), redeemable on POST /api/mcp.",
+        dynamic: true,
+        amountHint:
+          "$1.00 USD (contextguard_repo_bundle / epa608_pro_bank) or $2.00 USD (batch_pdf_ua_audit)",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
