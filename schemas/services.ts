@@ -11357,9 +11357,7 @@ export const services: ServiceDef[] = [
     provider: { name: "Esky Studio", url: "https://eskystudio.space" },
     realm: "eskystudio.space",
     intent: "charge",
-    payments: [
-      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
-    ],
+    payments: [{ method: "tempo", currency: ousd(4217).address, decimals: 6 }],
     endpoints: [
       {
         route: "GET /api/mpp/quote",
