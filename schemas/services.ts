@@ -11338,6 +11338,38 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  {
+    id: "esky-studio",
+    name: "Esky Studio",
+    owners: [{ id: 30862925, login: "Eskyee" }],
+    url: "https://eskystudio.space",
+    serviceUrl: "https://eskystudio.space",
+    description:
+      "Independent product-engineering studio in London. Paid MPP endpoint: a Tempo quote lookup (read-only studio/Tempo data) priced per request in OUSD on Tempo mainnet.",
+    categories: ["data"],
+    integration: "third-party",
+    tags: ["tempo", "quote", "studio-data"],
+    status: "active",
+    docs: {
+      homepage: "https://eskystudio.space",
+      apiReference: "https://eskystudio.space/openapi.json",
+    },
+    provider: { name: "Esky Studio", url: "https://eskystudio.space" },
+    realm: "eskystudio.space",
+    intent: "charge",
+    payments: [
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        route: "GET /api/mpp/quote",
+        desc: "Tempo quote lookup (read-only studio/Tempo data), paid per request",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://eskystudio.space/openapi.json",
+      },
+    ],
+  },
 ];
 
 export {
