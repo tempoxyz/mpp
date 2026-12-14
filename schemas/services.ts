@@ -4,6 +4,8 @@ import { ousd, pathusd, usdc, usdce } from "viem/tokens";
  * MPP Service Registry
  *
  * Edit this file to add or modify services.
+ * Optional directory logo: add schemas/icons/<id>.png in the same PR.
+ * Use a square PNG (96–1024 px per side, up to 256 KiB).
  * Generated artifacts (discovery.json, llms.txt, icons) are built
  * automatically during `pnpm dev` and `pnpm build`.
  */

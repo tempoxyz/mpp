@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { diffServices } from "./service-diff.ts";
+import { diffServices, onlyListingFiles } from "./service-diff.ts";
 
 const registry = readFileSync(
   new URL("../schemas/services.ts", import.meta.url),
@@ -126,5 +126,25 @@ ${beta}`,
       "template",
       "unknown",
     ]);
+  });
+});
+
+describe("onlyListingFiles", () => {
+  const entry = { filename: "schemas/services.ts", status: "modified" };
+  const icon = { filename: "schemas/icons/alpha.png", status: "removed" };
+
+  it("allows only the deleted listing's own icon to go with it", () => {
+    expect(onlyListingFiles([entry], [])).toBe(true);
+    expect(onlyListingFiles([entry, icon], ["alpha"])).toBe(true);
+    expect(onlyListingFiles([entry, icon], ["beta"])).toBe(false);
+    expect(onlyListingFiles([icon], ["alpha"])).toBe(false);
+    for (const status of ["added", "modified", "renamed"]) {
+      expect(onlyListingFiles([entry, { ...icon, status }], ["alpha"])).toBe(
+        false,
+      );
+    }
+    expect(onlyListingFiles([entry, ...Array(299).fill(icon)], ["alpha"])).toBe(
+      false,
+    );
   });
 });

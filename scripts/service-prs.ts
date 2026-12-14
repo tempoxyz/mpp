@@ -11,7 +11,7 @@
  * text (`diffServices`) and never imports or runs them.
  */
 import { services } from "../schemas/services.ts";
-import { diffServices } from "./service-diff.ts";
+import { diffServices, onlyListingFiles } from "./service-diff.ts";
 
 const REGISTRY = "schemas/services.ts";
 const STALE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -110,7 +110,7 @@ async function triage(pr: PullRequest): Promise<string> {
   // Every gate reads the captured head commit, never the live pull request,
   // so what gets checked is exactly what the merge (pinned to it) lands.
   const { files = [], merge_base_commit } = await github<{
-    files?: { filename: string }[];
+    files?: { filename: string; status: string }[];
     merge_base_commit: { sha: string };
   }>(`/repos/${repository}/compare/main...${pr.head.sha}`);
   if (!files.some((file) => file.filename === REGISTRY))
@@ -139,7 +139,7 @@ async function triage(pr: PullRequest): Promise<string> {
 
   const edited = [...diff.changed, ...diff.removed];
   const author = pr.user.id;
-  if (files.length !== 1 || diff.other)
+  if (diff.other || !onlyListingFiles(files, diff.removed))
     return "changes more than service entries";
   if (edited.length === 0) return "changes no service entry";
   if (diff.nonLiteral.some((id) => diff.changed.includes(id)))

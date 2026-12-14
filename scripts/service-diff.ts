@@ -210,3 +210,24 @@ export function diffServices(
       .sort(),
   };
 }
+
+/** Allow owners to delete a listing's icon only alongside its registry entry. */
+export function onlyListingFiles(
+  files: { filename: string; status: string }[],
+  removed: string[],
+): boolean {
+  // GitHub's compare endpoint truncates the file list at 300.
+  if (files.length >= 300) return false;
+  const icons = new Set(removed.map((id) => `schemas/icons/${id}.png`));
+  return (
+    files.some(
+      ({ filename, status }) =>
+        filename === "schemas/services.ts" && status === "modified",
+    ) &&
+    files.every(
+      ({ filename, status }) =>
+        filename === "schemas/services.ts" ||
+        (status === "removed" && icons.has(filename)),
+    )
+  );
+}

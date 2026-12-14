@@ -1,7 +1,11 @@
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
+import { services } from "../schemas/services.ts";
 import { serviceIconUrl, withLogos } from "../src/data/registry";
-import { LOGO_SIZE, rasterize } from "./build-logos";
+import { LOGO_SIZE, listingIcon, rasterize } from "./build-logos";
 
 describe("rasterize", () => {
   test("fits a wide SVG into a transparent square WebP", async () => {
@@ -51,5 +55,50 @@ describe("service logos", () => {
     expect(
       withLogos(services, { a: "/a.webp", b: "/b.webp" }).map((s) => s.logo),
     ).toEqual(["/a.webp", "/kept.webp", undefined]);
+  });
+});
+
+describe("listing icons", () => {
+  const directory = join(import.meta.dirname, "../schemas/icons");
+  const names = new Set(services.map(({ id }) => `${id}.png`));
+
+  test("each icon matches a listing and renders as a directory logo", async () => {
+    for (const name of readdirSync(directory)) {
+      if (name === ".gitkeep") continue;
+      expect(
+        names.has(name),
+        `No matching listing for schemas/icons/${name}. Use <service-id>.png or delete the icon when removing a listing.`,
+      ).toBe(true);
+      const source = await listingIcon(join(directory, name));
+      await rasterize(source);
+    }
+  });
+
+  test("checks the image contents, dimensions and file size", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "listing-icon-"));
+    const path = join(dir, "test.png");
+    try {
+      const image = (width: number, height: number) =>
+        sharp({
+          create: { background: "red", channels: 3, height, width },
+        });
+      for (const size of [LOGO_SIZE, 1024]) {
+        const png = await image(size, size).png().toBuffer();
+        writeFileSync(path, png);
+        expect(await listingIcon(path)).toEqual(png);
+      }
+      for (const invalid of [
+        await image(95, 95).png().toBuffer(),
+        await image(128, 256).png().toBuffer(),
+        await image(1025, 1025).png().toBuffer(),
+        await image(128, 128).jpeg().toBuffer(),
+        Buffer.alloc(256 * 1024 + 1),
+      ]) {
+        writeFileSync(path, invalid);
+        await expect(listingIcon(path)).rejects.toThrow();
+      }
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
   });
 });
