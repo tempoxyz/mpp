@@ -345,10 +345,10 @@ const mppx = Mppx.create({
 
     // Create Stripe Elements for payment collection
     const elements = stripeJs.elements({
-      mode: 'payment',
+      allowedPaymentMethodTypes: paymentMethodTypes,
       amount: Number(challenge.request.amount),
       currency: challenge.request.currency as string,
-      paymentMethodTypes,
+      mode: 'payment',
       paymentMethodCreation: 'manual',
     })
 
