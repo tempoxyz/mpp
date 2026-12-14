@@ -6770,6 +6770,110 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Telnyx Inference ──────────────────────────────────────────────────
+  {
+    id: "telnyx-inference",
+    name: "Telnyx Inference",
+    owners: [{ id: 211950534, login: "aisling404" }],
+    url: "https://telnyx.com",
+    serviceUrl: "https://x402.telnyx.com",
+    description:
+      "Telnyx Inference with no account or API key: OpenAI-compatible chat completions on 22 open models (Kimi, GLM, DeepSeek, Qwen, Llama, gpt-oss, MiniMax, Gemma), text-to-speech and speech-to-text. One charge per request at Telnyx list rates, no markup.",
+    icon: "https://x402.telnyx.com/favicon.ico",
+    categories: ["ai", "media"],
+    integration: "first-party",
+    tags: [
+      "llm",
+      "inference",
+      "chat",
+      "openai-compatible",
+      "open-models",
+      "text-to-speech",
+      "speech-to-text",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://x402.telnyx.com",
+      apiReference: "https://x402.telnyx.com/openapi.json",
+    },
+    provider: { name: "Telnyx", url: "https://telnyx.com" },
+    realm: "x402.telnyx.com",
+    intent: "charge",
+    // Every paid route offers Tempo charge in USDC.e or OUSD, and MPP charge
+    // in USDC on Base (method evm), at the same request-sized price.
+    payments: [
+      TEMPO_PAYMENT,
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      { method: "evm", currency: usdc(8453).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            max_tokens: 64,
+            messages: [{ content: "Say hello.", role: "user" }],
+            model: "meta-llama/Meta-Llama-3.1-8B-Instruct",
+          },
+        },
+        route: "POST /v1/chat/completions",
+        desc: "Chat completions (OpenAI-compatible); the model field selects one of the open models listed by GET /v1/models",
+        dynamic: true,
+        amountHint:
+          "$0.002 to $0.152 per call, quoted from the model, input and max_tokens",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+      {
+        healthCheck: {
+          path: "/v1/chat/completions/_t/llama-3.1-8b",
+          body: {
+            max_tokens: 64,
+            messages: [{ content: "Say hello.", role: "user" }],
+            model: "meta-llama/Meta-Llama-3.1-8B-Instruct",
+          },
+        },
+        route: "POST /v1/chat/completions/_t/:tier",
+        desc: "Chat completions on one model per path (tier paths listed by GET /v1/models)",
+        dynamic: true,
+        amountHint:
+          "$0.002 to $0.152 per call, quoted from the model, input and max_tokens",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+      {
+        healthCheck: {
+          body: {
+            input: "Hello from the Telnyx x402 gateway.",
+            model: "tts-1",
+            voice: "alloy",
+          },
+        },
+        route: "POST /v1/audio/speech",
+        desc: "Text-to-speech (OpenAI-compatible), up to 3,000 characters, returns mp3",
+        amount: "18000",
+        unitType: "request",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+      {
+        // Multipart upload: a JSON probe is not a valid request.
+        healthCheck: false,
+        route: "POST /v1/audio/transcriptions",
+        desc: "Speech-to-text (OpenAI-compatible, Whisper large-v3-turbo), wav or mp3 up to 5 minutes",
+        amount: "15000",
+        unitType: "request",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+      {
+        route: "GET /v1/models",
+        desc: "List the models with their prices, limits and tier paths, free",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+      {
+        route: "GET /v1/audio/voices",
+        desc: "List the text-to-speech voices, free",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+    ],
+  },
+
   // ── Wolfram|Alpha ────────────────────────────────────────────────────
   {
     id: "wolframalpha",
