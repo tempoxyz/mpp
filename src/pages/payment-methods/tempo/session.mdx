@@ -165,7 +165,7 @@ console.log(txHashes)
 
 A payer can request a close on-chain without going through your server, for example when its client crashes or stops paying. After Tempo's 900-second close grace period ends, the payer can withdraw the whole deposit, including spend your server accepted but hasn't settled. An idle channel gets no requests your server could react to, so run close supervision on every server that accepts Sessions.
 
-Run [`tempo.session.superviseCloses`](/sdk/typescript/server/Method.tempo.session#temposessionsupervisecloses) on a schedule. Each run reads the on-chain reserve of the channels you pass it and answers every close request with a payee close that captures what the channel spent, refunding the rest to the payer.
+Run [`tempo.session.superviseCloses`](/sdk/typescript/server/Method.tempo.session#temposessionsupervisecloses) on a schedule. Each run reads the on-chain reserve of the channels you pass it and answers close requests with a payee close capped by recorded spend, signed authorization, and deposit, refunding the rest to the payer. It waits for earlier closes to confirm or expire before trying again.
 
 - **Schedule:** run it every minute, as Tempo's own services do. Every 5 minutes is fine while you have few open channels; keep the interval plus a run's duration well inside the 900-second grace period, and shorten it as open channels grow.
 - **Where:** a timer in your server process, or any cron (Cloudflare Workers cron triggers, Vercel Cron Jobs, a Kubernetes CronJob). It needs the same `store` and settlement `account` as `tempo.session()`.

@@ -54,7 +54,7 @@ Your server lists the Zones it accepts in the Challenge's `methodDetails.zones`.
 
 ### Withdraw
 
-The client withdraws to your recipient with a memo binding the Challenge ID and server realm, and no callback (`gasLimit: 0`). The payer also pays the withdrawal fee.
+The client withdraws to your recipient with a memo binding the Challenge ID and server realm, and no callback (`gasLimit: 0`). The payer also pays the withdrawal fee. The SDK includes it in `maxPayment`, `authorize`, `Budget`, and funding checks before submitting the withdrawal. It won't withdraw if the fee rises above what was authorized.
 
 ### Settle
 
@@ -62,11 +62,7 @@ The portal pays your recipient on Tempo and emits `WithdrawalProcessed` for the 
 
 ### Verify
 
-The client sends `{ type: 'zone', zoneId, senderTag, hash }`. Your server verifies the portal, recipient, exact amount, currency, and Challenge-bound memo, then claims the `senderTag` to prevent replay. Use this `zone` Credential to redeem a portal payout.
-
-:::info[Unreleased after mppx 0.20.1]
-Upstream `main` accepts a portal payout only through its `zone` Credential, not through a regular transaction-hash Credential. This additional redemption check is not included in `mppx` 0.20.1.
-:::
+The client sends `{ type: 'zone', zoneId, senderTag, hash }`. Your server verifies the portal, recipient, exact amount, currency, and Challenge-bound memo, then claims the `senderTag` to prevent replay. Redeem the payout with its `zone` Credential, not a transaction-hash Credential.
 
 ::::
 
@@ -150,12 +146,16 @@ Otherwise, the client pays from `account` on Tempo.
 
 Withdrawals can't be undone. A settlement timeout throws `Errors.ZoneSettlementPendingError` with `challengeId`, `senderTags`, and `zoneId`. `senderTag` is set only when exactly one candidate remains. When a Zone RPC omits withdrawal events, the client derives candidate tags and finds the one that settles on Tempo; it does not withdraw again.
 
-Keep the `402` response and retry Credential creation for that exact Challenge with the same client. Repeating the resource request can issue a new Challenge and withdraw again. Here, `polyfill: false` preserves global fetch; `rawFetch` doesn't pay, and `createCredential` pays the saved Challenge:
+Keep the `402` response and retry Credential creation for that exact Challenge with the same client. If a replacement Challenge offers different terms for the same payment and verified route, the client waits for the earlier withdrawal's outcome before withdrawing again. If it bounced, the new Challenge can be paid. If it paid the recipient but the original Challenge can no longer be redeemed, the client reports `settled: true` once. Reconcile with the seller before attempting another payment. Here, `polyfill: false` preserves global fetch; `rawFetch` doesn't pay, and `createCredential` pays the saved Challenge:
 
-```ts
+```ts twoslash
 import { Errors } from 'mppx'
 import { Mppx, tempo } from 'mppx/client'
+import type { Account, Client } from 'viem'
 
+declare const account: Account
+declare const zone: Client
+// ---cut---
 const mppx = Mppx.create({
   methods: [tempo.charge({ account, zone: { client: zone } })],
   polyfill: false,
@@ -171,7 +171,7 @@ for (let attempt = 0; attempt < 3 && !credential; attempt++) {
     credential = await mppx.createCredential(challengeResponse)
   } catch (error) {
     // Same Challenge, so the retry waits for the same withdrawal.
-    if (!(error instanceof Errors.ZoneSettlementPendingError)) throw error
+    if (!(error instanceof Errors.ZoneSettlementPendingError) || error.settled) throw error
   }
 }
 // [!code hl:end]
@@ -183,7 +183,7 @@ const response = await mppx.rawFetch(url, { headers: { Authorization: credential
 - Concurrent attempts for the same full Challenge share one withdrawal. After settlement, retain and resend the Credential rather than paying again.
 - After a lost send response, the client checks the signed transaction's known hash on the Zone for up to 15 seconds. An unknown outcome blocks another withdrawal for that Challenge. Only pre-submission failures and confirmed reverts permit a fresh attempt.
 - If the withdrawal was sent but the Zone RPC cannot yet provide enough data to derive its tag, retry Credential creation for the same Challenge with the same client. The client retries that read without withdrawing again.
-- Pending state is in memory. Retry before process exit or Challenge expiry. Otherwise, check `senderTag` or every candidate in `senderTags` with the [withdrawal status API](https://docs.tempo.xyz/docs/zones/withdraw#track-the-withdrawal) before paying again.
+- Pending state is in memory. Keep the same client while recovering. After a restart, check `senderTag` or every candidate in `senderTags` with the [withdrawal status API](https://docs.tempo.xyz/docs/zones/withdraw#track-the-withdrawal) before paying again.
 
 ## Constraints
 

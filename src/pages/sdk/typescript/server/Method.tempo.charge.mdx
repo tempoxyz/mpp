@@ -17,7 +17,7 @@ The `charge` intent for the Tempo payment method. Requests a one-time payment fr
 
 Non-zero charges verify on-chain transfers. Zero-amount charges verify a `proof` payload signed by the client's identity key and return a Receipt without broadcasting a transaction.
 
-For push payments (`hash` and Zone Credentials), the primary transfer carries the Challenge-bound attribution memo. Pull (`transaction`) Credentials can pay with a plain transfer or an unrelated memo, but can't use an attribution memo for another realm or Challenge. A server memo requires pull mode.
+For push payments (`hash` and Zone Credentials), the primary transfer carries the Challenge-bound attribution memo. Pull (`transaction`) Credentials can pay with a plain transfer or an unrelated memo, but can't use an attribution memo for another realm or Challenge. If the Challenge specifies `methodDetails.memo`, the primary transfer must match it and the Credential must use pull mode.
 
 Replayed Credentials receive `402` with a fresh Challenge and the `invalid-challenge` problem type. Reconcile an uncertain outcome before creating another Credential.
 
@@ -266,7 +266,7 @@ Account or address that receives payments. Use `recipient` when you only need to
 
 - **Type:** `readonly Address[]`
 
-Accepted transaction fee tokens for sponsored charges. Local sponsors use the SDK's per-chain defaults when omitted; hosted sponsors choose their fee token unless you restrict this list. An empty list throws. Payment `currencies` and fee tokens are independent.
+Accepted transaction fee tokens for sponsored charges. Local sponsors default to OUSD, the chain's default currency (USDC.e on mainnet), then pathUSD. Hosted sponsors choose their fee token unless you restrict this list. An empty list throws. Payment `currencies` and fee tokens are independent.
 
 ### canOffer (optional)
 
@@ -336,7 +336,7 @@ Override the local fee-sponsor policy used when the server co-signs Tempo charge
 
 Sponsored transactions may carry a `keyAuthorization`, so an access key can pay a sponsored charge in the transaction that installs it. `maxGas` and `maxTotalFee` bound the sponsor's cost.
 
-`mppx` resolves the remaining defaults per chain automatically. On mainnet (`4217`), the defaults are `maxFeePerGas: 100_000_000_000n`, `maxGas: 2_000_000n`, `maxPriorityFeePerGas: 10_000_000_000n`, `maxTotalFee: 50_000_000_000_000_000n`, and `maxValidityWindowSeconds: 900`. On Moderato (`42431`), `maxPriorityFeePerGas` increases to `50_000_000_000n` and the other limits stay the same.
+`mppx` resolves the remaining defaults per chain automatically. On mainnet (`4217`), the defaults are `maxFeePerGas: 100_000_000_000n`, `maxGas: 2_000_000n` (`8_000_000n` with inline `keyAuthorization`), `maxPriorityFeePerGas: 10_000_000_000n`, `maxTotalFee: 50_000_000_000_000_000n`, and `maxValidityWindowSeconds: 900`. On Moderato (`42431`), `maxPriorityFeePerGas` increases to `50_000_000_000n` and the other limits stay the same.
 
 The deprecated `maxInFlightReservations` and `maxInFlightTotalFee` properties still work here. Configure them with `sponsorBudget` instead.
 
@@ -371,7 +371,7 @@ Sponsorship preflight:
 
 - **Type:** `Address`
 
-Token used by a local sponsor to pay transaction fees. It must appear in `allowedFeeTokens` when that list is configured. Omit it to select a funded allowed token. Remote fee payers choose their own fee token.
+Token used by a local sponsor to pay transaction fees. It must appear in `allowedFeeTokens` when that list is configured. Omit it to select the first allowed token whose balance covers gas. If no balance can be read, the default list falls back to pathUSD. Remote fee payers choose their own fee token.
 
 ### getClient (optional)
 

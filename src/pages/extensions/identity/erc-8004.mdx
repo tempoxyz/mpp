@@ -54,6 +54,6 @@ const identity = Erc8004.Client.prover({
 
 Pass this prover and the same payment account to your MPP client. The agent ID is `eip155:<chainId>:<registry>:<agentId>`. The prover sends `Agent-Id` and `Agent-Signature`, signing anew for each request and paid retry.
 
-- `verifier` requires the registered wallet's request signature before a Challenge. It supports EOA and ERC-1271 wallet verification.
+- `verifier` requires the registered wallet's request signature before a Challenge. It supports EOA verification while the wallet's root key is active and ERC-1271 verification for configurable wallets. If the wallet configuration can't be read when checking a recovered EOA signature, verification reports `unavailable`.
 - `paymentCheck` can use a Tempo charge transaction or zero-dollar proof signed by that wallet without a separate signature. Hash Credentials, sessions, Zones, other methods, and unpaid requests still require the signature.
 - Use a shared atomic `store` across server instances. Without it, signatures remain reusable for their six-minute validity window. A chain other than the default requires `client` or `rpcUrl`.

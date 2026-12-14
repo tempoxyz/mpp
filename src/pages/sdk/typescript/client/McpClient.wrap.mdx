@@ -18,6 +18,8 @@ Wraps an MCP SDK client with automatic payment handling. When a tool call return
 
 The wrapper retains control of approval and payment retries even when its HTTP transport uses a global mppx fetch polyfill. The polyfill doesn't pay ahead of the wrapper's approval hook.
 
+If a caller-supplied Tempo Credential already broadcast the payment, the wrapper can throw `PaymentOutcomeUnknownError` rather than pay another Challenge. Reconcile the transaction before repeating the tool call.
+
 ## Usage
 
 <Tabs stateKey="account-source">

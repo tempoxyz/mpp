@@ -21,7 +21,7 @@ Register [`tempo.subscription`](/sdk/typescript/server/Method.tempo.subscription
 
 ## Usage
 
-By default, offer OUSD first with USDC.e as the mainnet fallback. `testnet: true` offers OUSD then pathUSD on Moderato.
+By default, offer OUSD first with USDC.e as the mainnet fallback. `testnet: true` offers OUSD then pathUSD on Moderato. Use these builders for ordered offers. The standalone `charge`, `session`, and `subscription` factories from `mppx/tempo/server` each accept one currency and default to the chain's currency (USDC.e on mainnet, pathUSD on Moderato). A standalone `subscription` defaults to Moderato when no chain is configured.
 
 ```ts twoslash
 import { Mppx, Store, tempo } from 'mppx/server'

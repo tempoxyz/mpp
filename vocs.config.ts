@@ -1102,7 +1102,7 @@ export default defineConfig({
                 link: "/sdk/typescript/x402/next",
               },
               {
-                text: "Sign-in with X",
+                text: "Sign in with X (Siwx)",
                 link: "/sdk/typescript/x402/Siwx",
               },
               {

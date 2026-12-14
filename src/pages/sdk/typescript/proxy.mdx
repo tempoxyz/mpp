@@ -350,6 +350,10 @@ The proxy serves an OpenAPI document and an `llms.txt` overview. Both routes inc
 
 The proxy generates both responses when `Proxy.create` runs and caches the OpenAPI response for five minutes. Other paths, including former `/discover*` routes, return `404` unless they match a configured service.
 
+Routes match decoded path segments. A trailing slash doesn't change the selected route, but the proxy keeps it when forwarding the request. Invalid encoded paths return `404`.
+
+The proxy returns upstream redirects rather than following them. It rewrites redirects within the upstream base URL to the proxy mount, preserves cross-origin redirect locations, and removes a same-origin location that can't be served under the mount.
+
 ## Parameters
 
 `Proxy.create` accepts these config fields:
@@ -389,7 +393,7 @@ Custom `fetch` implementation. Defaults to `globalThis.fetch`.
 - **Type:** `number`
 - **Default:** `10 * 1024 * 1024` (10 MiB)
 
-Maximum request body bytes on every route, including free routes and the Node listener. Oversized bodies return `413`. Must be a non-negative safe integer. Paid requests with a Credential are bounded before payment verification; bodies are buffered before upstream forwarding.
+Maximum request body bytes on every route, including free routes and the Node listener. Oversized bodies return `413`. Must be a non-negative safe integer. Paid requests with a Credential are bounded before payment verification; bodies are buffered before upstream forwarding. Without a Credential, the proxy can issue a Challenge without reading the body. If an identity verifier reads the body past the limit first, the proxy returns `413`.
 
 ### onUpstreamError (optional)
 

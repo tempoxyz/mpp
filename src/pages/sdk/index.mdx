@@ -29,7 +29,7 @@ Use [Persona KYC](/sdk/typescript/server/Persona.create) to link a verified wall
 
 The TypeScript SDK also supports [ERC-8004 agent wallets](/extensions/identity/erc-8004), [Poppy Sessions](/extensions/identity/poppy), [Tempo ID](/extensions/identity/tempo-id), and [World ID](/extensions/identity/world-id). Issue your own signed facts with [`Attestation.Issuer.create`](/sdk/typescript/core/Attestation.Issuer.create). Identity attestations do not by themselves prove ownership of the paying wallet; use a payment check when you need that binding.
 
-Accept token addresses or `viem/tokens` definitions through [`Currency`](/sdk/typescript/core/Currency). For existing EVM access policies, [x402 sign-in](/sdk/typescript/x402/Siwx) can grant a verified wallet access without another payment.
+Accept token addresses or `viem/tokens` definitions through [`Currency`](/sdk/typescript/core/Currency). For existing EVM access policies, [`Siwx.prover`](/sdk/typescript/x402/Siwx) tries x402 sign-in for an entitled wallet before paying.
 
 ## Other languages
 

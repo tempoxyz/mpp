@@ -19,7 +19,7 @@ if (!Challenge.isSamePayment(approved, next)) // [!code hl]
   throw new Error('Payment terms changed')
 ```
 
-The comparison ignores `id`, `expires`, issuance-only metadata such as `_mpp_nonce`, and Tempo Session snapshots that change on reissuance. It compares the payment method, intent, realm, and stable request terms.
+The comparison ignores `id`, `expires`, issuance-only metadata such as `_mpp_nonce`, and Tempo Session snapshots that change on reissuance. It compares the method, intent, realm, stable request terms, description, digest, advertised Credential header, and non-issuance metadata. It works with both HTTP and MCP Challenges without serializing them as HTTP headers.
 
 ## Return type
 

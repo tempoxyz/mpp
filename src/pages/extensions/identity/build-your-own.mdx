@@ -51,8 +51,9 @@ Third-party identity protocols implement the `Identity.Verifier` and `Identity.P
 
 - **Verifier:** set `authorization: true` if it reads `Authorization`, and create the server with `requiresAuth: true`. `verify(request)` returns `{ status: 'valid', value }` or a [rejection status](/extensions/identity/how-it-works#statuses) with a `reason` and optional `headers`.
 - **Prover:** `prove(request, context)` returns the proved request for origins in `scope`. `context` has a fresh nonce, a timestamp, and on a paid retry the Challenge.
+- **`paymentRequired`** (optional): returns proof headers to resend an unpaid `402` once without paying. The headers don't carry forward to the paid retry. See [`Siwx.prover`](/sdk/typescript/x402/Siwx) for an example.
 - **`prepare`** (optional): runs on a `402` before the paid retry. Its `requirements` list the 402's `Identity-Required` entries.
-- **`retry`** (optional): returns headers to resend a rejected non-402 request once. Paid attempts are never resent.
+- **`retry`** (optional): returns headers to resend a rejected non-`402` request once. A paid `401` can be resent with the same Credential while its Challenge remains valid.
 - **`headers`** (optional): sensitive request headers stripped on cross-origin redirects. Remove custom proof headers yourself when forwarding upstream.
 
 ```ts twoslash [identity.ts]

@@ -443,6 +443,7 @@ The `test_helpers/shared_payment/granted_tokens` endpoint is for testing. In pro
 | `client` | `StripeJs` | Optional | Stripe.js instance from `@stripe/stripe-js` — forwarded to `createToken` for use with Elements |
 | `createToken` | `(params) => Promise<string>` | Required | Callback that returns an SPT: one you already hold, or one created through a server endpoint |
 | `externalId` | `string` | Optional | Client reference ID included in the Credential payload |
+| `livemode` | `boolean` | Optional | Expected SPT mode; a mismatch stops payment before token creation |
 | `paymentMethod` | `string` | Optional | Default Stripe payment method ID (overridden by `context.paymentMethod`) |
 
 #### `createToken` callback parameters
@@ -456,6 +457,7 @@ The `createToken` callback receives a single object with the following fields:
 | `client` | `StripeJs \| undefined` | Stripe.js instance, if provided to `stripe.charge()` |
 | `currency` | `string` | Three-letter ISO currency code |
 | `expiresAt` | `number` | SPT expiration as a Unix timestamp (seconds) |
+| `livemode` | `boolean \| undefined` | Mode advertised by the server, if present |
 | `metadata` | `Record<string, string>` | Optional metadata from the Challenge |
 | `networkId` | `string \| undefined` | Stripe Business Network profile ID |
 | `paymentMethod` | `string \| undefined` | Stripe payment method ID |

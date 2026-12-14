@@ -15,15 +15,19 @@ import { Tab, Tabs } from 'vocs'
 
 Creates a scoped `fetch` wrapper that handles `402` Payment Required responses without modifying `globalThis.fetch`.
 
-A `402` without a Payment Challenge passes through for another protocol to handle. Request inputs retain their method, headers, and body through payment retries.
+A `402` without a Payment Challenge passes through for another protocol to handle. Request inputs retain their method, headers, and body through payment retries. A single-use `init.body` (a stream or async iterable) can't be resent: the client returns the `402` unpaid. A `Request` with a cloneable body can still be retried.
 
-The wrapper also handles MCP-over-HTTP payment required errors returned as JSON-RPC `-32042` responses, including the first event in an SSE stream.
+The wrapper also handles MCP-over-HTTP payment required errors returned as JSON-RPC `-32042` responses, including the first event in an SSE stream. For JSON-RPC requests, including JSON-only MCP clients, the wrapper checks for a Payment Credential already in the body before paying.
 
 When [`McpClient.wrap`](/sdk/typescript/client/McpClient.wrap) owns a tool call, the fetch wrapper leaves payment handling to that adapter so its approval hook runs before signing.
 
 Payment retries use `redirect: 'manual'`, even when the initial request allows redirects. A `3xx` response returns without forwarding the Credential to another URL and leaves the payment attempt pending because the redirect doesn't confirm payment acceptance.
 
 If a paid retry returns `5xx`, the wrapper returns that response without retrying payment. When a `payment.failed` observer is registered, it receives `PaymentOutcomeUnknownError` with the Challenge, Credential, and a transaction hash when available. A thrown paid retry also reports that error to observers with the original failure as `cause`, while the caller receives the original failure. Reconcile the payment before another attempt. Observed `5xx` bodies are buffered up to 64 KiB or 2 seconds; a cut-off body carries `Mppx-Body-Truncated: true`.
+
+For a charge, a paid `402` carrying `Payment-Receipt` also stops payment. The wrapper returns the `402` and reports the original charge as unknown to any `payment.failed` observer. Reconcile it rather than paying the new Challenge.
+
+An unreadable caller-supplied Payment Credential doesn't trigger a new payment. A paid `HEAD` response has no body, so on `402` the client only resends an existing Credential for its original Challenge; it doesn't create another one. If a Tempo transaction was already broadcast and the result is uncertain, the client can throw `PaymentOutcomeUnknownError` with the hash for reconciliation.
 
 Use [`Fetch.withoutPayment`](/sdk/typescript/client/Fetch.withoutPayment) to disable automatic payments for one request, including through identity wrappers.
 
@@ -176,7 +180,7 @@ Funding hooks run in order before signing. A failure releases the payment author
 
 - **Type:** `Spend.Money | readonly Spend.AssetLimit[]`
 
-Caps each payment in a trusted reference currency or in an asset's atomic units. Unknown assets are refused.
+Caps each payment in a trusted reference currency or in an asset's atomic units. Unknown assets are refused. For a Zone charge, `maxPayment`, `authorize`, and funding checks include the quoted withdrawal fee.
 
 ### methods
 

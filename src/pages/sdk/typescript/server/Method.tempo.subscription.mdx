@@ -16,6 +16,8 @@ Anonymous setup carries an authenticated encrypted key token in the Challenge. A
 
 Composed routes keep their configured dispatch terms across requests, including rejected Credentials. An identity-checked offer can't overlap an unchecked offer, even when one chain is unresolved and could match the other. See [`Mppx.compose`](/sdk/typescript/server/Mppx.compose#behavior).
 
+When reusing an active automatic subscription, the server checks the current authorization of the signing root key. A retired key or unavailable chain read fails verification.
+
 ## Usage
 
 Creates OUSD-first offers with USDC.e as the mainnet fallback, or pathUSD with `testnet: true`. Existing subscriptions retain their authorized currency during reuse and renewal.
@@ -260,7 +262,7 @@ Application-defined identifier for reconciliation.
 
 Overrides the fee-sponsor limits used for subscription activation and renewal transactions.
 
-Sponsored transactions may carry a `keyAuthorization`, so the activation transaction can install the subscription access key. `maxGas` and `maxTotalFee` bound the sponsor's cost.
+Sponsored transactions may carry a `keyAuthorization`, so the activation transaction can install the subscription access key. `maxGas` and `maxTotalFee` bound the sponsor's cost. The default `maxGas` is `8_000_000n` with inline key authorization and `2_000_000n` otherwise.
 
 Sponsored activation and renewal transactions must have at least 15 seconds of remaining validity when signed and submitted.
 

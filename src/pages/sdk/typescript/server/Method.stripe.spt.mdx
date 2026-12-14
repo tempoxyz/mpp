@@ -7,6 +7,8 @@ imageDescription: "Accept Stripe Shared Payment Tokens"
 
 Creates the Stripe `charge` method for one-time payments with Shared Payment Tokens (SPTs).
 
+A replayed or still-processing PaymentIntent returns an `invalid-challenge` Problem Detail. Reconcile the original payment before starting another one.
+
 ## Usage
 
 ```ts twoslash [server.ts]
