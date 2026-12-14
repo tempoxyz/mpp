@@ -91,7 +91,39 @@ Use `mppx inspect` to check one paid endpoint without a wallet. It sends an unpa
 $ npx mppx inspect https://mpp.dev/api/ping/paid --json
 ```
 
-Use `--json` for a redacted report without prompts. In a terminal without `--json`, press Enter to stop after the first request. A failed check exits with code `1`.
+Use `--json` for a redacted report without prompts. Check `outcome` and `code` before reading `offers`. Missing input and failed checks exit with code `1`.
+
+### Inspect offers in the terminal
+
+The terminal lists accepted currencies together when the other Tempo charge terms match. JSON lists each offer separately. Press Enter to decline a follow-up probe.
+
+```bash [test.sh]
+$ npx mppx inspect https://mpp.dev/api/ping/paid --details
+$ npx mppx inspect https://mpp.dev/api/ping/paid --code
+```
+
+- `--details` shows each offer separately with its exact expiration and Credential header name.
+- `--code` prints an unpaid Node.js request after the inspector decodes a Challenge. Set `URL` to the full endpoint URL and, for a POST, `BODY` to the JSON body. With `--json`, read the example from `snippet`.
+
+### Find missing inputs
+
+```bash [test.sh]
+$ npx mppx inspect http://localhost:3000/search --openapi --json
+```
+
+For example, if a search endpoint requires `q`, the JSON report can include these fields:
+
+```json
+{
+  "code": "missing_query_parameter",
+  "outcome": "needs_input",
+  "parameter": "q"
+}
+```
+
+If a `400` or `422` response doesn't identify missing inputs, `--openapi` checks `/openapi.json` on the same origin for required query parameters. For `404` or `405`, it checks which HTTP methods the exact path supports.
+
+If one query parameter is missing and the inspector has an example value, it can prompt you to retry the unpaid GET once. Press Enter to skip the retry. `--json` never retries with example values.
 
 ### Test your own endpoint
 

@@ -106,7 +106,7 @@ Call `mppx.createCredential(response)` again with the original `402` response an
 
 ### FacilitatorResponseError
 
-An x402 facilitator returned a non-`2xx` response or malformed success body from `verify`, `settle`, or `supported`. Inspect `path`, `status`, and the truncated `body` on the server. Failed verification and settlement result bodies remain normal results rather than throwing this error.
+An x402 facilitator returned a non-`2xx` response or malformed success body from `verify`, `settle`, or `supported`. Inspect `path`, `status`, and the truncated `body` on the server. Failed verification and settlement result bodies remain normal results rather than throwing this error. The buyer’s `402` includes a reason code or a generic message, not the facilitator’s free-form error text.
 
 ### Configurable account errors
 
