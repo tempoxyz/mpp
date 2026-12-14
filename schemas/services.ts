@@ -11338,6 +11338,49 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Holosol SuperRPC ─────────────────────────────────────────────────
+  {
+    id: "holosol",
+    name: "Holosol SuperRPC",
+    owners: [{ id: 22843601, login: "staccDOTsol" }],
+    url: "https://holosol.xyz",
+    serviceUrl: "https://holosol.xyz",
+    description:
+      "Zero-signup 14-chain Solana and EVM JSON-RPC, WebSocket, and Yellowstone gRPC gateway with 100x+ auto-chunked batching (10k getMultipleAccounts, 500k eth_getLogs). Purchase a reusable prepaid RPC session key (/s/<token>, 365-day sliding TTL) via Tempo USDC.e, Base USDC, or Stripe SPT.",
+    categories: ["blockchain", "data"],
+    integration: "first-party",
+    tags: ["solana", "evm", "rpc", "multichain", "prepaid-token", "mcp"],
+    status: "active",
+    docs: {
+      homepage: "https://holosol.xyz/pricing",
+      llmsTxt: "https://holosol.xyz/llms.txt",
+      apiReference: "https://holosol.xyz/openapi.json",
+    },
+    provider: { name: "Holosol", url: "https://holosol.xyz" },
+    realm: "holosol.xyz",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT, STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          body: { pack: "try" },
+        },
+        route: "POST /api/mpp/pack",
+        desc: 'Purchase a prepaid multi-chain Holosol RPC session key (/s/<token> for Solana and /s/<token>/evm/<chain> across 13 EVM chains, 365-day sliding TTL). Body: {"pack":"try"|"starter"|"pro"|"scale"}.',
+        dynamic: true,
+        amountHint:
+          "$1 Try (20k cr), $9 Starter (180k cr), $29 Pro (580k cr), $99 Scale (1.98M cr)",
+        unitType: "pack",
+      },
+      {
+        route: "GET /pricing",
+        desc: "Fetch live dynamic credit rates, prepaid RPC pack catalog, and supported Solana + 13 EVM chains.",
+        amount: "0",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
