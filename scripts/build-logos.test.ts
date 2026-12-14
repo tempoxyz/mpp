@@ -1,6 +1,7 @@
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { crc32, deflateSync } from "node:zlib";
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
 import { services } from "../schemas/services.ts";
@@ -87,7 +88,25 @@ describe("listing icons", () => {
         writeFileSync(path, png);
         expect(await listingIcon(path)).toEqual(png);
       }
+      const png = await image(128, 128).png().toBuffer();
+      const text = Buffer.concat([
+        Buffer.from("note\0\0"),
+        deflateSync("example"),
+      ]);
+      const chunk = Buffer.alloc(12 + text.length);
+      chunk.writeUInt32BE(text.length);
+      chunk.write("zTXt", 4);
+      text.copy(chunk, 8);
+      chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4);
+      // Insert after the fixed-size IHDR chunk.
+      writeFileSync(
+        path,
+        Buffer.concat([png.subarray(0, 33), chunk, png.subarray(33)]),
+      );
+      expect(await listingIcon(path)).toEqual(png);
       for (const invalid of [
+        png.subarray(0, -1),
+        png.subarray(0, 25),
         await image(95, 95).png().toBuffer(),
         await image(128, 256).png().toBuffer(),
         await image(1025, 1025).png().toBuffer(),
