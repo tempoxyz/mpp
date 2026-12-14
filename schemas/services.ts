@@ -11376,7 +11376,6 @@ export const services: ServiceDef[] = [
       {
         route: "GET /pricing",
         desc: "Fetch live dynamic credit rates, prepaid RPC pack catalog, and supported Solana + 13 EVM chains.",
-        amount: "0",
         unitType: "request",
       },
     ],
