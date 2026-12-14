@@ -18,6 +18,8 @@ const payment = Mppx.create({
 })
 ```
 
+Pass route amounts as decimal strings without currency symbols. For example, use `amount: '0.01'`, not `amount: '$0.01'`.
+
 ### With multiple methods for one intent
 
 Register multiple methods with the same intent, then use the intent shorthand. `mppx.charge()` configures every matching charge method and implicitly composes them into one handler.
