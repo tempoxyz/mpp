@@ -2,8 +2,9 @@
  * Builds small, static service logos for the services UI.
  *
  * Each service's logo comes from the first source that has it:
- *   1. a hand-curated `public/icons/<id>.svg`
- *   2. the logo.dev copy `scripts/sync-logos.ts` keeps in the public
+ *   1. a listing icon in `schemas/icons/<id>.png`
+ *   2. a hand-curated `public/icons/<id>.svg`
+ *   3. the logo.dev copy `scripts/sync-logos.ts` keeps in the public
  *      Vercel Blob store (`LOGO_BLOB_BASE_URL` overrides it)
  *
  * and is rasterized to a 96x96 WebP at `public/services/logos/<id>.<hash>.webp`:
@@ -20,6 +21,7 @@
 import { createHash } from "node:crypto";
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   rmSync,
@@ -52,7 +54,24 @@ async function fetchBytes(url: string): Promise<Buffer | null> {
   return Buffer.from(await res.arrayBuffer());
 }
 
+/** Read a listing icon without publishing the original file. */
+export async function listingIcon(path: string): Promise<Buffer> {
+  const file = lstatSync(path);
+  if (!file.isFile() || file.size > 256 * 1024)
+    throw new Error(`${path}: expected a regular PNG file up to 256 KiB`);
+  const source = readFileSync(path);
+  const image = sharp(source, { limitInputPixels: 1024 ** 2 });
+  const { format, height, width } = await image.metadata();
+  if (format !== "png" || width !== height || width < LOGO_SIZE || width > 1024)
+    throw new Error(
+      `${path}: expected a square PNG, ${LOGO_SIZE}–1024 px per side`,
+    );
+  return source;
+}
+
 async function sourceFor(id: string): Promise<Buffer | null> {
+  const listing = join(ROOT, "schemas/icons", `${id}.png`);
+  if (existsSync(listing)) return listingIcon(listing);
   const curated = join(ICONS_DIR, `${id}.svg`);
   if (existsSync(curated)) return readFileSync(curated);
   // Same order as /api/icon: a synced logo, then sync's letter placeholder.
