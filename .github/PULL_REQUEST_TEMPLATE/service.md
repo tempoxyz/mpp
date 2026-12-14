@@ -7,7 +7,7 @@
 - **Provider URL:**
 - **OpenAPI or API reference URL:**
 
-**Directory logo (optional):** Add `schemas/icons/<service-id>.png` to this PR. Match the `id` in `schemas/services.ts`. Use a square PNG (96–1024 px per side, up to 256 KiB). No hosted image URL needed. Icon changes require review. Run `pnpm vitest run scripts/build-logos.test.ts` to check it.
+**Directory logo (optional):** Add `schemas/icons/<service-id>.png` to this PR. Match the `id` in `schemas/services.ts`. Use a square PNG (96–1024 px per side, up to 256 KiB). No hosted image URL needed. Adding or replacing an icon requires review. When removing a listing, delete its icon in the same PR. Run `pnpm vitest run scripts/build-logos.test.ts` to check it.
 
 ## Summary
 

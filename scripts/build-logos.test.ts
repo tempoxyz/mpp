@@ -67,7 +67,7 @@ describe("listing icons", () => {
       if (name === ".gitkeep") continue;
       expect(
         names.has(name),
-        `Use schemas/icons/<service-id>.png, got ${name}`,
+        `No matching listing for schemas/icons/${name}. Use <service-id>.png or delete the icon when removing a listing.`,
       ).toBe(true);
       const source = await listingIcon(join(directory, name));
       await rasterize(source);
