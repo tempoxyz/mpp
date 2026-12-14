@@ -1541,7 +1541,8 @@ export const services: ServiceDef[] = [
           path: "/api/agent/v1/mailboxes/example/emails/example/forward",
           body: {},
         },
-        route: "POST /api/agent/v1/mailboxes/:mailboxId/emails/:emailId/forward",
+        route:
+          "POST /api/agent/v1/mailboxes/:mailboxId/emails/:emailId/forward",
         desc: "Forward an email from an agent inbox",
         amount: "10000",
         unitType: "request",
