@@ -6770,15 +6770,15 @@ export const services: ServiceDef[] = [
     ],
   },
 
-  // ── Telnyx Inference ──────────────────────────────────────────────────
+  // ── Telnyx AI and Audio ───────────────────────────────────────────────
   {
-    id: "telnyx-inference",
-    name: "Telnyx Inference",
+    id: "telnyx-ai-audio",
+    name: "Telnyx AI and Audio",
     owners: [{ id: 211950534, login: "aisling404" }],
     url: "https://telnyx.com",
     serviceUrl: "https://x402.telnyx.com",
     description:
-      "Telnyx Inference with no account or API key: OpenAI-compatible chat completions on 22 open models (Kimi, GLM, DeepSeek, Qwen, Llama, gpt-oss, MiniMax, Gemma), text-to-speech and speech-to-text. One charge per request at Telnyx list rates, no markup.",
+      "Pay-per-request Telnyx AI and audio with no account or API key: OpenAI-compatible chat completions on 22 open models (Kimi, GLM, DeepSeek, Qwen, Llama, gpt-oss, MiniMax, Gemma), text-to-speech and speech-to-text. One charge per request at Telnyx list rates, no markup.",
     icon: "https://x402.telnyx.com/favicon.ico",
     categories: ["ai", "media"],
     integration: "first-party",
