@@ -970,7 +970,7 @@ const mppx = Mppx.create({
 - **Type:** `boolean`
 - **Default:** `false`
 
-Refuses to send a Payment Credential to a non-HTTPS, non-loopback origin.
+Refuses to send a Payment Credential to a non-HTTPS, non-loopback origin. With `requireHttps: true`, `prepareRequest` also rejects plain HTTP URLs and redirects outside loopback before sending the unpaid request to that destination.
 
 ### tokens (optional)
 

@@ -36,6 +36,12 @@ const client = Mppx.create({
 
 The callback creates one spend request from the Challenge amount, currency, expiration, and Stripe Business Network profile. Retries of the same Challenge reuse that request. It polls until the user approves, declines, or the request expires.
 
+### Use an existing spend request
+
+On [mppx main](https://github.com/wevm/mppx/pull/1514) (not in `0.22.17`), pass `spendRequestId` and `link` to reuse a request. Omit `context`, `create`, `paymentMethod` and `test`. Link doesn't request approval again. The callback polls pending requests and checks the token type, amount, currency and Business Network profile against the Challenge.
+
+If approval precedes token availability, the callback retries the token read up to seven times before the Challenge expires.
+
 ## Return type
 
 ```ts
@@ -49,6 +55,12 @@ type ReturnType = (terms: StripeChargeTerms) => Promise<string>
 - **Type:** `string | ((terms: Terms) => MaybePromise<string>)`
 
 Describes what the user is buying and why. It must contain at least 100 characters and use facts your application checked, not untrusted Challenge text alone.
+
+### create (optional)
+
+- **Type:** `{ approve?: boolean; request_approval?: boolean; use_approval_policy?: boolean }`
+
+On `main`, set approval options for a new request. With `request_approval`, the callback uses the approval URL from creation when available.
 
 ### link
 
@@ -66,7 +78,7 @@ Handles an additional user step such as 3-D Secure. Defaults to sending the acti
 
 - **Type:** `(parameters: { approvalUrl: string; spendRequestId: string }) => MaybePromise<void>`
 
-Sends the Link approval URL to the user.
+Sends the Link approval URL to the user. Optional with `spendRequestId` on `main`.
 
 ### paymentMethod (optional)
 
@@ -80,6 +92,12 @@ Link payment method to use. Defaults to the user's default payment method.
 - **Default:** `2000`
 
 Milliseconds between approval-status checks.
+
+### spendRequestId (optional)
+
+- **Type:** `string`
+
+On `main`, identifies an [existing spend request](#use-an-existing-spend-request) instead of creating one.
 
 ### test (optional)
 

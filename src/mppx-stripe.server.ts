@@ -1,7 +1,6 @@
 import { Mppx, stripe } from "mppx/server";
+import { realm } from "./mppx-realm.server";
 import { mppxSecretKey } from "./mppx-secret.server";
-
-const realm = process.env.REALM ?? "mpp.tempo.xyz";
 
 export const stripeMppx = Mppx.create({
   methods: [
