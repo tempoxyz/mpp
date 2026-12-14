@@ -5818,6 +5818,38 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // Handlevo
+  {
+    id: "handlevo",
+    name: "Handlevo US Home Labor Comparisons",
+    owners: [{ id: 149226576, login: "infocubatv" }],
+    url: "https://handlevo.com",
+    serviceUrl: "https://handlevo.com",
+    description:
+      "Compare preliminary labor costs for the same home service across 2–5 US ZIP codes. Check coverage for free before purchasing a pack of 100 comparisons. Materials excluded.",
+    icon: "https://handlevo.com/assets/icon.png",
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["home-services", "labor-costs", "estimates", "zip-codes"],
+    docs: {
+      homepage: "https://handlevo.com/api/quotes/commercial",
+      llmsTxt: "https://handlevo.com/llms.txt",
+      apiReference: "https://handlevo.com/openapi.json",
+    },
+    provider: { name: "Handlevo", url: "https://handlevo.com" },
+    realm: "handlevo.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /api/quotes/commercial/mpp",
+        desc: "Buy 100 prepaid ZIP comparisons, one-time purchase",
+        amount: "500",
+        healthCheck: { body: { credits: 100, amountCents: 500 } },
+      },
+    ],
+  },
+
   // ── Hunter ───────────────────────────────────────────────────────────
   {
     id: "hunter",
