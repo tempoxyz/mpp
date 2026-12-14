@@ -226,7 +226,7 @@ Built-in service presets (`openai`, `anthropic`, `stripe`) handle upstream auth 
 
 ## Recover interrupted delivery
 
-`Proxy.create` limits request bodies to 10 MiB on paid and free routes; set `maxRequestBodySize` when an upstream needs a different limit. Enable `replay` with a shared atomic store to let buyers collect a paid response using the same Credential and exact request after a connection loss.
+`Proxy.create` limits request bodies to 10 MiB on paid and free routes; set `maxRequestBodySize` when an upstream needs a different limit. The proxy doesn't follow upstream redirects. Internal redirects within the service's base URL point back to the proxy mount. Enable `replay` with a shared atomic store to let buyers collect a paid response using the same Credential and exact request after a connection loss.
 
 For non-idempotent upstream operations, set `replay.maxAttempts: 1`: the default of three attempts can execute a failed operation again without charging again. In-progress retries return `202`; streamed or oversized responses aren't retained and later return `410`. See [paid-response recovery](/sdk/typescript/proxy#recover-a-paid-response) for configuration and limits.
 

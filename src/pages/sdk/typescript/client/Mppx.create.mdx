@@ -21,7 +21,7 @@ Creates a client-side payment handler. Returns a payment handler with a `fetch` 
 
 Credential-bearing retries use `redirect: 'manual'`. Redirect responses return without forwarding the Credential and leave payment acceptance pending, as with [`Fetch.from`](/sdk/typescript/client/Fetch.from).
 
-When a paid retry returns `5xx`, `onPaymentFailed` receives `PaymentOutcomeUnknownError` with the Challenge, serialized Credential, and a transaction hash when the method can derive one. The response still returns to the caller. If the paid request throws, the hook receives the same error with the original failure as `cause`, and the original failure is thrown to the caller. Reconcile the payment before sending another Credential.
+When a paid retry returns `5xx`, `onPaymentFailed` receives `PaymentOutcomeUnknownError` with the Challenge, serialized Credential, and a transaction hash when the method can derive one. The response still returns to the caller. If the paid request throws, the hook receives the same error with the original failure as `cause`, and the original failure is thrown to the caller. A `402` with a `Payment-Receipt` in response to a charge also stops automatic payment and reports an unknown outcome. Reconcile the original payment before sending another Credential.
 
 ## Usage
 
@@ -534,7 +534,7 @@ Mppx.create({
 
 - **Type:** `Spend.Authorize`
 
-Runs after `maxPayment` and before funders and signing. Throw to refuse payment, or return `{ commit, release }` to track settlement. Pass a `Budget.create({ total })` result to cap total spend.
+Runs after `maxPayment` and before funders and signing. Throw to refuse payment, or return `{ commit, release }` to track settlement. Pass a `Budget.create({ total })` result to cap total spend. For Zone charges, authorization and funding include the quoted withdrawal fee.
 
 ### fetch (optional)
 
@@ -599,14 +599,16 @@ Identity provers applied to the initial HTTP request and the paid retry, for ori
 ```ts
 type Prover = {
   headers?: readonly string[] // sensitive request headers it writes
+  paymentRequired?: (response: Response, context: { request: Request }) => MaybePromise<HeadersInit | undefined>
   prepare?: (response: Response, context: { challenge: Challenge; requirements: readonly Requirement[] }) => MaybePromise<void>
   prove: (request: Request, context: { challenge?: Challenge; created: number; nonce: string }) => MaybePromise<Request>
-  retry?: (response: Response, context: { request: Request }) => MaybePromise<HeadersInit | false | undefined>
+  retry?: (response: Response, context: { request: Request }) => MaybePromise<HeadersInit | boolean | undefined>
   scope: readonly string[] | '*'
 }
 ```
 
 - **`headers`:** stripped on a cross-origin redirect, like [`Identity.Headers.request`](/sdk/typescript/core/Identity.Headers).
+- **`paymentRequired`:** inspects a `402` to an unpaid HTTP attempt. Return proof headers to resend once without paying, or `undefined` to continue normally. The headers are set before every in-scope prover runs and are not carried into the paid retry. Payment Credential headers are ignored. Paid attempts and one-shot streamed uploads skip this hook. See [`Siwx.prover`](/sdk/typescript/x402/Siwx).
 - **`prepare`:** runs on a `402` before the paid retry, with the selected Challenge and the identities its `Identity-Required` header lists (experimental). `prove` receives the same Challenge on the paid retry.
 - **`retry`:** inspects a rejected non-`402` response to an unpaid attempt, with the request that got it. Return headers to resend the request once with; every prover proves it again, and the paid retry carries them too. Payment credential headers are ignored. After a paid `401`, a prover can refresh identity and resend once with the same Payment Credential while the Challenge remains valid. A `403` or response with a Receipt is never resent. Returning `true` is deprecated—return `{}`.
 

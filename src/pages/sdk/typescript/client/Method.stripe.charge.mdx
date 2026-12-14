@@ -29,6 +29,7 @@ Mppx.create({
         })
         return (await res.json()).spt
       },
+      livemode: false, // Match the test-mode Stripe key used by /api/create-spt.
     }),
     // [!code focus:end]
   ],
@@ -79,6 +80,7 @@ The callback receives:
 | `client` | `StripeJs \| undefined` | Stripe.js instance, if provided |
 | `currency` | `string` | Three-letter ISO currency code |
 | `expiresAt` | `number` | SPT expiration as a Unix timestamp (seconds) |
+| `livemode` | `boolean \| undefined` | Mode advertised by the server, if present. |
 | `metadata` | `Record<string, string>` | Optional metadata from the Challenge |
 | `networkId` | `string \| undefined` | Stripe Business Network profile ID |
 | `paymentMethod` | `string \| undefined` | Stripe payment method ID |
@@ -88,6 +90,12 @@ The callback receives:
 - **Type:** `string`
 
 Client reference ID included in the Credential payload.
+
+### livemode (optional)
+
+- **Type:** `boolean`
+
+Set `false` for a test-mode SPT or `true` for a live-mode SPT. If the Challenge declares a different mode, the client rejects it before calling `createToken`. When omitted, the client doesn't filter by mode.
 
 ### paymentMethod (optional)
 

@@ -27,6 +27,8 @@ console.log(budget.remaining())
 
 Reservations are synchronous, so concurrent requests share the same cap. `mppx` commits a reservation when it creates a Credential and releases it if funding or Credential creation fails. A request that times out after Credential creation counts as spent; reconcile its payment before retrying.
 
+For Zone charges, the reservation includes the quoted withdrawal fee. `mppx` counts the withdrawal as soon as funds may have moved, even if waiting for settlement is interrupted. Resuming the same withdrawal doesn't reserve or spend again. If the actual fee is lower, `Budget` commits only the charge plus that fee.
+
 Use an asset total to cap one token in atomic units:
 
 ```ts

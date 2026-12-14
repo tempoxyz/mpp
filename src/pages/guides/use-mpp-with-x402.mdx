@@ -257,31 +257,30 @@ export async function handler(request: Request) {
 
 Use a fixed public `origin` and a shared atomic `store` in production. `Store.memory()` only covers one process. Proofs are single-use, including when `grant` declines; composed offers sharing a backend must share the same store object. Without a viem `client`, verification accepts EOA signatures only; provide a client on the offer's chain for smart-wallet signatures.
 
-Wrap the underlying fetch so the client tries SIWX before payment:
+Add `Siwx.prover` to the payment client's `identity` list to try a signed wallet proof before paying:
 
 ```ts twoslash [client.ts]
-import { Fetch, evm } from 'mppx/client'
+import { Mppx, evm } from 'mppx/client'
 import { Siwx } from 'mppx/x402'
 import { privateKeyToAccount } from 'viem/accounts'
 
 const account = privateKeyToAccount(
   '0x0123456789012345678901234567890123456789012345678901234567890123',
 )
-const fetch = Fetch.from({
-  // [!code hl:start]
-  fetch: Siwx.wrapFetch(globalThis.fetch, { account }),
-  // [!code hl:end]
+const mppx = Mppx.create({
+  identity: [Siwx.prover({ account, scope: ['https://api.example.com'] })], // [!code hl]
   methods: [evm.charge({
     account,
     currencies: [evm.assets.baseSepolia.USDC],
     maxAmount: '1.00',
   })],
+  polyfill: false,
 })
-console.log((await fetch('https://api.example.com/report')).status)
+console.log((await mppx.fetch('https://api.example.com/report')).status)
 // @log: 200
 ```
 
-The wrapper retries one unpaid `402` with a signed proof. If the wallet isn't entitled and the server still returns `402`, the outer payment client pays as usual. It doesn't retry streamed uploads, redirected responses, existing payments, or single-use DPoP and HTTP message signatures. See [`Siwx`](/sdk/typescript/x402/Siwx) for the complete API and retry rules.
+The prover retries one unpaid `402` with a signed proof. Other configured identity provers sign the resend again. If the wallet isn't entitled and the server still returns `402`, the client pays that Challenge without carrying the SIWX proof forward. See [`Siwx.prover`](/sdk/typescript/x402/Siwx) for options and retry rules.
 
 ### Configure token metadata
 

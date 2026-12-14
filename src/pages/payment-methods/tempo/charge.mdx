@@ -19,7 +19,7 @@ The Tempo implementation of the [charge](/intents/charge) intent.
 
 For non-zero charges, the client signs a TIP-20 `transfer` transaction, the server broadcasts it to Tempo, and settlement completes in ~500ms with deterministic finality.
 
-The client adds a Challenge-bound attribution memo to the primary transfer, and the server verifies it. Custom top-level memos aren't supported. Split transfers can still include their own memos, but every MPP attribution memo on a matched transfer must bind to the same Challenge and realm.
+The client adds a Challenge-bound attribution memo to the primary transfer, and the server verifies it. The SDK's handler doesn't take a custom top-level memo. When interoperating with a Challenge that specifies `methodDetails.memo`, use pull mode: the primary transfer must match that memo. Split transfers can still include their own memos, but every MPP attribution memo on a matched transfer must bind to the same Challenge and realm.
 
 For zero-amount identity flows, the client sends a `proof` Credential payload instead of a real transaction. The server verifies the signed proof message against the client's `source` identity and returns a Receipt without broadcasting anything on-chain.
 
@@ -114,7 +114,7 @@ The client uses the canonical swapper for supported single-recipient charges whe
 
 ### Zero-dollar auth
 
-Set `amount: "0"` to issue an identity-only Challenge. The client returns a `proof` payload instead of `transaction` or `hash`, and the server verifies the signature against the `source` DID. See [Payer identity](/guides/payer-identity) for patterns.
+Set `amount: "0"` to issue an identity-only Challenge. The client returns a `proof` payload instead of `transaction` or `hash`, and the server verifies the signature against the `source` DID. A Tempo access key can prove control before its on-chain registration if it includes a valid authorization for the chain. See [Payer identity](/guides/payer-identity) for patterns.
 
 ```ts twoslash
 import { Mppx, tempo } from "mppx/server";
@@ -174,7 +174,7 @@ const mppx = Mppx.create({
 });
 ```
 
-The client sends a `zone` Credential naming the withdrawal by its `senderTag` and the Tempo transaction that settled it. The server checks that the portal paid the recipient the exact amount with a Challenge-bound memo, then claims the `senderTag` against replay. Use its `zone` Credential to redeem the portal payout. Upstream `main` additionally rejects an ordinary transaction-hash Credential for that payout; this check is unreleased after `mppx` 0.20.1. Zone Credentials need push mode and don't support `splits`. Set `zones: true` to accept any Zone on the Challenge's chain. See the [private payments guide](/guides/private-payments) for the privacy model and a full walkthrough.
+The client sends a `zone` Credential naming the withdrawal by its `senderTag` and the Tempo transaction that settled it. The server checks that the portal paid the recipient the exact amount with a Challenge-bound memo, then claims the `senderTag` against replay. Redeem the portal payout with its `zone` Credential, not a transaction-hash Credential. Zone Credentials need push mode and don't support `splits`. Set `zones: true` to accept any Zone on the Challenge's chain. See the [private payments guide](/guides/private-payments) for the privacy model and a full walkthrough.
 
 ### Payment links
 
@@ -500,7 +500,7 @@ Mppx.create({
 });
 ```
 
-If the withdrawal doesn't settle within `zone.settlementTimeoutMs`, the client throws `Errors.ZoneSettlementPendingError`. Inspect `senderTags` for candidate withdrawal identifiers; `senderTag` is set only when exactly one remains. The client recovers even when the Zone RPC omits withdrawal events. Create the Credential again from the same `402` response to resume waiting without withdrawing again—a repeated request gets a new Challenge and pays again. See [handle slow settlement](/guides/private-payments#handle-slow-settlement).
+If the withdrawal doesn't settle within `zone.settlementTimeoutMs`, the client throws `Errors.ZoneSettlementPendingError`. Inspect `senderTags` for candidate withdrawal identifiers; `senderTag` is set only when exactly one remains. The client recovers even when the Zone RPC omits withdrawal events. Create the Credential again from the same `402` response to resume waiting without withdrawing again. A replacement offer for the same payment doesn't trigger another withdrawal while the first is unresolved. See [handle slow settlement](/guides/private-payments#handle-slow-settlement).
 
 ## Specification
 

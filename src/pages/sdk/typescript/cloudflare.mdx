@@ -192,7 +192,7 @@ Extends [Store.DurableObjectStore](/sdk/typescript/core/Store.DurableObjectStore
 
 - **Collectible amount:** `max(min(spent, highestVoucher.cumulativeAmount, deposit), settledOnChain)`. `spent` is committed charges; `settledOnChain` is collected funds. A voucher above spend can recover only that spend through a bounded close.
 - **Immediate queue:** collectible amount minus `settledOnChain` reaches `max(deposit / 10, minUnsettledAmount, 1)` raw token units; `deposit` is reserved funds.
-- **Idle queue:** below-threshold funds wait for `staleAfterMs` without writes. Finalized channels and channels with nothing collectible never queue.
+- **Idle queue:** below-threshold funds wait for `staleAfterMs` without an increase in collectible funds. Updates that leave collectible funds unchanged don't restart the timer. Finalized channels and channels with nothing collectible never queue.
 - **Delivery:** alarms send `{ channelId }` outside storage transactions. Failed sends retry after `retryMs` without consuming an attempt; missing bindings throw for Cloudflare to report/retry.
 - **Watchdog:** double resend delays; stop after settlement `maxAttempts` successful sends without on-chain progress (default `6`, distinct from storage's `32` compare-and-swap attempts). Configure queue retries and monitoring too.
 - **Reset:** more collected funds reset the count. A new payer close request or threshold-sized voucher increase resets it and queues immediately. Expiring a server close marker alone does not reset attempts.

@@ -48,7 +48,7 @@ Explicit Personal Agent client metadata URLs to accept. Only these URLs are fetc
 
 - **Type:** `typeof globalThis.fetch`
 
-Defaults to `globalThis.fetch`. Metadata and JWKS calls use a `5000`-millisecond timeout and don’t follow redirects.
+Defaults to `globalThis.fetch`. Metadata and JWKS calls use a `5000`-millisecond timeout, don't follow redirects, and don't trigger automatic payments. If you supply a fetch wrapper, pass request options through.
 
 ### maxAge (optional)
 

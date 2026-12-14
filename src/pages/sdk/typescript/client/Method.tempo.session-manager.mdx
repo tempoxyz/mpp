@@ -701,7 +701,7 @@ Refuses Session management and paid requests to non-HTTPS, non-loopback origins.
 
 - **Type:** `string`
 
-Preferred automatic top-up size in human-readable units. When omitted, `mppx` uses a bounded server `suggestedDeposit`, then the exact shortfall.
+Preferred automatic top-up size in human-readable units. When omitted, `mppx` uses a bounded server `suggestedDeposit`, then the exact shortfall. The client confirms any higher reported deposit on chain before relying on it for a top-up. It restores cumulative authorization from a verified signed voucher, not an unsigned server spend total.
 
 ### trustedTempoProofRealms (optional)
 

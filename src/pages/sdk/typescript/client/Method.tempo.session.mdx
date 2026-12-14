@@ -276,7 +276,7 @@ Maximum per-unit price in raw base units. Requires `currencies`. Checked alongsi
 
 - **Type:** `string`
 
-Maximum deposit in human-readable units. Caps server-suggested channel opens and automatic top-ups. Uses the matched token’s decimals, otherwise configured `decimals` or `6`.
+Maximum deposit in human-readable units. Caps server-suggested channel opens, automatic top-ups, and cumulative vouchers signed for HTTP retries. Uses the matched token’s decimals, otherwise configured `decimals` or `6`.
 
 ### onChannelUpdate (optional)
 
@@ -300,7 +300,7 @@ Selects the account that signs this session Credential after the Challenge is kn
 
 - **Type:** `string`
 
-Preferred automatic top-up size in human-readable units. When omitted, `mppx` uses a bounded server `suggestedDeposit`, then the exact shortfall.
+Preferred automatic top-up size in human-readable units. When omitted, `mppx` uses a bounded server `suggestedDeposit`, then the exact shortfall. The client confirms any higher reported deposit on chain before relying on it for a top-up. It restores cumulative authorization from a verified signed voucher, not an unsigned server spend total.
 
 ## Credential context
 
