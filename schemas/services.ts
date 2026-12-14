@@ -11338,6 +11338,61 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  {
+    id: "cra-check",
+    name: "CRA Rule Check & Receipt Slip",
+    owners: [{ id: 363453824, login: "LaMaschinerie" }],
+    url: "https://www.la-maschinerie.de",
+    serviceUrl: "https://cra-check.la-maschinerie.de",
+    description:
+      "Two deterministic, rule-based checks for agents, no AI model in the loop. POST /check runs a pre-check for the EU Cyber Resilience Act (Regulation (EU) 2024/2847): scope, product class and findings with article citations, plus the full decision trace. POST /slip issues a receipt slip for an action that says exactly one of requested, refused, evidenced (supplied evidence matches its SHA-256) or unknown; it executes nothing, a new payment address is always refused. Same input gives the same output. Not legal advice.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: [
+      "compliance",
+      "cyber-resilience-act",
+      "eu-regulation",
+      "security",
+      "receipt",
+      "evidence",
+      "agent-guardrails",
+      "deterministic",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://cra-check.la-maschinerie.de/llms.txt",
+      llmsTxt: "https://cra-check.la-maschinerie.de/llms.txt",
+      apiReference: "https://cra-check.la-maschinerie.de/openapi.json",
+    },
+    provider: { name: "La Maschinerie", url: "https://www.la-maschinerie.de" },
+    realm: "cra-check.la-maschinerie.de",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          body: { rulePack: "classification", answers: {} },
+        },
+        route: "POST /check",
+        desc: "EU Cyber Resilience Act pre-check: scope, product class, findings with article citations, decision trace",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: { action: { type: "change" } },
+        },
+        route: "POST /slip",
+        desc: "Receipt slip for an action: requested, refused, evidenced or unknown",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /rulepacks",
+        desc: "Rule packs, questions and allowed answers (free)",
+      },
+    ],
+  },
 ];
 
 export {
