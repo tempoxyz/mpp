@@ -355,13 +355,25 @@ Register your service on [MPPScan](https://mppscan.com) or the [MPP Services dir
 
 ## Testing your server
 
-After your server is running, test it with the `mppx` CLI:
+Start with one paid route. Replace the URL with your endpoint, or try the [paid ping demo](https://mpp.dev/api/ping/paid):
+
+```bash [test.sh]
+$ npx mppx inspect https://mpp.dev/api/ping/paid --json
+```
+
+Look for `402`, the price and payment method you configured, and `"payment": "not attempted"`. If the inspector reports an error, follow its suggested fix and run the command again.
+
+On your own development server, [test invalid Credentials](/sdk/typescript/cli#inspect-command) without paying:
+
+```bash [test.sh]
+$ npx mppx inspect http://localhost:3000/resource --failures
+```
+
+For discovery and an end-to-end payment, run [`mppx validate`](/sdk/typescript/cli#validate-command) against your test server. On mainnet, validation can spend real funds.
 
 ```bash [test.sh]
 $ npx mppx validate <your-server>
 ```
-
-The command tests discovery, challenge formats, error handling, and the full payment flow. Address every noted issue so buyers can pay your server.
 
 You can also test each step individually:
 

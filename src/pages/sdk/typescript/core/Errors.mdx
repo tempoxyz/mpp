@@ -29,6 +29,10 @@ client.onPaymentFailed(({ error }) => {
 
 `CredentialReplayedError` extends `VerificationFailedError`. Replayed Credentials receive `402` with an `invalid-challenge` Problem Detail and a fresh Challenge. Stripe uses the same error when its PaymentIntent idempotency result indicates a replay or an in-progress payment. Reconcile the original attempt before paying another Challenge.
 
+### HTTP 402 hints
+
+The default `application/problem+json` response includes a `hint` with payment options or recovery steps. For example, a charge can list `tempo/charge: 0.01 OUSD`. Use the Challenges in `WWW-Authenticate` for payment terms, not the human-readable hint. [Inspect the response](/sdk/typescript/cli#inspect-command) without paying.
+
 ### PaymentLimitExceededError
 
 Client spending controls refuse a payment before creating a Credential. `limit` is `'maxPayment'` for a per-payment cap or `'budget'` for a shared budget. `reason` is `'amount'` when the payment exceeds the cap, `'asset'` when its asset can't be counted, `'intent'` for a Session or subscription, or `'credential'` when a supplied Credential can't be matched to one offered Challenge. See [`Budget.create`](/sdk/typescript/client/Budget.create).

@@ -13,7 +13,7 @@ Make a request to https://mpp.dev/api/ping/paid to test.`;
 export const SERVER_PROMPT = `Reference https://mpp.dev/quickstart/server.md
 
 Add mppx to my server with a /api/test route that charges $0.01 per request using the Tempo payment method with OUSD.
-Run \`npx mppx validate <your-server>\` to validate the implementation as you develop.`;
+Run \`npx mppx inspect <your-server>/api/test --json\` and check the price and payment method without paying.`;
 
 export const ClientPrompt = withMarkdown(
   function ClientPrompt() {
