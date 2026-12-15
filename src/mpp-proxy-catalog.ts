@@ -2,6 +2,20 @@ import type { Category, Endpoint, Service } from "./data/registry";
 
 export const MPP_PROXY_MANIFEST_URL = "https://mpp.tempo.xyz/.well-known/mpp";
 
+/** Fetches the proxy's live discovery manifest, rejecting a malformed or empty one. */
+export async function fetchMppProxyManifest(): Promise<unknown> {
+  const response = await fetch(MPP_PROXY_MANIFEST_URL, {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) {
+    throw new Error(`${MPP_PROXY_MANIFEST_URL} returned ${response.status}`);
+  }
+  const manifest: unknown = await response.json();
+  parseProxyManifest(manifest);
+  return manifest;
+}
+
 type CatalogService = Service & Record<string, unknown>;
 
 export type ServicesCatalog = {
@@ -36,6 +50,8 @@ const CATEGORIES = new Set<Category>([
   "web",
 ]);
 const SERVICE_ID = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+/** Methods a route can use; anything else in the manifest is dropped with its route. */
+const HTTP_METHODS = new Set(["DELETE", "GET", "HEAD", "PATCH", "POST", "PUT"]);
 
 /** Curated catalog fields for a proxy service, which its discovery manifest lacks. */
 export type MppProxyMetadata = Pick<
@@ -99,56 +115,86 @@ export function mergeMppProxyCatalog(
   const nonProxyServices = catalog.services.filter(
     (service) => !isTempoProxyService(service),
   );
-  const proxyServices = manifest.services.map((entry) => {
+  // A reviewed listing keeps its ID if the proxy starts serving a service with the same one.
+  const listed = new Set(nonProxyServices.map((service) => service.id));
+  const proxyServices = manifest.services.flatMap((entry) => {
+    if (listed.has(entry.id)) return [];
     const existing = metadata.get(entry.id);
     const serviceUrl = `https://${entry.domain}`;
-    // The manifest's links win; the catalog's fill the gaps (such as llmsTxt).
-    const docs =
-      existing?.docs || entry.manifest.docs
-        ? { ...existing?.docs, ...entry.manifest.docs }
-        : undefined;
-    const endpoints = entry.manifest.endpoints.map((endpoint) => ({
-      ...endpoint,
-      payment: endpoint.payment
-        ? {
-            ...endpoint.payment,
-            ...(endpoint.payment.method === "tempo" &&
-            endpoint.payment.decimals === undefined
-              ? { decimals: 6 }
-              : {}),
-          }
-        : null,
-    }));
-
-    return {
-      ...existing,
-      id: entry.id,
-      name: entry.manifest.name,
-      url: existing?.url ?? docs?.homepage ?? serviceUrl,
-      serviceUrl,
-      description: entry.manifest.description,
-      categories: entry.manifest.categories.filter(
-        (category): category is Category =>
-          CATEGORIES.has(category as Category),
+    // The manifest's links win; the catalog's fill the gaps (such as llmsTxt). A malformed
+    // value from the proxy is dropped where it is, never failing the whole manifest.
+    const manifestDocs = Object.fromEntries(
+      Object.entries(entry.manifest.docs ?? {}).filter(([, link]) =>
+        isHttpsLink(link),
       ),
-      integration: existing?.integration ?? "third-party",
-      tags: [
-        ...new Set([...(existing?.tags ?? []), ...entry.manifest.categories]),
-      ],
-      status: existing?.status ?? "active",
-      docs,
-      methods: entry.manifest.methods,
-      realm: "mpp.tempo.xyz",
-      endpoints,
-      provider:
-        existing?.provider ??
-        ({
-          name: entry.manifest.name,
-          url: docs?.homepage ?? serviceUrl,
-        } as const),
-      // All proxy services use the shared MACH-enabled charge methods.
-      supportsMACH: true,
-    } satisfies CatalogService;
+    );
+    const docs =
+      existing?.docs || Object.keys(manifestDocs).length > 0
+        ? { ...existing?.docs, ...manifestDocs }
+        : undefined;
+    const endpoints = entry.manifest.endpoints
+      .filter(
+        (endpoint) =>
+          HTTP_METHODS.has(endpoint.method) && isRoutePath(endpoint.path),
+      )
+      .map((endpoint) => {
+        if (!endpoint.payment) return { ...endpoint, payment: null };
+        const { amount, decimals, ...payment } = endpoint.payment;
+        // Tempo stablecoins use 6 decimals; a scale the site can't format is dropped with its amount.
+        const scale =
+          payment.method === "tempo"
+            ? 6
+            : Number.isInteger(decimals) &&
+                (decimals as number) >= 0 &&
+                (decimals as number) <= 18
+              ? decimals
+              : undefined;
+        return {
+          ...endpoint,
+          payment: {
+            ...payment,
+            // An amount that is not an integer in base units is shown as dynamic.
+            ...(scale !== undefined &&
+            typeof amount === "string" &&
+            /^\d+$/.test(amount)
+              ? { amount }
+              : {}),
+            ...(scale === undefined ? {} : { decimals: scale }),
+          },
+        };
+      });
+
+    return [
+      {
+        ...existing,
+        id: entry.id,
+        name: entry.manifest.name,
+        url: existing?.url ?? docs?.homepage ?? serviceUrl,
+        serviceUrl,
+        description: entry.manifest.description,
+        categories: entry.manifest.categories.filter(
+          (category): category is Category =>
+            CATEGORIES.has(category as Category),
+        ),
+        integration: existing?.integration ?? "third-party",
+        tags: [
+          ...new Set([...(existing?.tags ?? []), ...entry.manifest.categories]),
+        ],
+        status: existing?.status ?? "active",
+        docs,
+        methods: entry.manifest.methods,
+        realm: "mpp.tempo.xyz",
+        endpoints,
+        provider:
+          existing?.provider ??
+          ({
+            name: entry.manifest.name,
+            url: docs?.homepage ?? serviceUrl,
+          } as const),
+        // All proxy services use the shared MACH-enabled charge methods.
+        supportsMACH: true,
+      } satisfies CatalogService,
+    ];
   });
 
   return { ...catalog, services: [...nonProxyServices, ...proxyServices] };
@@ -162,6 +208,27 @@ function isTempoProxyService(service: Service): boolean {
   } catch {
     return false;
   }
+}
+
+/** A route path that stays on the service's host when joined to its URL. */
+function isRoutePath(path: string): boolean {
+  return (
+    path.startsWith("/") &&
+    !path.startsWith("//") &&
+    !path.includes("\\") &&
+    // URL parsing drops tabs and newlines, so "/\t/host" would otherwise become "//host".
+    ![...path].some((character) => {
+      const code = character.charCodeAt(0);
+      return code <= 0x1f || code === 0x7f;
+    })
+  );
+}
+
+/** An HTTPS link without credentials, the only kind the site and health probes follow. */
+function isHttpsLink(link: unknown): link is string {
+  if (typeof link !== "string" || !URL.canParse(link)) return false;
+  const url = new URL(link);
+  return url.protocol === "https:" && !url.username && !url.password;
 }
 
 function parseProxyManifest(value: unknown): ProxyManifest {

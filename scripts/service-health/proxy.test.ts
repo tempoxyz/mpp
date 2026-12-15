@@ -1,12 +1,25 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { mppProxyServices } from "../../schemas/services.ts";
 import { mppProbes } from "./checks.ts";
 import { mppProxyHealthServices } from "./proxy.ts";
 
-describe("mppProxyHealthServices", () => {
-  const services = mppProxyHealthServices();
+// A trimmed copy of the proxy's manifest keeps these tests independent of live proxy changes.
+const manifest = JSON.parse(
+  readFileSync(
+    resolve(import.meta.dirname, "../fixtures/mpp-proxy-manifest.json"),
+    "utf8",
+  ),
+) as { services: Array<{ id: string }> };
+const served = new Set(manifest.services.map((entry) => entry.id));
+const metadata = mppProxyServices.filter((meta) => served.has(meta.id));
 
-  it("covers every proxy service in the snapshot", () => {
-    expect(services.length).toBeGreaterThanOrEqual(19);
+describe("mppProxyHealthServices", () => {
+  const services = mppProxyHealthServices(metadata, manifest);
+
+  it("covers every proxy service in the manifest", () => {
+    expect(services).toHaveLength(manifest.services.length);
     expect(
       services.every((service) =>
         service.serviceUrl.endsWith(".mpp.tempo.xyz"),
@@ -18,7 +31,7 @@ describe("mppProxyHealthServices", () => {
     const probes = services.flatMap(mppProbes);
     const search = probes.find(
       (probe) =>
-        probe.service === "firecrawl" && probe.target === "POST /v1/search",
+        probe.service === "firecrawl" && probe.target === "POST /v2/search",
     );
     const rpc = probes.find(
       (probe) => probe.service === "rpc" && probe.target === "POST /",
@@ -45,9 +58,10 @@ describe("mppProxyHealthServices", () => {
     expect(kicks?.payment).toBeDefined();
   });
 
-  it("rejects a health-check fixture for a route the proxy does not serve", () => {
-    expect(() =>
-      mppProxyHealthServices([
+  it("flags a health-check fixture for a route the proxy does not serve", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const rpc = mppProxyHealthServices(
+      [
         {
           id: "rpc",
           url: "https://rpc.tempo.xyz",
@@ -55,7 +69,15 @@ describe("mppProxyHealthServices", () => {
           tags: [],
           healthChecks: { "POST /typo": { body: {} } },
         },
-      ]),
-    ).toThrow('health check for "POST /typo"');
+      ],
+      manifest,
+    ).find((service) => service.id === "rpc");
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('health check for "POST /typo"'),
+    );
+    expect(rpc?.endpoints.map((endpoint) => endpoint.route)).toEqual([
+      "POST /",
+    ]);
+    warn.mockRestore();
   });
 });

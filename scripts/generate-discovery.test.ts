@@ -17,7 +17,6 @@ import {
   buildService,
   parseRoute,
   readAgentSkills,
-  readMppProxySnapshot,
   validateServices,
 } from "./generate-discovery.ts";
 
@@ -418,13 +417,21 @@ describe("service registry integrity", () => {
 // --- MPP proxy services ---
 
 describe("buildCatalog", () => {
-  const snapshot = readMppProxySnapshot() as {
+  // A trimmed copy of the proxy's manifest keeps these tests independent of live proxy changes.
+  const snapshot = JSON.parse(
+    readFileSync(
+      resolve(import.meta.dirname, "fixtures/mpp-proxy-manifest.json"),
+      "utf8",
+    ),
+  ) as {
     services: Array<{
       id: string;
       manifest: { endpoints: Array<{ method: string; path: string }> };
     }>;
   };
-  const catalog = buildCatalog(services, mppProxyServices, snapshot);
+  const served = new Set(snapshot.services.map((entry) => entry.id));
+  const metadata = mppProxyServices.filter((meta) => served.has(meta.id));
+  const catalog = buildCatalog(services, metadata, snapshot);
   const byId = new Map(catalog.map((service) => [service.id, service]));
 
   it("publishes every service in the MPP proxy snapshot with its endpoints", () => {
@@ -447,7 +454,7 @@ describe("buildCatalog", () => {
       url: "https://api.anthropic.com",
       integration: "third-party",
       docs: {
-        apiReference: "https://docs.anthropic.com/en/api",
+        apiReference: "https://docs.anthropic.com/en/api/messages",
         llmsTxt: "https://docs.anthropic.com/llms.txt",
       },
       provider: { name: "Anthropic", url: "https://anthropic.com" },
@@ -466,16 +473,22 @@ describe("buildCatalog", () => {
     );
   });
 
-  it("rejects metadata for a service the proxy no longer serves", () => {
-    expect(() =>
-      buildCatalog([], [{ ...mppProxyServices[0]!, id: "retired" }], snapshot),
-    ).toThrow('lists "retired"');
+  it("drops metadata for a service the proxy no longer serves", () => {
+    const built = buildCatalog(
+      [],
+      [{ ...mppProxyServices[0]!, id: "retired" }],
+      snapshot,
+    );
+    expect(built.map((service) => service.id)).not.toContain("retired");
+    expect(built).toHaveLength(snapshot.services.length);
   });
 
-  it("rejects a services.ts ID that the proxy also uses", () => {
-    expect(() =>
-      buildCatalog([{ ...services[0]!, id: "openai" }], [], snapshot),
-    ).toThrow('"openai" is used by both');
+  it("keeps the services.ts entry when the proxy starts using its ID", () => {
+    const built = buildCatalog([{ ...services[0]!, id: "rpc" }], [], snapshot);
+    const rpc = built.filter((service) => service.id === "rpc");
+    expect(rpc).toHaveLength(1);
+    expect(rpc[0]?.serviceUrl).toBe(services[0]!.serviceUrl);
+    expect(built).toHaveLength(snapshot.services.length);
   });
 });
 

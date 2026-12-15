@@ -2,9 +2,14 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { services } from "../../schemas/services.ts";
+import { mppProxyServices, services } from "../../schemas/services.ts";
+import {
+  fetchMppProxyManifest,
+  MPP_PROXY_MANIFEST_URL,
+} from "../../src/mpp-proxy-catalog.ts";
 import { checkServices } from "./check.ts";
 import { checkMpp, checkUrls } from "./checks.ts";
+import type { Result } from "./http.ts";
 import { type Issue, syncIssue } from "./issues.ts";
 import { mppProxyHealthServices } from "./proxy.ts";
 import { renderReport, summarizeServices } from "./report.ts";
@@ -17,8 +22,26 @@ if (args.filter((arg) => arg.startsWith("--service=")).length > 1)
 const selected = args
   .find((arg) => arg.startsWith("--service="))
   ?.slice("--service=".length);
-// Proxy services are published from the proxy's manifest, so they are probed from it too.
-const allServices = [...services, ...mppProxyHealthServices()];
+// Proxy services are published from the proxy's manifest, so they are probed from it too. When
+// the manifest is unreachable, the run still probes services.ts and reports the manifest as a
+// failure, so the report and tracking issue show the outage.
+const manifestFailures: Result[] = [];
+const proxyServices = await fetchMppProxyManifest().then(
+  (manifest) => mppProxyHealthServices(mppProxyServices, manifest),
+  () => {
+    manifestFailures.push({
+      attempts: 1,
+      outcome: "fail",
+      reason: "MPP proxy manifest unavailable; proxy services were not probed",
+      service: "mpp-proxy",
+      target: "manifest",
+      url: MPP_PROXY_MANIFEST_URL,
+    });
+    process.exitCode = 1;
+    return [];
+  },
+);
+const allServices = [...services, ...proxyServices];
 const catalog = selected
   ? allServices.filter((service) => service.id === selected)
   : allServices;
@@ -29,7 +52,10 @@ if (publish && selected)
 const repository = process.env.GITHUB_REPOSITORY;
 if (publish && (!repository || !/^[\w.-]+\/[\w.-]+$/.test(repository)))
   throw new Error("GITHUB_REPOSITORY is required");
-const results = await checkServices(catalog, [checkUrls, checkMpp]);
+const results = [
+  ...(await checkServices(catalog, [checkUrls, checkMpp])),
+  ...(selected ? [] : manifestFailures),
+];
 const checkedAt = new Date().toISOString();
 const outputDirectory = mkdtempSync(
   join(process.env.RUNNER_TEMP ?? tmpdir(), "service-health-"),
