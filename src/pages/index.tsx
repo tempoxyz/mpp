@@ -60,10 +60,10 @@ export default function HomePage() {
   return (
     <>
       <MarketingHead
-        description="Charge for API requests, tool calls, and content with HTTP 402 payments co-developed by Tempo and Stripe."
-        imageDescription="Charge for API requests with HTTP 402 payments"
+        description="MPP is the open standard for agentic payments from Tempo and Stripe. Let AI agents pay for APIs and content per request, with no API keys or checkout."
+        imageDescription="Let AI agents pay for APIs"
         path="/"
-        title="Machine Payments Protocol"
+        title="Machine Payments Protocol for agentic payments"
       />
       <StructuredData data={homepageStructuredData} />
       <LandingPage logos={featuredLogos} />
