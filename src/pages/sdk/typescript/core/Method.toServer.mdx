@@ -82,7 +82,7 @@ A server-configured method that can be passed to `Mppx.create`.
 
 Implement `validate` and `broadcast` for new server methods. `mppx` runs `validate` before the terminal `broadcast` hook. `validate` is a non-mutating pre-check; `broadcast` must revalidate its state before it reserves, signs, broadcasts, or otherwise accepts payment.
 
-Use this split when a method calls a relay or needs to apply policy between a Credential check and payment acceptance. `verify` is the deprecated combined hook for older methods and cannot be combined with `broadcast`.
+Use this split when a method calls a relay or needs to apply policy between a Credential check and payment acceptance. `verify` is the deprecated combined hook for older methods and cannot be combined with `broadcast`. It will be removed in a later release; move existing methods to `validate` and `broadcast`.
 
 ## Parameters
 
@@ -134,11 +134,9 @@ Rebuilds a retry Challenge by calling `request` without a Credential after payme
 
 Transform function called before Challenge creation. Use to modify or enrich request parameters.
 
-#### respond (optional)
+#### respond (internal)
 
-- **Type:** `(parameters: { credential: Credential; input: Request; receipt: Receipt; request: request }) => Response | undefined`
-
-Called after payment succeeds. Return a `Response` to short-circuit the handler (for example, for channel open/close management responses). Return `undefined` to let the server handler serve content via `withReceipt(response)`. HTTP-only—MCP transports do not invoke this hook.
+Internal to `mppx`'s built-in payment methods, like `preflight` and `stableBinding`. Don't use it in your own methods: it may change or be removed in any release without notice.
 
 #### transport (optional)
 
@@ -156,4 +154,8 @@ Validates a Credential without settling, reserving, broadcasting, or otherwise c
 
 - **Type:** `(parameters: { credential: Credential; request: request }) => Promise<Receipt>`
 
-Legacy combined validation and settlement function. Use `validate` and `broadcast` for new methods.
+:::warning
+Deprecated. `verify` will be removed in a later release. Use `validate` and `broadcast` instead.
+:::
+
+Legacy combined validation and settlement function.

@@ -56,7 +56,7 @@ export function charge(parameters: {
         }
       : undefined,
     // [!code hl:end]
-    async verify({ credential }) {
+    async broadcast({ credential }) {
       return Receipt.from({
         method: 'lightning',
         reference: credential.payload.preimage,
