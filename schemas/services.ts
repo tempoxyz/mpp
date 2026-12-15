@@ -6861,7 +6861,7 @@ export const services: ServiceDef[] = [
     serviceUrl: "https://x402.telnyx.com",
     description:
       "Pay-per-request Telnyx AI and audio with no account or API key: OpenAI-compatible chat completions on 22 open models (Kimi, GLM, DeepSeek, Qwen, Llama, gpt-oss, MiniMax, Gemma), text-to-speech and speech-to-text. One charge per request at Telnyx list rates, no markup.",
-    icon: "https://x402.telnyx.com/favicon.ico",
+    icon: "https://telnyx.com/favicon.ico",
     categories: ["ai", "media"],
     integration: "first-party",
     tags: [
