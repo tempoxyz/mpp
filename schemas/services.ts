@@ -4711,7 +4711,7 @@ export const services: ServiceDef[] = [
     name: "Tickerz",
     owners: [{ id: 163672792, login: "skirberg" }],
     url: "https://tickerz.com",
-    serviceUrl: "https://tickerz.com/api/v1",
+    serviceUrl: "https://tickerz.com",
     description:
       "Measurement infrastructure for people, agents and markets. Paid reads of the Tickerz record: unusual trading score history for one asset, the whole Terminal at a past moment, every receipt with its Bitcoin proof, and the Reality Gym's forecasting questions with their answers. Every index, signed report and Terminal read is free with no key.",
     categories: ["data", "blockchain"],
@@ -4737,32 +4737,32 @@ export const services: ServiceDef[] = [
     payments: [TEMPO_PAYMENT],
     endpoints: [
       {
-        route: "GET /history/:symbol",
+        route: "GET /api/v1/history/:symbol",
         desc: "Full history for one asset",
         amount: "20000",
         unitType: "request",
-        healthCheck: { path: "/history/BTC" },
+        healthCheck: { path: "/api/v1/history/BTC" },
       },
       {
-        route: "GET /board/at",
+        route: "GET /api/v1/board/at",
         desc: "The whole board at one moment",
         amount: "10000",
         unitType: "request",
       },
       {
-        route: "GET /receipts/full",
+        route: "GET /api/v1/receipts/full",
         desc: "Every receipt with its proof",
         amount: "50000",
         unitType: "request",
       },
       {
-        route: "GET /gym",
+        route: "GET /api/v1/gym",
         desc: "The Reality Gym: forecasting questions with their answers",
         amount: "50000",
         unitType: "request",
       },
       {
-        route: "GET /pass/pro",
+        route: "GET /api/v1/pass/pro",
         desc: "Tickerz Pro key, paid in USDC",
         dynamic: true,
         amountHint: "$49 for 30 days or $490 for 365 days",
