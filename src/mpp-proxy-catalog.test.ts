@@ -178,6 +178,39 @@ describe("MPP proxy catalog", () => {
     ]);
   });
 
+  it("publishes only payment scales the site can format", () => {
+    const entry = service("openai", "OpenAI", "100");
+    const [route] = entry.manifest.endpoints;
+    const manifest = {
+      services: [
+        {
+          ...entry,
+          manifest: {
+            ...entry.manifest,
+            endpoints: [
+              { ...route, payment: { ...route!.payment, decimals: 1e9 } },
+              {
+                ...route,
+                path: "/stripe",
+                payment: { ...route!.payment, method: "stripe", decimals: 1e9 },
+              },
+            ],
+          },
+        },
+      ],
+    };
+    const openai = mergeMppProxyCatalog(staticCatalog, manifest).services.find(
+      (candidate) => candidate.id === "openai",
+    );
+    expect(openai?.endpoints.map((endpoint) => endpoint.payment)).toEqual([
+      expect.objectContaining({ amount: "100", decimals: 6 }),
+      expect.not.objectContaining({
+        amount: expect.anything(),
+        decimals: expect.anything(),
+      }),
+    ]);
+  });
+
   it("rejects a service whose domain does not match its id", () => {
     const invalid = service("openai", "OpenAI", "100");
     invalid.domain = "attacker.example";

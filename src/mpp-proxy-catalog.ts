@@ -139,19 +139,27 @@ export function mergeMppProxyCatalog(
       )
       .map((endpoint) => {
         if (!endpoint.payment) return { ...endpoint, payment: null };
-        const { amount, ...payment } = endpoint.payment;
+        const { amount, decimals, ...payment } = endpoint.payment;
+        // Tempo stablecoins use 6 decimals; a scale the site can't format is dropped with its amount.
+        const scale =
+          payment.method === "tempo"
+            ? 6
+            : Number.isInteger(decimals) &&
+                (decimals as number) >= 0 &&
+                (decimals as number) <= 18
+              ? decimals
+              : undefined;
         return {
           ...endpoint,
           payment: {
             ...payment,
             // An amount that is not an integer in base units is shown as dynamic.
-            ...(typeof amount === "string" && /^\d+$/.test(amount)
+            ...(scale !== undefined &&
+            typeof amount === "string" &&
+            /^\d+$/.test(amount)
               ? { amount }
               : {}),
-            ...(endpoint.payment.method === "tempo" &&
-            endpoint.payment.decimals === undefined
-              ? { decimals: 6 }
-              : {}),
+            ...(scale === undefined ? {} : { decimals: scale }),
           },
         };
       });
