@@ -11524,6 +11524,153 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── RadarBG Data & Intelligence APIs ─────────────────────────────────────
+  {
+    id: "radarbg",
+    name: "RadarBG Data APIs",
+    owners: [{ id: 366230027, login: "Radarbg" }],
+    url: "https://radarbg.com",
+    serviceUrl: "https://radarbg.com",
+    description:
+      "1,100+ deterministic pay-per-call APIs across KYB/sanctions compliance, global customs landed cost, FDA safety, Polymarket/perps intelligence, Solana security, and batch domain audits.",
+    icon: "https://radarbg.com/apple-touch-icon.png",
+    categories: ["data", "blockchain", "web"],
+    integration: "first-party",
+    tags: [
+      "kyb",
+      "sanctions",
+      "compliance",
+      "ecommerce",
+      "tariffs",
+      "polymarket",
+      "defi",
+      "solana",
+      "security",
+      "email-auth",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://radarbg.com/micropay",
+      llmsTxt: "https://radarbg.com/llms.txt",
+      apiReference: "https://radarbg.com/x402/openapi.json",
+    },
+    provider: {
+      name: "RadarBG",
+      url: "https://radarbg.com",
+    },
+    realm: "radarbg.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/x402/email-auth",
+          body: { domain: "github.com" },
+        },
+        route: "POST /x402/email-auth",
+        desc: "MX, SPF, DMARC, DKIM, MTA-STS, TLS-RPT, and BIMI security audit for any domain",
+        amount: "1500",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/x402/ofac-eu-sanctions-watchlist-screen",
+          body: { name: "Gazprom" },
+        },
+        route: "POST /x402/ofac-eu-sanctions-watchlist-screen",
+        desc: "Screen entities or individuals against OFAC, EU, and UK sanctions watchlists",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/x402/gleif-lei-entity-kyb-verifier",
+          body: { query: "Apple Inc" },
+        },
+        route: "POST /x402/gleif-lei-entity-kyb-verifier",
+        desc: "Verify corporate Legal Entity Identifiers (GLEIF LEI) for B2B KYB checks",
+        amount: "4000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/x402/ecommerce-global-landed-cost-calculator",
+          body: { hsCode: "851713", origin: "CN", destination: "DE", valueUsd: 500 },
+        },
+        route: "POST /x402/ecommerce-global-landed-cost-calculator",
+        desc: "Calculate customs duty, VAT, and de minimis landed cost across 45 countries",
+        amount: "4000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/x402/openfda-drug-recalls-safety-check",
+          body: { drug: "ibuprofen" },
+        },
+        route: "POST /x402/openfda-drug-recalls-safety-check",
+        desc: "Check live openFDA drug recalls, enforcement reports, and safety alerts",
+        amount: "4000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/x402/polymarket-whale-tracker",
+          body: { limit: 10 },
+        },
+        route: "POST /x402/polymarket-whale-tracker",
+        desc: "Track live Polymarket 24h volume surges, whale liquidity depth, and implied odds",
+        amount: "3000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/x402/perp-funding-rate-arb-scanner",
+          body: { minSpreadBps: 5 },
+        },
+        route: "POST /x402/perp-funding-rate-arb-scanner",
+        desc: "Cross-venue perpetual futures funding-rate arbitrage across Binance, Hyperliquid, and Bybit",
+        amount: "3000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/x402/solana-token-rug-safety-check",
+          body: { mint: "So11111111111111111111111111111111111111112" },
+        },
+        route: "POST /x402/solana-token-rug-safety-check",
+        desc: "Audit Solana SPL token rug risk, LP lock, mint/freeze authority, and top holders",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/x402/bulk-email-auth-audit",
+          body: { domains: ["stripe.com", "github.com"] },
+        },
+        route: "POST /x402/bulk-email-auth-audit",
+        desc: "Batch parallel SPF/DKIM/DMARC/MX/BIMI audit for up to 25 domains in one call",
+        amount: "75000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/x402/desk-sanctions-aml-kyb-compliance-dossier",
+          body: { name: "Siemens AG", domain: "siemens.com" },
+        },
+        route: "POST /x402/desk-sanctions-aml-kyb-compliance-dossier",
+        desc: "Multi-source institutional KYB, sanctions, GLEIF LEI, and domain risk dossier",
+        amount: "95000",
+        unitType: "request",
+      },
+    ],
+  },
+
 ];
 
 export {
