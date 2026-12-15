@@ -2,6 +2,20 @@ import type { Category, Endpoint, Service } from "./data/registry";
 
 export const MPP_PROXY_MANIFEST_URL = "https://mpp.tempo.xyz/.well-known/mpp";
 
+/** Fetches the proxy's live discovery manifest, rejecting a malformed or empty one. */
+export async function fetchMppProxyManifest(): Promise<unknown> {
+  const response = await fetch(MPP_PROXY_MANIFEST_URL, {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) {
+    throw new Error(`${MPP_PROXY_MANIFEST_URL} returned ${response.status}`);
+  }
+  const manifest: unknown = await response.json();
+  parseProxyManifest(manifest);
+  return manifest;
+}
+
 type CatalogService = Service & Record<string, unknown>;
 
 export type ServicesCatalog = {

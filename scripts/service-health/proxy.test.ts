@@ -18,7 +18,7 @@ describe("mppProxyHealthServices", () => {
     const probes = services.flatMap(mppProbes);
     const search = probes.find(
       (probe) =>
-        probe.service === "firecrawl" && probe.target === "POST /v1/search",
+        probe.service === "firecrawl" && probe.target === "POST /v2/search",
     );
     const rpc = probes.find(
       (probe) => probe.service === "rpc" && probe.target === "POST /",

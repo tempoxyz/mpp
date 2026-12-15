@@ -1,7 +1,7 @@
 /**
  * Generates the service catalog, schemas, and llms.txt from schemas/services.ts
- * and the MPP proxy manifest snapshot (schemas/mpp-proxy.json), and publishes
- * the agent skills in skills/ under /.well-known/agent-skills/.
+ * and the MPP proxy's live discovery manifest (saved to schemas/mpp-proxy.json),
+ * and publishes the agent skills in skills/ under /.well-known/agent-skills/.
  *
  * Usage: node scripts/generate-discovery.ts
  */
@@ -27,6 +27,7 @@ import {
   services,
 } from "../schemas/services.ts";
 import {
+  fetchMppProxyManifest,
   mergeMppProxyCatalog,
   type ServicesCatalog,
   withMppProxyMetadata,
@@ -257,7 +258,7 @@ export function buildService(svc: ServiceDef): Record<string, unknown> {
   return entry;
 }
 
-/** Reads the checked-in MPP proxy manifest (refresh with `pnpm sync:mpp-proxy`). */
+/** Reads the MPP proxy manifest the last `pnpm generate:discovery` fetched. */
 export function readMppProxySnapshot(): unknown {
   return JSON.parse(readFileSync(MPP_PROXY_SNAPSHOT, "utf8"));
 }
@@ -280,7 +281,7 @@ export function buildCatalog(
   for (const svc of svcs) {
     if (isMppProxyUrl(svc.serviceUrl)) {
       throw new Error(
-        `Service "${svc.id}" is served by the MPP proxy: list its metadata in mppProxyServices; endpoints come from schemas/mpp-proxy.json`,
+        `Service "${svc.id}" is served by the MPP proxy: list its metadata in mppProxyServices; endpoints come from the proxy's discovery manifest`,
       );
     }
   }
@@ -294,9 +295,11 @@ export function buildCatalog(
   const ids = new Set(svcs.map((svc) => svc.id));
   const seenProxyIds = new Set<string>();
   for (const meta of proxyMetadata) {
+    // The proxy owns its service list: a service it stops serving drops out of the catalog
+    // instead of failing every build until its metadata here is removed.
     if (!manifestIds.has(meta.id)) {
-      throw new Error(
-        `mppProxyServices lists "${meta.id}", which schemas/mpp-proxy.json does not serve`,
+      console.warn(
+        `mppProxyServices lists "${meta.id}", which the MPP proxy's discovery manifest does not serve`,
       );
     }
     if (seenProxyIds.has(meta.id)) {
@@ -433,14 +436,12 @@ function buildLlmsTxt(allBuilt: Record<string, unknown>[]): string {
   return lines.join("\n");
 }
 
-function generate(): void {
+async function generate(): Promise<void> {
   validateServices(services);
 
-  const allBuilt = buildCatalog(
-    services,
-    mppProxyServices,
-    readMppProxySnapshot(),
-  );
+  const proxyManifest = await fetchMppProxyManifest();
+  writeJson(MPP_PROXY_SNAPSHOT, proxyManifest);
+  const allBuilt = buildCatalog(services, mppProxyServices, proxyManifest);
 
   // Full registry (checked in, used by API)
   writeJson(OUTPUT_FULL, { version: 1, services: allBuilt });
@@ -491,4 +492,5 @@ function generate(): void {
   console.log(`  ${paidEps} paid, ${dynamicEps} dynamic, ${freeEps} free`);
 }
 
-generate();
+// Tests and the service health check import this module; only a direct run generates.
+if (process.argv[1] === import.meta.filename) await generate();

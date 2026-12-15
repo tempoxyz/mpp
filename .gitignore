@@ -15,6 +15,7 @@ src/snippets/cli-help.txt
 .lycheecache
 # Generated from schemas/services.ts — run `pnpm generate:discovery` to rebuild
 schemas/discovery.json
+schemas/mpp-proxy.json
 schemas/discovery.example.json
 public/services/catalog.json
 public/services/llms.txt

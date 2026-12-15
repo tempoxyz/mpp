@@ -20,7 +20,7 @@ type CatalogEndpoint = {
 
 /**
  * Health-check entries for the MPP proxy services, built from the same merged catalog the site
- * publishes (schemas/mpp-proxy.json plus mppProxyServices), so every proxy route is probed with
+ * publishes (the proxy's discovery manifest plus mppProxyServices), so every proxy route is probed with
  * the price and intent the proxy advertises.
  */
 export function mppProxyHealthServices(

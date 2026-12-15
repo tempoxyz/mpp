@@ -446,10 +446,7 @@ describe("buildCatalog", () => {
     expect(byId.get("anthropic")).toMatchObject({
       url: "https://api.anthropic.com",
       integration: "third-party",
-      docs: {
-        apiReference: "https://docs.anthropic.com/en/api",
-        llmsTxt: "https://docs.anthropic.com/llms.txt",
-      },
+      docs: { llmsTxt: "https://docs.anthropic.com/llms.txt" },
       provider: { name: "Anthropic", url: "https://anthropic.com" },
     });
     expect(byId.get("rpc")).toMatchObject({ integration: "first-party" });
@@ -466,10 +463,14 @@ describe("buildCatalog", () => {
     );
   });
 
-  it("rejects metadata for a service the proxy no longer serves", () => {
-    expect(() =>
-      buildCatalog([], [{ ...mppProxyServices[0]!, id: "retired" }], snapshot),
-    ).toThrow('lists "retired"');
+  it("drops metadata for a service the proxy no longer serves", () => {
+    const built = buildCatalog(
+      [],
+      [{ ...mppProxyServices[0]!, id: "retired" }],
+      snapshot,
+    );
+    expect(built.map((service) => service.id)).not.toContain("retired");
+    expect(built).toHaveLength(snapshot.services.length);
   });
 
   it("rejects a services.ts ID that the proxy also uses", () => {

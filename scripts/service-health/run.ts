@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { services } from "../../schemas/services.ts";
+import { mppProxyServices, services } from "../../schemas/services.ts";
+import { fetchMppProxyManifest } from "../../src/mpp-proxy-catalog.ts";
 import { checkServices } from "./check.ts";
 import { checkMpp, checkUrls } from "./checks.ts";
 import { type Issue, syncIssue } from "./issues.ts";
@@ -18,7 +19,10 @@ const selected = args
   .find((arg) => arg.startsWith("--service="))
   ?.slice("--service=".length);
 // Proxy services are published from the proxy's manifest, so they are probed from it too.
-const allServices = [...services, ...mppProxyHealthServices()];
+const allServices = [
+  ...services,
+  ...mppProxyHealthServices(mppProxyServices, await fetchMppProxyManifest()),
+];
 const catalog = selected
   ? allServices.filter((service) => service.id === selected)
   : allServices;
