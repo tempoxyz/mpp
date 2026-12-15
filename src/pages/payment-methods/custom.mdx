@@ -95,7 +95,7 @@ const clientMethod = Method.toClient(lightning, {
 
 ### Server implementation
 
-Extend the method with verification logic using `Method.toServer`. For Lightning Network, verify that the preimage hashes to the payment hash:
+Extend the method with server logic using `Method.toServer`. `validate` checks a Credential without changing any payment state, and `broadcast` completes the payment and returns its Receipt. `mppx` runs `validate` again right before `broadcast`. For Lightning Network, the preimage proves payment, so `validate` checks that it hashes to the payment hash:
 
 ```ts twoslash [methods.server.ts]
 import { Method, Receipt, z } from 'mppx'
@@ -124,7 +124,15 @@ declare function hexToBytes(hex: string): Uint8Array
 declare function sha256(data: Uint8Array): Uint8Array
 // ---cut---
 const serverMethod = Method.toServer(lightning, {
-  async verify({ credential }) {
+  async broadcast({ credential }) {
+    return Receipt.from({
+      method: 'lightning',
+      reference: credential.payload.preimage,
+      status: 'success',
+      timestamp: new Date().toISOString(),
+    })
+  },
+  async validate({ credential, request }) {
     const preimage = credential.payload.preimage
     const expectedHash = credential.challenge.request.paymentHash
 
@@ -133,15 +141,21 @@ const serverMethod = Method.toServer(lightning, {
       throw new Error('Preimage does not match payment hash')
     }
 
-    return Receipt.from({
+    return {
+      challenge: credential.challenge,
+      credential,
+      details: {},
+      intent: 'charge',
       method: 'lightning',
-      reference: preimage,
-      status: 'success',
-      timestamp: new Date().toISOString(),
-    })
+      request,
+    }
   },
 })
 ```
+
+:::warning
+`verify`, which validated and settled in one hook, is deprecated and scheduled for removal in a later release. Implement `validate` and `broadcast` instead.
+:::
 
 ### Use in your app
 
@@ -227,7 +241,15 @@ declare function hexToBytes(hex: string): Uint8Array
 declare function sha256(data: Uint8Array): Uint8Array
 
 const serverMethod = Method.toServer(lightning, {
-  async verify({ credential }) {
+  async broadcast({ credential }) {
+    return Receipt.from({
+      method: 'lightning',
+      reference: credential.payload.preimage,
+      status: 'success',
+      timestamp: new Date().toISOString(),
+    })
+  },
+  async validate({ credential, request }) {
     const preimage = credential.payload.preimage
     const expectedHash = credential.challenge.request.paymentHash
 
@@ -236,12 +258,14 @@ const serverMethod = Method.toServer(lightning, {
       throw new Error('Preimage does not match payment hash')
     }
 
-    return Receipt.from({
+    return {
+      challenge: credential.challenge,
+      credential,
+      details: {},
+      intent: 'charge',
       method: 'lightning',
-      reference: preimage,
-      status: 'success',
-      timestamp: new Date().toISOString(),
-    })
+      request,
+    }
   },
 })
 // ---cut---
@@ -269,17 +293,18 @@ const lightning = Method.from({
 })
 // ---cut---
 const serverMethod = Method.toServer(lightning, {
-  defaults: {
-    currency: 'BTC',
-    recipient: 'lnbc1...',
-  },
-  async verify({ credential }) {
+  // validate omitted for brevity: add the preimage check from above
+  async broadcast({ credential }) {
     return Receipt.from({
       method: 'lightning',
       reference: credential.payload.preimage,
       status: 'success',
       timestamp: new Date().toISOString(),
     })
+  },
+  defaults: {
+    currency: 'BTC',
+    recipient: 'lnbc1...',
   },
 })
 ```
@@ -363,51 +388,18 @@ const lightning = Method.from({
 declare function createInvoice(amount: string): Promise<{ invoice: string; hash: string }>
 // ---cut---
 const serverMethod = Method.toServer(lightning, {
+  // validate omitted for brevity: add the preimage check from above
+  async broadcast({ credential }) {
+    return Receipt.from({
+      method: 'lightning',
+      reference: credential.payload.preimage,
+      status: 'success',
+      timestamp: new Date().toISOString(),
+    })
+  },
   async request({ request }) {
     const result = await createInvoice(request.amount)
     return { ...request, invoice: result.invoice, paymentHash: result.hash }
-  },
-  async verify({ credential }) {
-    return Receipt.from({
-      method: 'lightning',
-      reference: credential.payload.preimage,
-      status: 'success',
-      timestamp: new Date().toISOString(),
-    })
-  },
-})
-```
-
-### Respond hook
-
-Use `respond` to return a Response directly after verification, skipping the route handler. Return `undefined` to let the handler run normally.
-
-```ts twoslash [methods.server.ts]
-import { Method, Receipt, z } from 'mppx'
-
-const lightning = Method.from({
-  intent: 'charge',
-  name: 'lightning',
-  schema: {
-    credential: { payload: z.object({ preimage: z.string() }) },
-    request: z.object({ amount: z.string(), currency: z.string(), invoice: z.string(), paymentHash: z.string(), recipient: z.string() }),
-  },
-})
-// ---cut---
-const serverMethod = Method.toServer(lightning, {
-  async verify({ credential }) {
-    return Receipt.from({
-      method: 'lightning',
-      reference: credential.payload.preimage,
-      status: 'success',
-      timestamp: new Date().toISOString(),
-    })
-  },
-  respond({ input }) {
-    if (input.method === 'POST' && input.headers.get('content-length') === '0') {
-      return new Response(null, { status: 204 })
-    }
-    return undefined
   },
 })
 ```
@@ -574,7 +566,7 @@ export function charge(parameters: charge.Parameters) {
 
 ## Gotchas
 
-- **Always reject invalid proofs.** Throw an error from `verify` when verification fails. Never return a success Receipt without checking the proof.
+- **Always reject invalid proofs.** Throw an error from `validate` when a Credential is invalid. Never return a success Receipt without checking the proof.
 - **Use decimal-safe math for amounts.** Use `parseUnits`/`formatUnits` from viem instead of `Number()` or floating-point arithmetic.
 - **Verify against the original Challenge.** Always check the Credential's proof against the request fields from the Challenge (amount, currency, recipient). Don't trust the payload alone.
 - **Keep secrets server-side.** The Challenge is sent to the client. Don't put API keys, private keys, or other secrets in request fields.
