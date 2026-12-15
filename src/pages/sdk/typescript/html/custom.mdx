@@ -45,6 +45,7 @@ export function charge(parameters: {
   const { html } = parameters
 
   return Method.toServer(lightning, {
+    // validate omitted for brevity: check the preimage as in Custom payment methods
     async broadcast({ credential }) {
       return Receipt.from({
         method: 'lightning',

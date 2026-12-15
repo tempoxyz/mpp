@@ -154,7 +154,7 @@ const serverMethod = Method.toServer(lightning, {
 ```
 
 :::warning
-`verify`, which validated and settled in one hook, is deprecated and will be removed in a later release. Implement `validate` and `broadcast` instead. If `validate` has nothing to check, implement only `broadcast`.
+`verify`, which validated and settled in one hook, is deprecated and scheduled for removal in a later release. Implement `validate` and `broadcast` instead.
 :::
 
 ### Use in your app
@@ -293,6 +293,7 @@ const lightning = Method.from({
 })
 // ---cut---
 const serverMethod = Method.toServer(lightning, {
+  // validate omitted for brevity: add the preimage check from above
   async broadcast({ credential }) {
     return Receipt.from({
       method: 'lightning',
@@ -387,6 +388,7 @@ const lightning = Method.from({
 declare function createInvoice(amount: string): Promise<{ invoice: string; hash: string }>
 // ---cut---
 const serverMethod = Method.toServer(lightning, {
+  // validate omitted for brevity: add the preimage check from above
   async broadcast({ credential }) {
     return Receipt.from({
       method: 'lightning',

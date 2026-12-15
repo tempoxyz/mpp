@@ -82,7 +82,7 @@ A server-configured method that can be passed to `Mppx.create`.
 
 Implement `validate` and `broadcast` for new server methods. `mppx` runs `validate` before the terminal `broadcast` hook. `validate` is a non-mutating pre-check; `broadcast` must revalidate its state before it reserves, signs, broadcasts, or otherwise accepts payment.
 
-Use this split when a method calls a relay or needs to apply policy between a Credential check and payment acceptance. `verify` is the deprecated combined hook for older methods and cannot be combined with `broadcast`. It will be removed in a later release; move existing methods to `validate` and `broadcast`.
+Use this split when a method calls a relay or needs to apply policy between a Credential check and payment acceptance. `verify` is the deprecated combined hook for older methods and cannot be combined with `broadcast`. It's scheduled for removal in a later release; move existing methods to `validate` and `broadcast`.
 
 ## Parameters
 
@@ -136,7 +136,9 @@ Transform function called before Challenge creation. Use to modify or enrich req
 
 #### respond (internal)
 
-Internal to `mppx`'s built-in payment methods, like `preflight` and `stableBinding`. Don't use it in your own methods: it may change or be removed in any release without notice.
+- **Type:** `Method.RespondFn<method>`
+
+Internal to `mppx`'s built-in payment methods. Don't use it in your own methods: it may change or be removed in any release without notice.
 
 #### transport (optional)
 
@@ -155,7 +157,7 @@ Validates a Credential without settling, reserving, broadcasting, or otherwise c
 - **Type:** `(parameters: { credential: Credential; request: request }) => Promise<Receipt>`
 
 :::warning
-Deprecated. `verify` will be removed in a later release. Use `validate` and `broadcast` instead.
+Deprecated. `verify` is scheduled for removal in a later release. Use `validate` and `broadcast` instead.
 :::
 
 Legacy combined validation and settlement function.
