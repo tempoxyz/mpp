@@ -35,6 +35,14 @@ import {
 const root = resolve(import.meta.dirname, "..");
 const cacheDir = resolve(root, "node_modules/.cache/quickstart-snippets");
 const languages = new Set(process.argv.slice(2));
+const knownLanguages = new Set(quickstartSnippets.map((s) => s.language));
+for (const language of languages)
+  if (!knownLanguages.has(language as QuickstartSnippet["language"])) {
+    console.error(
+      `Unknown language "${language}". Expected one of: ${[...knownLanguages].join(", ")}.`,
+    );
+    process.exit(1);
+  }
 
 function run(command: string, cwd: string, env: Record<string, string> = {}) {
   console.log(`  $ ${command}`);
