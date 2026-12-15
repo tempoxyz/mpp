@@ -142,29 +142,39 @@ describe("MPP proxy catalog", () => {
     );
   });
 
-  it("rejects a documentation link that is not HTTPS", () => {
-    const entry = service("openai", "OpenAI", "100");
+  it("drops malformed links, paths and amounts without dropping the service", () => {
+    const entry = service("openai", "OpenAI", "1.5");
     const manifest = {
       services: [
         {
           ...entry,
           manifest: {
             ...entry.manifest,
-            docs: { homepage: "http://openai.com" },
+            docs: {
+              apiReference: "https://platform.openai.com/docs",
+              homepage: "http://openai.com",
+            },
+            endpoints: [
+              ...entry.manifest.endpoints,
+              { method: "GET", path: "/\t/evil.example/x" },
+              { method: "GET", path: "//evil.example/x" },
+            ],
           },
         },
       ],
     };
-    expect(() => mergeMppProxyCatalog(staticCatalog, manifest)).toThrow(
-      "Invalid MPP proxy service",
+    const openai = mergeMppProxyCatalog(staticCatalog, manifest).services.find(
+      (candidate) => candidate.id === "openai",
     );
-  });
-
-  it("rejects a payment amount that is not an integer in base units", () => {
-    const manifest = { services: [service("openai", "OpenAI", "1.5")] };
-    expect(() => mergeMppProxyCatalog(staticCatalog, manifest)).toThrow(
-      "Invalid MPP proxy service",
-    );
+    expect(openai?.docs).toEqual({
+      apiReference: "https://platform.openai.com/docs",
+    });
+    expect(openai?.endpoints).toEqual([
+      expect.objectContaining({
+        path: "/generate",
+        payment: expect.not.objectContaining({ amount: expect.anything() }),
+      }),
+    ]);
   });
 
   it("rejects a service whose domain does not match its id", () => {

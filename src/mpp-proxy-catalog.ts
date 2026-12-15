@@ -119,23 +119,37 @@ export function mergeMppProxyCatalog(
     if (listed.has(entry.id)) return [];
     const existing = metadata.get(entry.id);
     const serviceUrl = `https://${entry.domain}`;
-    // The manifest's links win; the catalog's fill the gaps (such as llmsTxt).
+    // The manifest's links win; the catalog's fill the gaps (such as llmsTxt). A malformed
+    // value from the proxy is dropped where it is, never failing the whole manifest.
+    const manifestDocs = Object.fromEntries(
+      Object.entries(entry.manifest.docs ?? {}).filter(([, link]) =>
+        isHttpsLink(link),
+      ),
+    );
     const docs =
-      existing?.docs || entry.manifest.docs
-        ? { ...existing?.docs, ...entry.manifest.docs }
+      existing?.docs || Object.keys(manifestDocs).length > 0
+        ? { ...existing?.docs, ...manifestDocs }
         : undefined;
-    const endpoints = entry.manifest.endpoints.map((endpoint) => ({
-      ...endpoint,
-      payment: endpoint.payment
-        ? {
-            ...endpoint.payment,
+    const endpoints = entry.manifest.endpoints
+      .filter((endpoint) => isRoutePath(endpoint.path))
+      .map((endpoint) => {
+        if (!endpoint.payment) return { ...endpoint, payment: null };
+        const { amount, ...payment } = endpoint.payment;
+        return {
+          ...endpoint,
+          payment: {
+            ...payment,
+            // An amount that is not an integer in base units is shown as dynamic.
+            ...(typeof amount === "string" && /^\d+$/.test(amount)
+              ? { amount }
+              : {}),
             ...(endpoint.payment.method === "tempo" &&
             endpoint.payment.decimals === undefined
               ? { decimals: 6 }
               : {}),
-          }
-        : null,
-    }));
+          },
+        };
+      });
 
     return [
       {
@@ -183,36 +197,25 @@ function isTempoProxyService(service: Service): boolean {
   }
 }
 
-/** A route path the site and health probes can join to the service URL. */
-function isRelativePath(path: unknown): boolean {
+/** A route path that stays on the service's host when joined to its URL. */
+function isRoutePath(path: string): boolean {
   return (
-    typeof path === "string" &&
     path.startsWith("/") &&
     !path.startsWith("//") &&
-    !path.includes("\\")
+    !path.includes("\\") &&
+    // URL parsing drops tabs and newlines, so "/\t/host" would otherwise become "//host".
+    ![...path].some((character) => {
+      const code = character.charCodeAt(0);
+      return code <= 0x1f || code === 0x7f;
+    })
   );
 }
 
-/** Documentation links, when present, are HTTPS URLs without credentials, as the site and health probes require. */
-function isDocs(docs: unknown): boolean {
-  if (docs === undefined) return true;
-  if (!docs || typeof docs !== "object" || Array.isArray(docs)) return false;
-  return Object.values(docs).every((link) => {
-    if (typeof link !== "string" || !URL.canParse(link)) return false;
-    const url = new URL(link);
-    return url.protocol === "https:" && !url.username && !url.password;
-  });
-}
-
-/** A payment amount, when present, is an integer in base units, as the price displays and health probes read it. */
-function isPaymentAmount(endpoint: { payment?: unknown }): boolean {
-  const payment = endpoint.payment;
-  if (payment === undefined || payment === null) return true;
-  if (typeof payment !== "object") return false;
-  const amount = (payment as { amount?: unknown }).amount;
-  return (
-    amount === undefined || (typeof amount === "string" && /^\d+$/.test(amount))
-  );
+/** An HTTPS link without credentials, the only kind the site and health probes follow. */
+function isHttpsLink(link: unknown): link is string {
+  if (typeof link !== "string" || !URL.canParse(link)) return false;
+  const url = new URL(link);
+  return url.protocol === "https:" && !url.username && !url.password;
 }
 
 function parseProxyManifest(value: unknown): ProxyManifest {
@@ -252,10 +255,8 @@ function parseProxyManifest(value: unknown): ProxyManifest {
           endpoint !== null &&
           typeof endpoint === "object" &&
           typeof (endpoint as { method?: unknown }).method === "string" &&
-          isRelativePath((endpoint as { path?: unknown }).path) &&
-          isPaymentAmount(endpoint as { payment?: unknown }),
-      ) ||
-      !isDocs(manifest.docs)
+          typeof (endpoint as { path?: unknown }).path === "string",
+      )
     ) {
       throw new Error("Invalid MPP proxy service");
     }
