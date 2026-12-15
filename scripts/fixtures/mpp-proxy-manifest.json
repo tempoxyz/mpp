@@ -1,0 +1,208 @@
+{
+  "services": [
+    {
+      "id": "anthropic",
+      "domain": "anthropic.mpp.tempo.xyz",
+      "manifest": {
+        "version": 1,
+        "name": "Anthropic",
+        "description": "Claude (Sonnet, Opus, Haiku) messages, chat completions and responses via OpenRouter.",
+        "categories": ["ai"],
+        "methods": {
+          "tempo": {
+            "intents": ["session", "charge"],
+            "assets": [
+              "0x20c0000000000000000000006a37DA5C996874BE",
+              "0x20c000000000000000000000b9537d11c60e8b50",
+              "0x20c0000000000000000000000000000000000000"
+            ]
+          }
+        },
+        "endpoints": [
+          {
+            "method": "POST",
+            "path": "/v1/messages",
+            "description": "Create Claude messages via OpenRouter (live pricing by model; explicit max_tokens required; custom and client-run tools only)",
+            "payment": {
+              "intent": "session",
+              "method": "tempo",
+              "currency": "0x20c0000000000000000000006a37DA5C996874BE"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "description": "Chat completions with Claude via OpenRouter (live pricing by model; explicit max_completion_tokens or max_tokens required; function tools only)",
+            "payment": {
+              "intent": "session",
+              "method": "tempo",
+              "currency": "0x20c0000000000000000000006a37DA5C996874BE"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/v1/responses",
+            "description": "Create Claude responses via OpenRouter (live pricing by model; explicit max_output_tokens required; function and custom tools only)",
+            "payment": {
+              "intent": "session",
+              "method": "tempo",
+              "currency": "0x20c0000000000000000000006a37DA5C996874BE"
+            }
+          }
+        ],
+        "docs": {
+          "homepage": "https://docs.anthropic.com",
+          "apiReference": "https://docs.anthropic.com/en/api/messages"
+        }
+      }
+    },
+    {
+      "id": "firecrawl",
+      "domain": "firecrawl.mpp.tempo.xyz",
+      "manifest": {
+        "version": 1,
+        "name": "Firecrawl",
+        "description": "Web scraping, crawling, and structured data extraction for LLMs.",
+        "categories": ["web", "data"],
+        "methods": {
+          "tempo": {
+            "intents": ["charge"],
+            "assets": [
+              "0x20c0000000000000000000006a37DA5C996874BE",
+              "0x20c000000000000000000000b9537d11c60e8b50",
+              "0x20c0000000000000000000000000000000000000"
+            ]
+          }
+        },
+        "endpoints": [
+          {
+            "method": "POST",
+            "path": "/v2/scrape",
+            "description": "Scrape a URL",
+            "payment": {
+              "intent": "charge",
+              "method": "tempo",
+              "amount": "2000",
+              "currency": "0x20c0000000000000000000006a37DA5C996874BE"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/v2/search",
+            "description": "Search the web ($0.004 per 10 results per source, +$0.002 per result when scrapeOptions are set)",
+            "payment": {
+              "intent": "charge",
+              "method": "tempo",
+              "amount": "4000",
+              "currency": "0x20c0000000000000000000006a37DA5C996874BE"
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/v2/crawl/:id",
+            "description": "Crawl status and results (free; id is the token from POST /v2/crawl)"
+          }
+        ],
+        "docs": {
+          "homepage": "https://firecrawl.dev",
+          "apiReference": "https://docs.firecrawl.dev/api-reference"
+        }
+      }
+    },
+    {
+      "id": "kicksdb",
+      "domain": "kicksdb.mpp.tempo.xyz",
+      "manifest": {
+        "version": 1,
+        "name": "KicksDB",
+        "description": "Sneaker & streetwear market data — prices, sales history, and availability from StockX, GOAT, and more.",
+        "categories": ["data"],
+        "methods": {
+          "tempo": {
+            "intents": ["charge"],
+            "assets": [
+              "0x20c0000000000000000000006a37DA5C996874BE",
+              "0x20c000000000000000000000b9537d11c60e8b50",
+              "0x20c0000000000000000000000000000000000000"
+            ]
+          }
+        },
+        "endpoints": [
+          {
+            "method": "GET",
+            "path": "/v3/stockx/products",
+            "description": "Search StockX products",
+            "payment": {
+              "intent": "charge",
+              "method": "tempo",
+              "amount": "500",
+              "currency": "0x20c0000000000000000000006a37DA5C996874BE"
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/v3/stockx/products/:id",
+            "description": "Get a StockX product",
+            "payment": {
+              "intent": "charge",
+              "method": "tempo",
+              "amount": "500",
+              "currency": "0x20c0000000000000000000006a37DA5C996874BE"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/v3/stockx/prices",
+            "description": "StockX batch prices",
+            "payment": {
+              "intent": "charge",
+              "method": "tempo",
+              "amount": "500",
+              "currency": "0x20c0000000000000000000006a37DA5C996874BE"
+            }
+          }
+        ],
+        "docs": {
+          "homepage": "https://kicks.dev",
+          "apiReference": "https://docs.kicks.dev"
+        }
+      }
+    },
+    {
+      "id": "rpc",
+      "domain": "rpc.mpp.tempo.xyz",
+      "manifest": {
+        "version": 1,
+        "name": "Tempo RPC",
+        "description": "Tempo blockchain JSON-RPC access (mainnet and testnet).",
+        "categories": ["blockchain"],
+        "methods": {
+          "tempo": {
+            "intents": ["session", "charge"],
+            "assets": [
+              "0x20c0000000000000000000006a37DA5C996874BE",
+              "0x20c000000000000000000000b9537d11c60e8b50",
+              "0x20c0000000000000000000000000000000000000"
+            ]
+          }
+        },
+        "endpoints": [
+          {
+            "method": "POST",
+            "path": "/",
+            "description": "JSON-RPC calls ($0.001 per call; batches up to 100 calls)",
+            "payment": {
+              "intent": "session",
+              "method": "tempo",
+              "amount": "1000",
+              "currency": "0x20c0000000000000000000006a37DA5C996874BE"
+            }
+          }
+        ],
+        "docs": {
+          "homepage": "https://tempo.xyz"
+        }
+      }
+    }
+  ]
+}

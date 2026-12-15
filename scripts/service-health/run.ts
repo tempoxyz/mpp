@@ -18,11 +18,19 @@ if (args.filter((arg) => arg.startsWith("--service=")).length > 1)
 const selected = args
   .find((arg) => arg.startsWith("--service="))
   ?.slice("--service=".length);
-// Proxy services are published from the proxy's manifest, so they are probed from it too.
-const allServices = [
-  ...services,
-  ...mppProxyHealthServices(mppProxyServices, await fetchMppProxyManifest()),
-];
+// Proxy services are published from the proxy's manifest, so they are probed from it too. When
+// the manifest is unreachable, the run still probes services.ts and then fails.
+const proxyServices = await fetchMppProxyManifest().then(
+  (manifest) => mppProxyHealthServices(mppProxyServices, manifest),
+  (error: unknown) => {
+    console.error(
+      `::error title=MPP proxy manifest unavailable::${error instanceof Error ? error.message : String(error)}`,
+    );
+    process.exitCode = 1;
+    return [];
+  },
+);
+const allServices = [...services, ...proxyServices];
 const catalog = selected
   ? allServices.filter((service) => service.id === selected)
   : allServices;

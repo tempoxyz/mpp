@@ -263,6 +263,25 @@ export function readMppProxySnapshot(): unknown {
   return JSON.parse(readFileSync(MPP_PROXY_SNAPSHOT, "utf8"));
 }
 
+/**
+ * Fetches the MPP proxy's live manifest. Offline or during a proxy blip, falls back to the copy
+ * the last successful run saved, so a local `pnpm dev` keeps working; a fresh checkout fails.
+ */
+export async function readLiveMppProxyManifest(): Promise<unknown> {
+  try {
+    const manifest = await fetchMppProxyManifest();
+    writeJson(MPP_PROXY_SNAPSHOT, manifest);
+    return manifest;
+  } catch (error) {
+    if (!existsSync(MPP_PROXY_SNAPSHOT)) throw error;
+    console.warn(
+      `Could not fetch the MPP proxy manifest; using ${MPP_PROXY_SNAPSHOT} from the last run`,
+      error,
+    );
+    return readMppProxySnapshot();
+  }
+}
+
 function isMppProxyUrl(url: string): boolean {
   const hostname = new URL(url).hostname;
   return hostname === MPP_REALM || hostname.endsWith(`.${MPP_REALM}`);
@@ -307,14 +326,14 @@ export function buildCatalog(
     }
     seenProxyIds.add(meta.id);
   }
-  for (const id of manifestIds) {
-    if (ids.has(id)) {
-      throw new Error(
-        `Service ID "${id}" is used by both services.ts and the MPP proxy`,
-      );
-    }
+  // A reviewed services.ts entry wins over a proxy service that starts using its ID.
+  const shared = [...manifestIds].filter((id) => ids.has(id));
+  for (const id of shared) {
+    console.warn(
+      `Service ID "${id}" is used by both services.ts and the MPP proxy; keeping the services.ts entry`,
+    );
   }
-
+  const manifest = proxyManifest as { services: Array<{ id: string }> };
   const catalog = withMppProxyMetadata(
     {
       version: 1,
@@ -322,7 +341,10 @@ export function buildCatalog(
     },
     proxyMetadata,
   );
-  return mergeMppProxyCatalog(catalog, proxyManifest).services;
+  return mergeMppProxyCatalog(catalog, {
+    ...manifest,
+    services: manifest.services.filter((service) => !ids.has(service.id)),
+  }).services;
 }
 
 export type AgentSkill = { name: string; content: Buffer };
@@ -439,9 +461,11 @@ function buildLlmsTxt(allBuilt: Record<string, unknown>[]): string {
 async function generate(): Promise<void> {
   validateServices(services);
 
-  const proxyManifest = await fetchMppProxyManifest();
-  writeJson(MPP_PROXY_SNAPSHOT, proxyManifest);
-  const allBuilt = buildCatalog(services, mppProxyServices, proxyManifest);
+  const allBuilt = buildCatalog(
+    services,
+    mppProxyServices,
+    await readLiveMppProxyManifest(),
+  );
 
   // Full registry (checked in, used by API)
   writeJson(OUTPUT_FULL, { version: 1, services: allBuilt });

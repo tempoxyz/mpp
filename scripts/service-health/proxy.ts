@@ -45,10 +45,10 @@ export function mppProxyHealthServices(
         (endpoint) => `${endpoint.method} ${endpoint.path}`,
       ),
     );
-    // A fixture for a route the proxy no longer serves would silently stop probing it.
+    // The proxy owns its routes: flag a fixture for one it no longer serves, and probe the rest.
     for (const route of Object.keys(fixtures.get(id) ?? {})) {
       if (!routes.has(route))
-        throw new Error(
+        console.warn(
           `mppProxyServices "${id}" has a health check for "${route}", which the proxy does not serve`,
         );
     }
