@@ -17,80 +17,77 @@ The `mpp-go` module provides payment-aware HTTP clients, server middleware, and 
 
 ## Install
 
+`mpp-go` requires Go 1.26.12 or newer. Run `go get` on the Tempo package you use, not the module root; the examples below build with that one command:
+
 ```bash [test.sh]
-$ go get github.com/tempoxyz/mpp-go
+# Client
+$ go get github.com/tempoxyz/mpp-go/pkg/tempo/client
+# Server
+$ go get github.com/tempoxyz/mpp-go/pkg/tempo/server
 ```
 
 ## Quick start
 
 ### Server example
 
-```go [server.go]
-method, err := charge.New(charge.Config{
-	Recipient: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-	RPCURL:    "https://rpc.moderato.tempo.xyz",
-	Store:     tempo.NewMemoryStore(), // Development only.
-})
-if err != nil {
-	log.Fatal(err)
-}
+A complete `net/http` server: `GET /resource` costs 0.1 OUSD on Tempo testnet.
 
-payment, err := server.New(
-	method,
-	"api.example.com",
-	"replace-with-at-least-32-bytes-of-secret",
-)
-if err != nil {
-	log.Fatal(err)
-}
-
-handler := server.ChargeMiddleware(payment, server.ChargeParams{
-	Amount:      "0.50",
-	Description: "Paid content",
-})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-	credential := server.CredentialFromContext(r.Context())
-	receipt := server.ReceiptFromContext(r.Context())
-	_ = json.NewEncoder(w).Encode(map[string]any{
-		"payer":     credential.Source,
-		"reference": receipt.Reference,
-	})
-}))
+```bash [test.sh]
+$ go mod init example.com/paid-api
+$ go get github.com/tempoxyz/mpp-go/pkg/tempo/server
 ```
 
-The secret must contain at least 32 bytes. Keep it in a secret manager. Use a shared persistent replay store across production replicas. `tempo.NewMemoryStore()` is only suitable for single-process development.
+```go [main.go]
+// [!include ~/snippets/quickstart/go/server.go]
+```
+
+:::warning[Set MPP_SECRET_KEY]
+The example passes `MPP_SECRET_KEY` to `server.New`, which fails when the secret is shorter than 32 bytes. Run `openssl rand -hex 32` to create one, keep it in a secret manager, and never log it.
+:::
+
+```bash [test.sh]
+$ export MPP_SECRET_KEY=$(openssl rand -hex 32)
+$ go run .
+```
+
+The second argument to `server.New` is the realm, which every Challenge binds. Set it to your public host, the same on every replica. An empty realm stays empty; pass `server.DetectRealm()` to read `MPP_REALM` or a platform variable such as `FLY_APP_NAME` or `VERCEL_URL`, with `"MPP Payment"` as the fallback.
+
+Use a shared persistent replay store across production replicas. `tempo.NewMemoryStore()` is only suitable for single-process development.
+
+### Fund a testnet wallet
+
+Create a key and send it test OUSD and pathUSD with [Foundry](https://getfoundry.sh), or use the [Tempo faucet](https://tempo.com/developers/docs/quickstart/faucet):
+
+```bash [test.sh]
+$ cast wallet new
+$ cast rpc tempo_fundAddress <YOUR_ADDRESS> --rpc-url https://rpc.moderato.tempo.xyz
+```
 
 ### Client example
 
-```go [client.go]
-import (
-	"context"
-	"fmt"
-	"log"
-	"os"
+A complete client that pays the [paid ping demo](https://mpp.dev/api/ping/paid) on Tempo testnet with the key in `MPP_PRIVATE_KEY`:
 
-	"github.com/tempoxyz/mpp-go/pkg/client"
-	charge "github.com/tempoxyz/mpp-go/pkg/tempo/client"
-)
-
-method, err := charge.New(charge.Config{
-	PaymentPolicy: charge.MaxAmount("", "0.50", 6),
-	PrivateKey:    os.Getenv("MPP_PRIVATE_KEY"),
-	RPCURL:        "https://rpc.moderato.tempo.xyz",
-})
-if err != nil {
-	log.Fatal(err)
-}
-c := client.New([]client.Method{method})
-
-resp, err := c.Get(context.Background(), "https://api.example.com/resource")
-if err != nil {
-	log.Fatal(err)
-}
-defer resp.Body.Close()
-fmt.Println("Status:", resp.StatusCode)
+```bash [test.sh]
+$ go mod init example.com/paid-client
+$ go get github.com/tempoxyz/mpp-go/pkg/tempo/client
 ```
 
-`PaymentPolicy` must authorize every nonzero payment. A missing policy rejects paid Challenges. Combine `MaxAmount`, `AllowChainIDs`, and a custom policy when you can pin the currency, chain, recipient, and budget.
+```go [main.go]
+// [!include ~/snippets/quickstart/go/client.go]
+```
+
+```bash [test.sh]
+$ export MPP_PRIVATE_KEY=0x…
+$ go run .
+```
+
+`PaymentPolicy` must authorize every nonzero payment. A missing policy rejects paid Challenges. The paid ping demo charges pathUSD, so the example caps every currency with `MaxAmountAnyCurrency`. To pay only in OUSD, pin the currency:
+
+```go
+PaymentPolicy: charge.MaxAmount(tempo.OUSDAddress, "0.50", 6), // OUSD
+```
+
+Combine policies with `charge.AllPolicies`, for example `MaxAmount` with `AllowChainIDs` and a custom recipient check.
 
 :::info[Go live]
 Before going live, set `RPCURL` to `https://rpc.tempo.xyz` (Tempo mainnet) and fund a mainnet account.
@@ -283,13 +280,15 @@ Parse the `Payment-Receipt` header from the response:
 ```go
 import "github.com/tempoxyz/mpp-go/pkg/mpp"
 
-receipt, err := mpp.ParseReceipt(resp.Header.Get("Payment-Receipt"))
+receipt, err := mpp.ReceiptFromResponse(resp)
 if err != nil {
 	log.Fatal(err)
 }
 fmt.Println("Status:", receipt.Status)
 fmt.Println("Reference:", receipt.Reference)
 ```
+
+For a Tempo charge, `Reference` is the transaction hash. Look it up with `cast receipt <reference> --rpc-url https://rpc.moderato.tempo.xyz`.
 
 For manual Challenge and Credential handling, see [Core types](#core-types).
 
@@ -306,8 +305,8 @@ Local verification requires a `tempo.Store`. Production replicas must share a pe
 ```go
 payment, err := server.New(
 	method,
-	"api.example.com",
-	secret,
+	"api.example.com", // Realm
+	os.Getenv("MPP_SECRET_KEY"),
 	server.WithRequiresAuth(true),
 )
 ```
@@ -332,7 +331,7 @@ if result.IsChallenge() {
 
 ### Framework integrations
 
-`ChargeMiddleware` works with `net/http` and Chi. Dedicated adapters are available for Echo, Fiber, and Gin. Read the verified Credential and Receipt with `CredentialFromContext` and `ReceiptFromContext`.
+`payment.ChargeFunc(amount, handler)` wraps a fixed-price handler, and `ChargeMiddleware` takes full `ChargeParams`. Both work with `net/http` and Chi. Dedicated adapters are available for Echo, Fiber, and Gin. Read the verified Credential and Receipt with `CredentialFromContext` and `ReceiptFromContext`.
 
 ### Server `charge.Config`
 
