@@ -151,7 +151,7 @@ const payment = Mppx.create({
 
 ### With payment hooks
 
-Register hooks on the returned `payment` instance to observe Challenges, successful payments, and failures.
+Register handlers with `payment.on(event, handler)` to observe Challenges, successful payments, and failures. The `onChallengeCreated`, `onPaymentFailed`, and `onPaymentSuccess` shortcuts are deprecated and scheduled for removal in a later release.
 
 ```ts twoslash
 import { Mppx, tempo } from 'mppx/server'
@@ -160,15 +160,15 @@ const payment = Mppx.create({
   methods: [tempo.charge({ testnet: true })],
 })
 
-payment.onChallengeCreated(({ challenge, request }) => {
+payment.on('challenge.created', ({ challenge, request }) => {
   console.log('challenge created:', challenge.id, request.amount)
 })
 
-payment.onPaymentFailed(({ challenge, error }) => {
+payment.on('payment.failed', ({ challenge, error }) => {
   console.error('payment failed:', challenge.id, error.name)
 })
 
-payment.onPaymentSuccess(({ payer, receipt, request, requestInput }) => {
+payment.on('payment.success', ({ payer, receipt, request, requestInput }) => {
   console.log('payment success:', payer, receipt.reference, request.amount, requestInput?.amount)
 })
 ```
@@ -186,7 +186,7 @@ The returned object includes intent functions (for example, `charge`), `broadcas
 
 Payment-success hooks receive the canonical `request` included in the Challenge and an optional `requestInput`. `requestInput` contains the resolved server-side method input before request-schema output transforms, including fields intentionally omitted from the Challenge. Both values are immutable snapshots. Standalone Credential verification omits `requestInput` when you don't pass route options.
 
-The optional `payer` is the identity established by method validation. Tempo and EVM charges report the recovered payer address; other methods may omit it. Use this verified value when associating a successful payment with an account. `onPaymentFailed` receives `InternalPaymentError.cause` for unexpected server failures; the cause isn't sent to clients.
+The optional `payer` is the identity established by method validation. Tempo and EVM charges report the recovered payer address; other methods may omit it. Use this verified value when associating a successful payment with an account. `payment.failed` handlers receive `InternalPaymentError.cause` for unexpected server failures; the cause isn't sent to clients.
 
 ### Challenge issuance
 

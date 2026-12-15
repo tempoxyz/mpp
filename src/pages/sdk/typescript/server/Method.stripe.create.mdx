@@ -296,7 +296,7 @@ Creates a Base x402 charge method for a Stripe Base deposit address. Pass an x40
 
 Returns an SPT charge method plus each stablecoin method with a configured deposit address. Pass `{ exclude: ['spt'] }` or `{ exclude: ['tempo'] }` to omit a default.
 
-Call `.additional(config)` before awaiting asynchronous address resolution. The config accepts `base`, `solana`, and `tempo.session` entries. Stablecoin charge methods record successful payments in Stripe without replacing their existing `onPaymentSuccess` hooks. Tempo Session methods record settlement deltas that floor to at least one cent before calling their existing `onSessionSettlement` hooks.
+Call `.additional(config)` before awaiting asynchronous address resolution. The config accepts `base`, `solana`, and `tempo.session` entries. Stablecoin charge methods record successful payments in Stripe without replacing their existing payment-success handlers. Tempo Session methods record settlement deltas that floor to at least one cent before calling their existing `onSessionSettlement` hooks.
 
 Function resolvers run in parallel. If one network fails, `mppx` logs a warning, excludes that network's methods, and keeps the methods whose addresses resolved.
 

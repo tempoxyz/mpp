@@ -170,7 +170,11 @@ Metadata included in the Challenge and attached to the Stripe `PaymentIntent`. `
 
 Stripe Business Network profile ID.
 
-### onPaymentSuccess (optional)
+### onPaymentSuccess (deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
+:::
 
 - **Type:** `Method.OnPaymentSuccessFn<typeof stripe.Methods.charge>`
 

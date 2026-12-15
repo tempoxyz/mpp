@@ -196,13 +196,14 @@ const mppx = Mppx.create({
       account,
       chainId: 4217,
       currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-      onPaymentSuccess({ receipt }) { // [!code hl:start]
-        channelIds.add(receipt.reference as `0x${string}`)
-      }, // [!code hl:end]
       store,
     }),
   ],
 })
+
+mppx.on('payment.success', ({ receipt }) => { // [!code hl:start]
+  channelIds.add(receipt.reference as `0x${string}`)
+}) // [!code hl:end]
 
 async function supervise() {
   const result = await tempo.session.superviseCloses({ // [!code hl:start]
