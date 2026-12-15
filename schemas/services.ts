@@ -11444,6 +11444,53 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Vardera ─────────────────────────────────────────────────────────────
+  {
+    id: "vardera",
+    name: "Vardera",
+    owners: [{ id: 617638, login: "michaelcox" }],
+    url: "https://www.vardera.com",
+    serviceUrl: "https://api.vardera.com",
+    description:
+      "Identify and grade trading cards and coins from photos, and price cards. Check a listing before an agent buys it.",
+    icon: "https://framerusercontent.com/images/60afRqMFpsTBRevR26kPZrsQwQ.png",
+    categories: ["ai", "data"],
+    integration: "first-party",
+    tags: ["collectibles", "trading-cards", "coins", "grading", "pricing", "computer-vision"],
+    status: "active",
+    docs: {
+      homepage: "https://www.vardera.com/agents",
+      llmsTxt: "https://docs.vardera.com/llms.txt",
+      apiReference: "https://docs.vardera.com/api/cards/agents",
+    },
+    provider: {
+      name: "Vardera",
+      url: "https://www.vardera.com",
+    },
+    realm: "api.vardera.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: false,
+        route: "POST /cards/assessments/agents",
+        desc: "Identify, grade and price a trading card from its photos",
+        dynamic: true,
+        amountHint: "$1.99 graded card, $0.99 identity and price; free when nothing can be sold",
+        unitType: "request",
+        docs: "https://docs.vardera.com/api/cards/agents",
+      },
+      {
+        healthCheck: false,
+        route: "POST /coins/assessments/agents",
+        desc: "Identify and grade a coin from its photos",
+        amount: "99",
+        unitType: "request",
+        docs: "https://docs.vardera.com/api/coins/agents",
+      },
+    ],
+  },
 ];
 
 export {
