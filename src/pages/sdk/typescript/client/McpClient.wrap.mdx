@@ -147,11 +147,27 @@ Caps each charge in a trusted reference currency or asset atomic units.
 
 Array of payment methods to use when handling payment Challenges. The wrapper matches Challenges from the server against installed methods by name and intent.
 
-### config.onPaymentRequired (optional)
+### config.onChallenge (optional)
+
+- **Type:** `(challenge: Challenge, helpers: { createCredential: (context?) => Promise<string> }) => Promise<string | undefined | false>`
+
+Called before paying a Challenge, as on [`Mppx.create`](/sdk/typescript/client/Mppx.create). Return a Credential to send it, `undefined` to pay with the method's default Credential, or `false` to decline: nothing is paid and the call throws. A per-call `onChallenge` in `callTool`'s third argument overrides it; `null` skips the configured hook.
+
+```ts
+McpClient.wrap(client, {
+  methods: [tempo({ account })],
+  async onChallenge(challenge) {
+    if (challenge.intent !== 'charge') return false
+    return undefined
+  },
+})
+```
+
+### config.onPaymentRequired (optional, deprecated)
 
 - **Type:** `(challenge: Challenge) => boolean | Promise<boolean>`
 
-Approval hook called before signing. Return `false` to refuse payment. A per-call `onPaymentRequired` in the third argument overrides it; `null` bypasses the configured hook.
+Deprecated: use `onChallenge`, returning `false` to decline. Still works and will be removed in a later release. Return `false` to refuse payment. A per-call `onPaymentRequired` overrides it; `null` bypasses the configured hook.
 
 ### config.orderChallenges (optional)
 
