@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import { isAbsolute, relative, resolve } from "node:path";
 import type {
   Expression,
   JSXElement,
@@ -67,6 +69,7 @@ function transformNode(
   headingDepth: number,
   blogPosts: unknown,
 ): RootContent[] {
+  if (node.type === "code") return [resolveIncludes(node)];
   if (!isMdxJsxElement(node))
     return [transformChildren(node, headingDepth, blogPosts)];
 
@@ -123,6 +126,49 @@ function transformNode(
       // plugin. Preserve anything else so `vocs markdown-audit` reports it.
       return [transformChildren(node, headingDepth, blogPosts)];
   }
+}
+
+const SOURCE_DIR = resolve(import.meta.dirname, "../src");
+const INCLUDE_LINE = /^\s*\/\/ \[!include ~\/([^\s:\]]+)(?::([^\s\]]+))?\]\s*$/;
+const REGION_LINE = /^\s*\/\/ \[!(region|endregion) (.*)\]\s*$/;
+
+/**
+ * Inlines `// [!include ~/file]` and `// [!include ~/file:region]` markers the
+ * way the site's code renderer does, so text exports carry the code instead of
+ * the marker. A missing file keeps its marker, as on the site.
+ */
+export function resolveIncludes(code: Code, sourceDir = SOURCE_DIR): Code {
+  if (!code.value.includes("// [!include ~/")) return code;
+  const value = code.value
+    .split("\n")
+    .map((line) => {
+      const match = line.match(INCLUDE_LINE);
+      if (!match) return line;
+      const file = resolve(sourceDir, match[1]);
+      const path = relative(sourceDir, file);
+      if (path.startsWith("..") || isAbsolute(path) || !existsSync(file))
+        return line;
+      return extractRegion(
+        readFileSync(file, "utf8").replace(/\n$/, ""),
+        match[2],
+      );
+    })
+    .join("\n");
+  return { ...code, value };
+}
+
+function extractRegion(source: string, region: string | undefined): string {
+  let inside = region === undefined;
+  const lines: string[] = [];
+  for (const line of source.split("\n")) {
+    const marker = line.match(REGION_LINE);
+    if (marker) {
+      if (marker[2] === region) inside = marker[1] === "region";
+      continue;
+    }
+    if (inside) lines.push(line);
+  }
+  return lines.join("\n");
 }
 
 function transformChildren(

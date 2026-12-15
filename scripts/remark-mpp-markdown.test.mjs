@@ -1,5 +1,8 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import remarkMppMarkdown from "./remark-mpp-markdown.ts";
+import remarkMppMarkdown, { resolveIncludes } from "./remark-mpp-markdown.ts";
 
 const BLOG_POSTS = [
   {
@@ -503,6 +506,45 @@ describe("remarkMppMarkdown", () => {
       },
       paragraph([{ type: "text", value: "Install with npm." }]),
     ]);
+  });
+
+  it("inlines included snippet files in code blocks, including inside tabs", () => {
+    const code = {
+      lang: "go",
+      meta: "[main.go]",
+      type: "code",
+      value: "// [!include ~/snippets/quickstart/go/client.go]",
+    };
+    const [, block] = transform([
+      flow("Tabs", [], [flow("Tab", [attribute("title", "Go")], [code])]),
+    ]).children;
+
+    expect(block.type).toBe("code");
+    expect(block.lang).toBe("go");
+    expect(block.value).toMatch(/^package main\n/);
+    expect(block.value).not.toContain("[!include");
+  });
+
+  it("includes named regions and keeps markers for missing files", () => {
+    const dir = mkdtempSync(join(tmpdir(), "remark-mpp-markdown-"));
+    writeFileSync(
+      join(dir, "example.ts"),
+      "const a = 1\n// [!region b]\nconst b = 2\n// [!endregion b]\nconst c = 3\n",
+    );
+    const code = (value) => ({ lang: "ts", type: "code", value });
+
+    expect(resolveIncludes(code("// [!include ~/example.ts]"), dir).value).toBe(
+      "const a = 1\nconst b = 2\nconst c = 3",
+    );
+    expect(
+      resolveIncludes(code("// [!include ~/example.ts:b]"), dir).value,
+    ).toBe("const b = 2");
+    expect(resolveIncludes(code("// [!include ~/missing.ts]"), dir).value).toBe(
+      "// [!include ~/missing.ts]",
+    );
+    expect(
+      resolveIncludes(code("// [!include ~/../outside.ts]"), dir).value,
+    ).toBe("// [!include ~/../outside.ts]");
   });
 
   it("rejects missing or incomplete blog metadata", () => {

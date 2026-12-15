@@ -9,6 +9,7 @@
     "check:ci": "biome check",
     "check:markdown": "vocs markdown-audit",
     "check:generated": "pnpm generate:pages && git diff --exit-code -- src/pages.gen.ts",
+    "check:snippets": "NODE_USE_ENV_PROXY=1 node --use-system-ca scripts/check-quickstart-snippets.ts",
     "check:services": "NODE_USE_ENV_PROXY=1 node --use-system-ca scripts/service-health/run.ts",
     "check:sdk-drift": "tsx .github/actions/sdk-drift-check/check-sdk-drift.ts",
     "check:types": "tsc --noEmit",

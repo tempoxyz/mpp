@@ -18,67 +18,72 @@ The `pympp` package provides payment-aware HTTP clients, server handlers, and pr
 ## Install
 
 ```bash [test.sh]
+# Client
 $ pip install "pympp[tempo]"
+# Server with FastAPI
+$ pip install "pympp[tempo,fastapi]" uvicorn
 ```
 
-`pympp` requires Python 3.11 or newer. The `tempo` extra installs Tempo signing dependencies.
+`pympp` requires Python 3.11 or newer. The `tempo` extra installs Tempo signing dependencies, and the `fastapi` extra installs FastAPI.
 
 ## Quick start
 
 ### Server example
 
+A complete FastAPI server: `GET /resource` costs 0.1 OUSD on Tempo testnet.
+
+```bash [test.sh]
+$ pip install "pympp[tempo,fastapi]" uvicorn
+```
+
 ```python [server.py]
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
-from mpp import Credential, Receipt
-from mpp.methods.tempo import server as tempo
-from mpp.server import Mpp, pay
+// [!include ~/snippets/quickstart/python/server.py]
+```
 
-app = FastAPI()
-payment = Mpp(
-    methods=tempo.charge(
-        chain_id=42431,  # Tempo testnet (Moderato)
-        recipient="0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-    ),
-)
+:::warning[Set MPP_SECRET_KEY]
+`Mpp` reads `MPP_SECRET_KEY` from the environment and raises `ValueError` without it. Run `openssl rand -hex 32` to create one, keep it in a secret manager, and never log it.
+:::
 
-@app.get("/resource")
-@pay(payment.charge(amount="0.50"))
-async def get_resource(
-    request: Request,
-    credential: Credential,
-    receipt: Receipt,
-):
-    return JSONResponse({"data": "paid content", "payer": receipt.payer})
+```bash [test.sh]
+$ export MPP_SECRET_KEY=$(openssl rand -hex 32)
+$ uvicorn server:app --port 3000
 ```
 
 `@pay` converts FastAPI, Starlette, Django, and Flask requests into the framework-neutral payment flow. It returns the `402` response or adds the Receipt to a successful response.
 
-### Client example
+The realm comes from `MPP_REALM` or a platform variable such as `FLY_APP_NAME` or `VERCEL_URL`, and defaults to `localhost`. In production, pass `realm="api.example.com"` to `Mpp`: your public host, the same on every replica.
 
-```python [client.py]
-from mpp.client import Mpp
-from mpp.methods.tempo import OUSD, TempoAccount
-from mpp.methods.tempo import client as tempo
+### Fund a testnet wallet
 
-account = TempoAccount.from_key("0x...")
-method = tempo.charge(
-    account=account,
-    allowed_chain_ids=[42431],  # Tempo testnet (Moderato)
-    currency=OUSD,
-    max_amount="0.50",
-    max_amount_decimals=6,
-)
+Create a key and send it test OUSD and pathUSD with the [Tempo faucet](https://tempo.com/developers/docs/quickstart/faucet). From a terminal, use [Foundry](https://getfoundry.sh) or the faucet API:
 
-async with Mpp(
-    allowed_origins=["https://api.example.com"],
-    methods=[method],
-) as payment:
-    response = await payment.fetch("https://api.example.com/resource")
-    print(response.json())
+```bash [test.sh]
+$ cast wallet new
+$ cast rpc tempo_fundAddress <YOUR_ADDRESS> --rpc-url https://rpc.moderato.tempo.xyz
+# Or, without Foundry
+$ curl -X POST https://tempo.com/developers/api/faucet -H "Content-Type: application/json" -d '{"address": "<YOUR_ADDRESS>"}'
 ```
 
-`allowed_origins` authorizes automatic payment only to exact HTTP origins. An empty list disables automatic payment. Pin allowed origins, chains, currencies, recipients, and maximum amounts when the values are known. A Challenge realm is not an authenticated origin.
+### Client example
+
+A complete client that pays the [paid ping demo](https://mpp.dev/api/ping/paid) on Tempo testnet with the key in `MPP_PRIVATE_KEY`:
+
+```bash [test.sh]
+$ pip install "pympp[tempo]"
+```
+
+```python [client.py]
+// [!include ~/snippets/quickstart/python/client.py]
+```
+
+```bash [test.sh]
+$ export MPP_PRIVATE_KEY=0x…
+$ python client.py
+```
+
+`allowed_origins` authorizes automatic payment only to exact HTTP origins. An empty list disables automatic payment. Pin allowed origins, chains, currencies, recipients, and maximum amounts when the values are known; `max_amount` requires `currency` or `currencies`. A Challenge realm is not an authenticated origin.
+
+For a Tempo charge, the Receipt's `reference` is the transaction hash. Look it up with `cast receipt <reference> --rpc-url https://rpc.moderato.tempo.xyz`. The `Payment-Receipt` header doesn't carry the payer; on the server, `receipt.payer` holds the payer that verification confirmed.
 
 :::info[Go live]
 Before going live, set `chain_id=4217` (Tempo mainnet) on the server, set `allowed_chain_ids=[4217]` on the client, and fund a mainnet account.
@@ -173,6 +178,28 @@ async with httpx.AsyncClient(transport=transport) as client:
     response = await client.get("https://api.example.com/resource")
 ```
 
+### HTTP proxies
+
+`PaymentTransport` sends requests through its own inner transport. To route payments through an HTTP proxy, set the proxy on that transport:
+
+```python [client.py]
+import os
+
+import httpx
+from mpp.client import PaymentTransport
+
+transport = PaymentTransport(
+    allowed_origins=["https://mpp.dev"],
+    inner=httpx.AsyncHTTPTransport(proxy=os.environ["HTTPS_PROXY"]),
+    methods=[method],
+)
+
+async with httpx.AsyncClient(transport=transport) as client:
+    response = await client.get("https://mpp.dev/api/ping/paid")
+```
+
+`httpx` rejects IPv6 CIDR entries in `NO_PROXY`, such as `fd00::/8`, with `httpx.InvalidURL`. Remove them from `NO_PROXY` for the Python process.
+
 For manual Challenge and Credential handling, see [Core types](#core-types).
 
 ## Server
@@ -198,12 +225,12 @@ Return `result.response` for method-managed requests such as session top-ups and
 ### Configure Tempo
 
 ```python [server.py]
-from mpp.methods.tempo import PATH_USD
+from mpp.methods.tempo import OUSD
 from mpp.methods.tempo import server as tempo
 
 methods = tempo.charge(
-    chain_id=42431,
-    currencies=[PATH_USD],
+    chain_id=42431,  # Tempo testnet (Moderato)
+    currencies=[OUSD],
     recipient="0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
     rpc_url="https://rpc.moderato.tempo.xyz",
 )

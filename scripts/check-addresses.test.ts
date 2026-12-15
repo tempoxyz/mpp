@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { PaymentRequest } from "mppx";
 import { describe, expect, it } from "vitest";
 
-const DOCS_DIRS = ["../src/pages", "../skills"].map((dir) =>
+const DOCS_DIRS = ["../src/pages", "../src/snippets", "../skills"].map((dir) =>
   resolve(import.meta.dirname, dir),
 );
 
@@ -62,7 +62,7 @@ async function collectDocFiles(dir: string): Promise<string[]> {
     const full = resolve(dir, entry.name);
     if (entry.isDirectory()) {
       files.push(...(await collectDocFiles(full)));
-    } else if (/\.mdx?$/.test(entry.name)) {
+    } else if (/\.(mdx?|ts|tsx|rs|go|py)$/.test(entry.name)) {
       files.push(full);
     }
   }
