@@ -45,6 +45,14 @@ export function charge(parameters: {
   const { html } = parameters
 
   return Method.toServer(lightning, {
+    async broadcast({ credential }) {
+      return Receipt.from({
+        method: 'lightning',
+        reference: credential.payload.preimage,
+        status: 'success',
+        timestamp: new Date().toISOString(),
+      })
+    },
     // [!code hl:start]
     html: html
       ? {
@@ -56,14 +64,6 @@ export function charge(parameters: {
         }
       : undefined,
     // [!code hl:end]
-    async broadcast({ credential }) {
-      return Receipt.from({
-        method: 'lightning',
-        reference: credential.payload.preimage,
-        status: 'success',
-        timestamp: new Date().toISOString(),
-      })
-    },
   })
 }
 ```
