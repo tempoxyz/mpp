@@ -183,6 +183,27 @@ function isTempoProxyService(service: Service): boolean {
   }
 }
 
+/** A route path the site and health probes can join to the service URL. */
+function isRelativePath(path: unknown): boolean {
+  return (
+    typeof path === "string" &&
+    path.startsWith("/") &&
+    !path.startsWith("//") &&
+    !path.includes("\\")
+  );
+}
+
+/** Documentation links, when present, are HTTPS URLs without credentials, as the site and health probes require. */
+function isDocs(docs: unknown): boolean {
+  if (docs === undefined) return true;
+  if (!docs || typeof docs !== "object" || Array.isArray(docs)) return false;
+  return Object.values(docs).every((link) => {
+    if (typeof link !== "string" || !URL.canParse(link)) return false;
+    const url = new URL(link);
+    return url.protocol === "https:" && !url.username && !url.password;
+  });
+}
+
 /** A payment amount, when present, is an integer in base units, as the price displays and health probes read it. */
 function isPaymentAmount(endpoint: { payment?: unknown }): boolean {
   const payment = endpoint.payment;
@@ -231,9 +252,10 @@ function parseProxyManifest(value: unknown): ProxyManifest {
           endpoint !== null &&
           typeof endpoint === "object" &&
           typeof (endpoint as { method?: unknown }).method === "string" &&
-          typeof (endpoint as { path?: unknown }).path === "string" &&
+          isRelativePath((endpoint as { path?: unknown }).path) &&
           isPaymentAmount(endpoint as { payment?: unknown }),
-      )
+      ) ||
+      !isDocs(manifest.docs)
     ) {
       throw new Error("Invalid MPP proxy service");
     }

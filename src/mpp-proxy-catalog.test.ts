@@ -142,6 +142,24 @@ describe("MPP proxy catalog", () => {
     );
   });
 
+  it("rejects a documentation link that is not HTTPS", () => {
+    const entry = service("openai", "OpenAI", "100");
+    const manifest = {
+      services: [
+        {
+          ...entry,
+          manifest: {
+            ...entry.manifest,
+            docs: { homepage: "http://openai.com" },
+          },
+        },
+      ],
+    };
+    expect(() => mergeMppProxyCatalog(staticCatalog, manifest)).toThrow(
+      "Invalid MPP proxy service",
+    );
+  });
+
   it("rejects a payment amount that is not an integer in base units", () => {
     const manifest = { services: [service("openai", "OpenAI", "1.5")] };
     expect(() => mergeMppProxyCatalog(staticCatalog, manifest)).toThrow(
