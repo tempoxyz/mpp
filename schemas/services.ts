@@ -11524,6 +11524,64 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Tereno ───────────────────────────────────────────────────────────
+  {
+    id: "tereno",
+    name: "Tereno",
+    owners: [{ id: 65908407, login: "RobMartello" }],
+    url: "https://www.tereno.xyz",
+    serviceUrl: "https://www.tereno.xyz",
+    description:
+      "Economic entity intelligence for autonomous agents. Resolves companies, protocols, issuers, and counterparties across GLEIF LEI, SEC EDGAR filings, mandatory OFAC/UK/EU/UN sanctions lists, and Polymarket/Kalshi exposure into reusable Context Graph evidence units with provenance and signed EIP-712 receipts.",
+    categories: ["data", "blockchain"],
+    integration: "first-party",
+    tags: [
+      "entity-intelligence",
+      "sanctions-screening",
+      "sec-edgar",
+      "gleif-lei",
+      "kyb",
+      "context-graph",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://www.tereno.xyz/docs",
+      llmsTxt: "https://www.tereno.xyz/llms.txt",
+      apiReference: "https://www.tereno.xyz/openapi.json",
+    },
+    provider: { name: "Tereno", url: "https://www.tereno.xyz" },
+    realm: "www.tereno.xyz",
+    intent: "charge",
+    payments: [
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      TEMPO_PAYMENT,
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: { ticker: "NVDA", domain: "nvidia.com" },
+        },
+        route: "POST /api/v1/capabilities/entity.evidence/invoke",
+        desc: "Verify an economic entity across GLEIF LEI, SEC EDGAR filings, mandatory OFAC/UK/EU/UN sanctions, and prediction-market exposure into reusable Context Graph evidence units.",
+        dynamic: true,
+        amountHint: "$0.01 cache hit, $0.025 partial reuse, $0.06 cold miss",
+        unitType: "request",
+        docs: "https://www.tereno.xyz/openapi.json",
+      },
+      {
+        healthCheck: {
+          path: "/api/v1/capabilities/entity.evidence/invoke?ticker=NVDA&domain=nvidia.com",
+        },
+        route: "GET /api/v1/capabilities/entity.evidence/invoke",
+        desc: "Query economic entity intelligence via URL parameters (ticker, domain, lei, cik, canonicalEntityId, or address).",
+        dynamic: true,
+        amountHint: "$0.01 cache hit, $0.025 partial reuse, $0.06 cold miss",
+        unitType: "request",
+        docs: "https://www.tereno.xyz/openapi.json",
+      },
+    ],
+  },
 ];
 
 export {
