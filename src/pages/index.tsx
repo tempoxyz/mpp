@@ -60,8 +60,8 @@ export default function HomePage() {
   return (
     <>
       <MarketingHead
-        description="MPP is the open standard for agentic payments from Tempo and Stripe. Let AI agents pay for APIs and content per request, with no API keys or checkout."
-        imageDescription="Let AI agents pay for APIs"
+        description="MPP is the open standard for agentic payments from Tempo and Stripe. Agents, apps and people pay for APIs per request, with no API keys or checkout."
+        imageDescription="Pay for APIs per request, with no API keys or checkout"
         path="/"
         title="Machine Payments Protocol for agentic payments"
       />
