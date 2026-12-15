@@ -243,7 +243,11 @@ Function that returns a viem client for the given chain ID.
 
 Minimum voucher delta to accept as a numeric string. Rejects vouchers where the increment over the previous highest voucher is below this threshold.
 
-### onPaymentSuccess (optional)
+### onPaymentSuccess (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
+:::
 
 - **Type:** `Method.OnPaymentSuccessFn<typeof tempo.Methods.session>`
 

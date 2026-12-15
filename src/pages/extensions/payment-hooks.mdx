@@ -45,12 +45,14 @@ Payment hooks follow the `402` payment flow. The server issues a Challenge for a
 
 Register server hooks on the object returned by `Mppx.create` from `mppx/server`.
 
-| Hook | Canonical event | Runs when |
-|---|---|---|
-| `onChallengeCreated` | `challenge.created` | The server issues a payment Challenge |
-| `onPaymentSuccess` | `payment.success` | The server verifies payment and creates a Receipt |
-| `onPaymentFailed` | `payment.failed` | A submitted Credential or standalone verification fails |
-| `on('*', handler)` | `*` | Any server payment event fires |
+| Event | Runs when |
+|---|---|
+| `challenge.created` | The server issues a payment Challenge |
+| `payment.success` | The server verifies payment and creates a Receipt |
+| `payment.failed` | A submitted Credential or standalone verification fails |
+| `*` | Any server payment event fires |
+
+Subscribe with `payment.on(event, handler)`. The `onChallengeCreated`, `onPaymentSuccess`, and `onPaymentFailed` shortcuts are deprecated and scheduled for removal in a later release.
 
 Server handlers are awaited inline and sequentially on the payment request path. Handler errors are ignored and do not change payment handling, but slow handlers still delay the response.
 
@@ -61,7 +63,7 @@ const payment = Mppx.create({
   methods: [tempo.charge({ testnet: true }), tempo.session({ chainId: 42431 })],
 })
 
-payment.onChallengeCreated(({ challenge, method, request }) => { // [!code hl]
+payment.on('challenge.created', ({ challenge, method, request }) => { // [!code hl]
   console.log('challenge.created', {
     amount: request.amount,
     challengeId: challenge.id,
@@ -70,7 +72,7 @@ payment.onChallengeCreated(({ challenge, method, request }) => { // [!code hl]
   })
 })
 
-payment.onPaymentSuccess(({ method, receipt, request }) => { // [!code hl]
+payment.on('payment.success', ({ method, receipt, request }) => { // [!code hl]
   console.log('payment.success', {
     amount: request.amount,
     intent: method.intent,
@@ -79,7 +81,7 @@ payment.onPaymentSuccess(({ method, receipt, request }) => { // [!code hl]
   })
 })
 
-payment.onPaymentFailed(({ error, method, submittedChallenge }) => { // [!code hl]
+payment.on('payment.failed', ({ error, method, submittedChallenge }) => { // [!code hl]
   console.log('payment.failed', {
     challengeId: submittedChallenge?.id,
     error: error.name,
@@ -91,44 +93,42 @@ payment.onPaymentFailed(({ error, method, submittedChallenge }) => { // [!code h
 
 ### Scope success hooks to a method
 
-Pass `onPaymentSuccess` to a method constructor when the side effect belongs only to that payment method and intent. The hook receives the associated Challenge, method-specific request, its Receipt, and the HTTP input when available.
+Check `context.method` in a `payment.success` handler when the side effect belongs only to one payment method or intent. The context carries the associated Challenge, method-specific request, its Receipt, and the HTTP input when available.
 
 ```ts
 import { Mppx, tempo } from 'mppx/server'
 
 const payment = Mppx.create({
-  methods: [
-    tempo.charge({
-      async onPaymentSuccess({ challenge, input, receipt, request }) {
-        await recordCharge({
-          amount: request.amount,
-          challengeId: challenge?.id,
-          path: input ? new URL(input.url).pathname : undefined,
-          reference: receipt.reference,
-        })
-      },
-      testnet: true,
-    }),
-    tempo.session({ chainId: 42431 }),
-  ],
+  methods: [tempo.charge({ testnet: true }), tempo.session({ chainId: 42431 })],
+})
+
+payment.on('payment.success', async ({ challenge, input, method, receipt, request }) => {
+  if (method.name !== 'tempo' || method.intent !== 'charge') return
+
+  await recordCharge({
+    amount: request.amount,
+    challengeId: challenge?.id,
+    path: input ? new URL(input.url).pathname : undefined,
+    reference: receipt.reference,
+  })
 })
 ```
 
-`mppx` registers this as a filtered `payment.success` listener. It runs only when both the method name and intent match. The server awaits it inline and ignores thrown errors, matching instance-level server hook behavior. `challenge` is optional for compatibility, and `input` is absent for standalone `broadcastCredential` and `verifyCredential` calls.
+The per-method `onPaymentSuccess` constructor option is deprecated and scheduled for removal in a later release. `challenge` is optional, and `input` is absent for standalone `broadcastCredential` and `verifyCredential` calls.
 
 ## Client hooks
 
 Register client hooks on the object returned by `Mppx.create` from `mppx/client`.
 
-| Hook | Canonical event | Runs when |
-|---|---|---|
-| `onChallengeReceived` | `challenge.received` | A `402` Challenge is selected |
-| `onCredentialCreated` | `credential.created` | A Credential is created for the selected Challenge |
-| `onPaymentResponse` | `payment.response` | The retry after payment returns a successful response |
-| `onPaymentFailed` | `payment.failed` | Challenge parsing, Credential creation, or retry handling fails |
-| `on('*', handler)` | `*` | Any client payment event fires |
+| Event | Runs when |
+|---|---|
+| `challenge.received` | A `402` Challenge is selected |
+| `credential.created` | A Credential is created for the selected Challenge |
+| `payment.response` | The retry after payment returns a successful response |
+| `payment.failed` | Challenge parsing, Credential creation, or retry handling fails |
+| `*` | Any client payment event fires |
 
-`onChallengeReceived` runs before `onChallenge`. It can return a non-empty Credential string to override the default credential flow. Other client hooks are observers: thrown errors are ignored and do not change payment handling.
+Subscribe with `mppx.on(event, handler)`. Client events are observers: thrown errors are ignored and do not change payment handling. To decide how to pay, use the `onChallenge` option of `Mppx.create`. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release. Until then, a `challenge.received` handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
 
 ```ts twoslash [client.ts]
 import { Mppx, tempo } from 'mppx/client'
@@ -144,29 +144,21 @@ const mppx = Mppx.create({
   polyfill: false,
 })
 
-mppx.onChallengeReceived(({ challenge }) => { // [!code hl]
-  console.log('challenge.received', {
-    challengeId: challenge.id,
-    intent: challenge.intent,
-    method: challenge.method,
-  })
-})
-
-mppx.onCredentialCreated(({ challenge }) => { // [!code hl]
+mppx.on('credential.created', ({ challenge }) => { // [!code hl]
   console.log('credential.created', {
     challengeId: challenge.id,
     intent: challenge.intent,
   })
 })
 
-mppx.onPaymentResponse(({ challenge, response }) => { // [!code hl]
+mppx.on('payment.response', ({ challenge, response }) => { // [!code hl]
   console.log('payment.response', {
     intent: challenge.intent,
     status: response.status,
   })
 })
 
-mppx.onPaymentFailed(({ challenge, error }) => { // [!code hl]
+mppx.on('payment.failed', ({ challenge, error }) => { // [!code hl]
   console.log('payment.failed', {
     challengeId: challenge?.id,
     error: error instanceof Error ? error.name : 'Error',
@@ -238,7 +230,7 @@ const payment = Mppx.create({
   methods: [tempo.session({ chainId: 42431 })],
 })
 
-payment.onPaymentSuccess(({ method, receipt, request }) => { // [!code hl]
+payment.on('payment.success', ({ method, receipt, request }) => { // [!code hl]
   if (method.intent !== 'session') return
 
   console.log('session.payment.success', {
@@ -320,7 +312,7 @@ const payment = Mppx.create({
   methods: [tempo.charge({ testnet: true })],
 })
 
-const unsubscribe = payment.onPaymentSuccess(({ receipt }) => {
+const unsubscribe = payment.on('payment.success', ({ receipt }) => {
   console.log(receipt.reference)
 })
 

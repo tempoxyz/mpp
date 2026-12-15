@@ -162,7 +162,11 @@ Function that returns a viem client for the given chain ID. Overrides the defaul
 
 Lets compatible charge clients fund the requested stablecoin payment with MACH through the canonical swapper. This option applies only to `tempo.charge`; it doesn't change Sessions.
 
-### onPaymentSuccess (optional)
+### onPaymentSuccess (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
+:::
 
 - **Type:** `Method.OnPaymentSuccessFn<typeof tempo.Methods.charge> & Method.OnPaymentSuccessFn<typeof tempo.Methods.session>`
 
