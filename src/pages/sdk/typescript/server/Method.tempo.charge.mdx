@@ -391,7 +391,7 @@ Renders a payment page when the request accepts `text/html`. Pass an object to c
 
 Advertises canonical MACH funding for compatible single-recipient charges. Clients can spend MACH while the server receives the requested stablecoin. The server rejects MACH itself as the advertised `currency`.
 
-### onPaymentSuccess (deprecated)
+### onPaymentSuccess (optional, deprecated)
 
 :::warning
 Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.

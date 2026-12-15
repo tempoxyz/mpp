@@ -128,7 +128,7 @@ Register client hooks on the object returned by `Mppx.create` from `mppx/client`
 | `payment.failed` | Challenge parsing, Credential creation, or retry handling fails |
 | `*` | Any client payment event fires |
 
-Subscribe with `mppx.on(event, handler)`. Client events are observers: thrown errors are ignored and do not change payment handling. To decide how to pay, use the `onChallenge` option of `Mppx.create`. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release.
+Subscribe with `mppx.on(event, handler)`. Client events are observers: thrown errors are ignored and do not change payment handling. To decide how to pay, use the `onChallenge` option of `Mppx.create`. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release. Until then, a `challenge.received` handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
 
 ```ts twoslash [client.ts]
 import { Mppx, tempo } from 'mppx/client'

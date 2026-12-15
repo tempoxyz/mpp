@@ -97,7 +97,7 @@ const method = evm.charge({
 
 Token decimal places. Required for raw addresses; inferred from tokens and known assets when omitted.
 
-### onPaymentSuccess (deprecated)
+### onPaymentSuccess (optional, deprecated)
 
 :::warning
 Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.

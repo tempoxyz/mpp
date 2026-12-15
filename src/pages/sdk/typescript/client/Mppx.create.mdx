@@ -407,7 +407,7 @@ Payment hooks are for logging, monitoring, tracing, and request-local context. E
 | `payment.failed` | Challenge parsing, Credential creation, retry handling, or a paid retry with an unknown outcome fails |
 | `*` | Any client payment event fires |
 
-Subscribe with `mppx.on(event, handler)`. Handlers are observers: thrown errors are ignored and don't change payment handling. To decide how to pay, use the [`onChallenge`](#onchallenge-optional) option. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release.
+Subscribe with `mppx.on(event, handler)`. Handlers are observers: thrown errors are ignored and don't change payment handling. To decide how to pay, use the [`onChallenge`](#onchallenge-optional) option. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release. Until then, a `challenge.received` handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
 
 `payment.response` includes `receipt` when the response carries an MPP Receipt or successful x402 settlement header. For a charge, it also includes the atomic `amount` as a decimal string and the normalized `requirement` (network, asset, amount, recipient, and splits) that the Credential paid. Read the response directly when you need its body.
 
