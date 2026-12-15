@@ -158,6 +158,7 @@ describe("MPP proxy catalog", () => {
               ...entry.manifest.endpoints,
               { method: "GET", path: "/\t/evil.example/x" },
               { method: "GET", path: "//evil.example/x" },
+              { method: "GET ", path: "/padded-method" },
             ],
           },
         },

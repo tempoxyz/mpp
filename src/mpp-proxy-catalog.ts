@@ -50,6 +50,8 @@ const CATEGORIES = new Set<Category>([
   "web",
 ]);
 const SERVICE_ID = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+/** Methods a route can use; anything else in the manifest is dropped with its route. */
+const HTTP_METHODS = new Set(["DELETE", "GET", "HEAD", "PATCH", "POST", "PUT"]);
 
 /** Curated catalog fields for a proxy service, which its discovery manifest lacks. */
 export type MppProxyMetadata = Pick<
@@ -131,7 +133,10 @@ export function mergeMppProxyCatalog(
         ? { ...existing?.docs, ...manifestDocs }
         : undefined;
     const endpoints = entry.manifest.endpoints
-      .filter((endpoint) => isRoutePath(endpoint.path))
+      .filter(
+        (endpoint) =>
+          HTTP_METHODS.has(endpoint.method) && isRoutePath(endpoint.path),
+      )
       .map((endpoint) => {
         if (!endpoint.payment) return { ...endpoint, payment: null };
         const { amount, ...payment } = endpoint.payment;
