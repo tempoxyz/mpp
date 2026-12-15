@@ -142,6 +142,13 @@ describe("MPP proxy catalog", () => {
     );
   });
 
+  it("rejects a payment amount that is not an integer in base units", () => {
+    const manifest = { services: [service("openai", "OpenAI", "1.5")] };
+    expect(() => mergeMppProxyCatalog(staticCatalog, manifest)).toThrow(
+      "Invalid MPP proxy service",
+    );
+  });
+
   it("rejects a service whose domain does not match its id", () => {
     const invalid = service("openai", "OpenAI", "100");
     invalid.domain = "attacker.example";

@@ -183,6 +183,17 @@ function isTempoProxyService(service: Service): boolean {
   }
 }
 
+/** A payment amount, when present, is an integer in base units, as the price displays and health probes read it. */
+function isPaymentAmount(endpoint: { payment?: unknown }): boolean {
+  const payment = endpoint.payment;
+  if (payment === undefined || payment === null) return true;
+  if (typeof payment !== "object") return false;
+  const amount = (payment as { amount?: unknown }).amount;
+  return (
+    amount === undefined || (typeof amount === "string" && /^\d+$/.test(amount))
+  );
+}
+
 function parseProxyManifest(value: unknown): ProxyManifest {
   if (!value || typeof value !== "object") {
     throw new Error("MPP proxy manifest must be an object");
@@ -220,7 +231,8 @@ function parseProxyManifest(value: unknown): ProxyManifest {
           endpoint !== null &&
           typeof endpoint === "object" &&
           typeof (endpoint as { method?: unknown }).method === "string" &&
-          typeof (endpoint as { path?: unknown }).path === "string",
+          typeof (endpoint as { path?: unknown }).path === "string" &&
+          isPaymentAmount(endpoint as { payment?: unknown }),
       )
     ) {
       throw new Error("Invalid MPP proxy service");
