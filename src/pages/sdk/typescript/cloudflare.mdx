@@ -262,7 +262,7 @@ Processes a queue batch in order; returns `Promise<void>`. When an accepted vouc
 | `feePayerPolicy` (optional) | `Partial<FeePayer.Policy>` | Chain policy | Sponsored-transaction limits: `maxFeePerGas`, `maxGas`, `maxPriorityFeePerGas`, `maxTotalFee` (bigints), and `maxValidityWindowSeconds` (number). |
 | `feeToken` (optional) | `Address` | Resolved from client/chain | Fee-paying token override. |
 | `getClient` | `({ chainId: number }) => TransactionClient \| Promise<TransactionClient>` | Required | Returns a viem transaction client for the channel's chain; attach an account or supply `account`. |
-| `onSessionSettlement` (optional) | `Session.Server.OnSessionSettlement` | None | Callback after confirmation, with `amount`, `channelId`, `delta`, `trigger`, and `txHash`. |
+| `onSessionSettlement` (optional, deprecated) | `Session.Server.OnSessionSettlement` | None | Callback after confirmation, with `amount`, `channelId`, `delta`, `trigger`, and `txHash`. Deprecated: use `mppx.on('settlement.success', handler)`. |
 | `settle` (optional) | `typeof Session.Server.settle` | `Session.Server.settle` | Override for settling one channel. |
 | `store` | `Store.AtomicStore` | Required | The same channel store used for requests. |
 

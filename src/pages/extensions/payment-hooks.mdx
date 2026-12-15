@@ -69,9 +69,13 @@ Register server event handlers on the object returned by `Mppx.create` from `mpp
 | `challenge.created` | The server issues a payment Challenge |
 | `payment.success` | The server verifies payment and creates a Receipt |
 | `payment.failed` | A submitted Credential or standalone verification fails |
+| `settlement.success` | A session settlement or close transaction confirms on-chain |
+| `settlement.failed` | A scheduled settlement or close transaction fails |
 | `*` | Any server payment event fires |
 
 Subscribe with `payment.on(event, handler)`. The `onChallengeCreated`, `onPaymentSuccess`, and `onPaymentFailed` shortcuts are deprecated and scheduled for removal in a later release.
+
+The settlement events need mppx 0.23.0 or later. They can fire outside any payment request, such as for a scheduled settlement. See [Session settlement events](#session-settlement-events).
 
 Server handlers are awaited inline and sequentially on the payment request path. Handler errors are ignored and do not change payment handling, but slow handlers still delay the response.
 
@@ -214,7 +218,7 @@ Use `method.intent === 'charge'` on server events or `challenge.intent === 'char
 
 ## Session intent
 
-For `session`, events observe the MPP request flow around session Challenges and Credentials. Session-specific channel open, voucher, top-up, close, and settlement behavior is handled by the session method APIs; the payment event names remain the same.
+For `session`, events observe the MPP request flow around session Challenges and Credentials. Session-specific channel open, voucher, top-up, and close behavior is handled by the session method APIs; the payment event names remain the same. On-chain settlements report through [settlement events](#session-settlement-events).
 
 <MermaidDiagram chart={`sequenceDiagram
     participant Client
@@ -259,6 +263,30 @@ payment.on('payment.success', ({ method, receipt, request }) => { // [!code hl]
   })
 })
 ```
+
+### Session settlement events
+
+`settlement.success` fires when a settlement or close transaction confirms. `amount` is the cumulative amount settled to the payee and `delta` is the amount this transaction paid, both in raw token units. `trigger` is `settle`, `close`, or `scheduled`.
+
+`settlement.failed` fires when a scheduled settlement or Credential-driven close fails. Explicit `settle` calls report errors to their caller instead.
+
+```ts [server.ts]
+import { Mppx, tempo } from 'mppx/server'
+
+const payment = Mppx.create({
+  methods: [tempo.session({ chainId: 42431, settlementSchedule: { units: 100 } })],
+})
+
+payment.on('settlement.success', ({ amount, channelId, delta, trigger, txHash }) => { // [!code hl]
+  console.log('settlement.success', { amount, channelId, delta, trigger, txHash })
+})
+
+payment.on('settlement.failed', ({ chainId, channelId, error, trigger }) => { // [!code hl]
+  console.error('settlement.failed', { chainId, channelId, error, trigger })
+})
+```
+
+These events replace the deprecated `tempo.session` options `onSessionSettlement` and `onSessionSettlementFailure`, which still run and are scheduled for removal in a later release. Event payloads are the same, plus `method`.
 
 ## Subscription intent
 
