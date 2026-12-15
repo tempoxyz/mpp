@@ -159,7 +159,7 @@ export function LandingPage({ logos }: { logos?: Record<string, string> }) {
             <p className="-mt-4 max-w-[640px] font-sans text-base text-secondary leading-[1.5] md:-mt-5 md:text-lg">
               MPP (Machine Payments Protocol) is the open standard for agentic
               payments, from Tempo and Stripe. Agents, apps and people pay per
-              request, with no API keys, accounts or checkout, and any payment
+              request with no API keys, accounts or checkout, using any payment
               method.
             </p>
             <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -282,7 +282,7 @@ Object.assign(LandingPage, {
       {
         type: "text",
         value:
-          "Let AI agents pay for APIs. MPP (Machine Payments Protocol) is the open standard for agentic payments, from Tempo and Stripe. Agents, apps and people pay per request, with no API keys, accounts or checkout, and any payment method. ",
+          "Let AI agents pay for APIs. MPP (Machine Payments Protocol) is the open standard for agentic payments, from Tempo and Stripe. Agents, apps and people pay per request with no API keys, accounts or checkout, using any payment method. ",
       },
       {
         children: [{ type: "text", value: "Read the quickstart" }],
