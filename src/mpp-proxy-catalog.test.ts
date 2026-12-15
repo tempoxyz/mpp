@@ -65,6 +65,22 @@ describe("MPP proxy catalog", () => {
     expect(JSON.stringify(result)).not.toContain("supportsCredits");
   });
 
+  it("keeps a listed service when the proxy starts serving its ID", () => {
+    const result = mergeMppProxyCatalog(staticCatalog, {
+      services: [
+        service("openai", "OpenAI", "100"),
+        service("external", "Proxy", "1"),
+      ],
+    });
+    const external = result.services.filter((entry) => entry.id === "external");
+    expect(external).toHaveLength(1);
+    expect(external[0]?.serviceUrl).toBe("https://external.example");
+    expect(result.services.map((entry) => entry.id)).toEqual([
+      "external",
+      "openai",
+    ]);
+  });
+
   it("fills gaps in the manifest's docs from the catalog entry", () => {
     const catalog: ServicesCatalog = {
       ...staticCatalog,

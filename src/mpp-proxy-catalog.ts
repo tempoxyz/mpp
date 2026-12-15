@@ -113,7 +113,10 @@ export function mergeMppProxyCatalog(
   const nonProxyServices = catalog.services.filter(
     (service) => !isTempoProxyService(service),
   );
-  const proxyServices = manifest.services.map((entry) => {
+  // A reviewed listing keeps its ID if the proxy starts serving a service with the same one.
+  const listed = new Set(nonProxyServices.map((service) => service.id));
+  const proxyServices = manifest.services.flatMap((entry) => {
+    if (listed.has(entry.id)) return [];
     const existing = metadata.get(entry.id);
     const serviceUrl = `https://${entry.domain}`;
     // The manifest's links win; the catalog's fill the gaps (such as llmsTxt).
@@ -134,35 +137,37 @@ export function mergeMppProxyCatalog(
         : null,
     }));
 
-    return {
-      ...existing,
-      id: entry.id,
-      name: entry.manifest.name,
-      url: existing?.url ?? docs?.homepage ?? serviceUrl,
-      serviceUrl,
-      description: entry.manifest.description,
-      categories: entry.manifest.categories.filter(
-        (category): category is Category =>
-          CATEGORIES.has(category as Category),
-      ),
-      integration: existing?.integration ?? "third-party",
-      tags: [
-        ...new Set([...(existing?.tags ?? []), ...entry.manifest.categories]),
-      ],
-      status: existing?.status ?? "active",
-      docs,
-      methods: entry.manifest.methods,
-      realm: "mpp.tempo.xyz",
-      endpoints,
-      provider:
-        existing?.provider ??
-        ({
-          name: entry.manifest.name,
-          url: docs?.homepage ?? serviceUrl,
-        } as const),
-      // All proxy services use the shared MACH-enabled charge methods.
-      supportsMACH: true,
-    } satisfies CatalogService;
+    return [
+      {
+        ...existing,
+        id: entry.id,
+        name: entry.manifest.name,
+        url: existing?.url ?? docs?.homepage ?? serviceUrl,
+        serviceUrl,
+        description: entry.manifest.description,
+        categories: entry.manifest.categories.filter(
+          (category): category is Category =>
+            CATEGORIES.has(category as Category),
+        ),
+        integration: existing?.integration ?? "third-party",
+        tags: [
+          ...new Set([...(existing?.tags ?? []), ...entry.manifest.categories]),
+        ],
+        status: existing?.status ?? "active",
+        docs,
+        methods: entry.manifest.methods,
+        realm: "mpp.tempo.xyz",
+        endpoints,
+        provider:
+          existing?.provider ??
+          ({
+            name: entry.manifest.name,
+            url: docs?.homepage ?? serviceUrl,
+          } as const),
+        // All proxy services use the shared MACH-enabled charge methods.
+        supportsMACH: true,
+      } satisfies CatalogService,
+    ];
   });
 
   return { ...catalog, services: [...nonProxyServices, ...proxyServices] };

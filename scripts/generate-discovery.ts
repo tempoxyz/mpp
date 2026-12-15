@@ -326,14 +326,15 @@ export function buildCatalog(
     }
     seenProxyIds.add(meta.id);
   }
-  // A reviewed services.ts entry wins over a proxy service that starts using its ID.
-  const shared = [...manifestIds].filter((id) => ids.has(id));
-  for (const id of shared) {
-    console.warn(
-      `Service ID "${id}" is used by both services.ts and the MPP proxy; keeping the services.ts entry`,
-    );
+  // mergeMppProxyCatalog keeps the services.ts entry, here and in /api/services.
+  for (const id of manifestIds) {
+    if (ids.has(id)) {
+      console.warn(
+        `Service ID "${id}" is used by both services.ts and the MPP proxy; keeping the services.ts entry`,
+      );
+    }
   }
-  const manifest = proxyManifest as { services: Array<{ id: string }> };
+
   const catalog = withMppProxyMetadata(
     {
       version: 1,
@@ -341,10 +342,7 @@ export function buildCatalog(
     },
     proxyMetadata,
   );
-  return mergeMppProxyCatalog(catalog, {
-    ...manifest,
-    services: manifest.services.filter((service) => !ids.has(service.id)),
-  }).services;
+  return mergeMppProxyCatalog(catalog, proxyManifest).services;
 }
 
 export type AgentSkill = { name: string; content: Buffer };
