@@ -21,7 +21,7 @@ Payment events let you attach logging, metrics, tracing, and request-local conte
 mppx has two kinds of callbacks. Which one you use depends on whether the callback changes what happens.
 
 - **Hooks decide.** A hook is a function you pass as an option, such as `onChallenge` on `Mppx.create`. Its return value, or an error it throws, changes how the payment proceeds. Each decision has one owner, so a hook takes one function.
-- **Events observe.** An event is a name you subscribe to with `on(name, handler)`, such as `payment.success`. It reports something that already happened. Any number of handlers can listen, their return values are ignored, and errors they throw don't change payment handling. That makes events safe for logging, metrics, and side effects.
+- **Events observe.** An event is a name you subscribe to with `on(name, handler)`, such as `payment.success`. It reports something that already happened. Any number of handlers can listen, their return values are ignored, and errors they throw don't change payment handling. The one exception is deprecated: a client `challenge.received` handler that returns a Credential still pays with it (see [Client events](#client-events)). That makes events safe for logging, metrics, and side effects.
 
 If a callback can stop, change, or approve a payment, it's a hook. If it only needs to know a payment happened, use an event.
 
