@@ -22,7 +22,7 @@ jobs:
     uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
     with:
       artifact-name: mpp-site
-      build-command: VERCEL_ENV=production VERCEL_PROJECT_PRODUCTION_URL=mpp.dev MPP_SECRET_KEY=ci-placeholder-key-for-static-ci-builds NODE_OPTIONS=--max-old-space-size=6144 pnpm build:cloudflare
+      build-command: MPP_SITE_URL=https://mpp.dev MPP_SECRET_KEY=ci-placeholder-key-for-static-ci-builds NODE_OPTIONS=--max-old-space-size=6144 pnpm build:cloudflare
       wrangler-config: wrangler.jsonc
       timeout-minutes: 40
     secrets:

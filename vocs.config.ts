@@ -182,6 +182,7 @@ const mergedPageRedirects: {
 ];
 
 const baseUrl = (() => {
+  if (process.env.MPP_SITE_URL) return process.env.MPP_SITE_URL;
   if (process.env.VERCEL_ENV === "production")
     return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   if (process.env.NODE_ENV !== "production") return "https://localhost:5173";
