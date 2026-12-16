@@ -31,7 +31,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Generate discovery.json
         run: node scripts/generate-discovery.ts
-      - name: Sync logos to Vercel Blob
+      - name: Fetch a bucket-scoped upload token
+        id: cloudflare-sts
+        uses: tempoxyz/gh-actions/actions/cloudflare-sts@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
+        with:
+          account: prd
+          policy: sync-logos
+          ttl: 30m
+      - name: Sync logos to R2
         id: sync
         run: |
           OUTPUT=$(node scripts/sync-logos.ts 2>&1)
@@ -39,7 +46,8 @@ jobs:
           SUMMARY=$(echo "$OUTPUT" | tail -1)
           echo "summary=$SUMMARY" >> "$GITHUB_OUTPUT"
         env:
-          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ steps.cloudflare-sts.outputs.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.cloudflare-sts.outputs.account-id }}
           LOGODEV_PUBLIC_KEY: ${{ secrets.LOGODEV_PUBLIC_KEY }}
       - name: Post job summary
         if: always()

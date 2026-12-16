@@ -19,14 +19,14 @@ The **Deploy MPP playground** workflow deploys on pushes to `main` that touch th
 
 Code, vars and assets (within the authorized size limits) change with an ordinary push. The broker's policy in `tempoxyz/cloudflare-deploy-policies` pins the rest, so these need a policy change there first: a new binding, a new Durable Object class (declared under `exports` in `wrangler.jsonc`, not `migrations`: migration `v1` created the live classes, and the broker never replays migrations), or a new `run_worker_first` path, such as a new playground's API.
 
-mpp.dev serves the pages itself (built with the site, cached at Vercel's edge until the next deploy), while their APIs come from this Worker, so the two deploy separately and can briefly run different commits. Keep each API backward compatible: add fields and routes rather than renaming or removing them, and remove one only after a deploy of mpp.dev that no longer uses it has gone out.
+mpp.dev serves the pages itself (built with the site, served by Cloudflare Workers), while their APIs come from this Worker, so the two deploy separately and can briefly run different commits. Keep each API backward compatible: add fields and routes rather than renaming or removing them, and remove one only after a deploy of mpp.dev that no longer uses it has gone out.
 
 The session API takes the topic in the path (`/api/story/<topic>`), never a query string: mppx treats a POST with a query as a content request, so each voucher POST would open a new stream.
 
 ## Setup
 
 1. The payee key is the `MPP_PRIVATE_KEY` Worker secret, generated with Foundry (`cast wallet new`) and stored only on the Worker; every deploy keeps it. Secrets are managed in the broker dashboard's Workers tab (https://cf.tehq.net/, open to the `app-tailscale-engineering` Okta group). To rotate, generate a new key and replace the secret there. A new key changes the payee address and the identity issuer key, so earlier attestations stop verifying.
-2. Production deployments of mpp.dev proxy to that Worker by default; set `PLAYGROUND_WORKER_ORIGIN` in Vercel only to point elsewhere. Preview deployments answer 404: identity attestations are bound to `https://mpp.dev`, and session Challenges name `mpp.dev` as their realm (`MPP_REALM` overrides it).
+2. Production deployments of mpp.dev proxy to that Worker by default; set `PLAYGROUND_WORKER_ORIGIN` on the site Worker only to point elsewhere. Preview deployments answer 404: identity attestations are bound to `https://mpp.dev`, and session Challenges name `mpp.dev` as their realm (`MPP_REALM` overrides it).
 
 ## Local development
 

@@ -1,10 +1,9 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-/** Public Vercel Blob store that scripts/sync-logos.ts uploads to. */
-const LOGO_BLOB_BASE_URL =
-  process.env.LOGO_BLOB_BASE_URL ??
-  "https://wgfdjv2jfqz2dlpx.public.blob.vercel-storage.com";
+/** Public public asset store that scripts/sync-logos.ts uploads to. */
+const MPP_ASSETS_ORIGIN =
+  process.env.MPP_ASSETS_ORIGIN ?? "https://assets.mpp.dev";
 
 const CACHE_HEADERS = {
   "Cache-Control":
@@ -29,7 +28,7 @@ async function blobGet(
     // The store is public: fetch the object directly instead of listing it.
     for (const ext of ["png", "svg"]) {
       const res = await fetch(
-        `${LOGO_BLOB_BASE_URL}/logos/${encodeURIComponent(id)}.${ext}`,
+        `${MPP_ASSETS_ORIGIN}/logos/${encodeURIComponent(id)}.${ext}`,
       );
       if (res.ok && res.body) {
         const ct =
@@ -51,9 +50,8 @@ async function staticIcon(
 ): Promise<Response | null> {
   try {
     const path = `/icons/${encodeURIComponent(id)}.svg`;
-    // Vercel hands the function an http:// request URL: probe over the
-    // client's protocol so the HEAD isn't redirected, and redirect with a
-    // relative Location so the browser stays on https.
+    // Probe through the asset binding on Workers; relative redirects keep
+    // clients on the hostname they requested.
     const probe = new URL(path, request.url);
     if (request.headers.get("x-forwarded-proto") === "https") {
       probe.protocol = "https:";
@@ -94,7 +92,7 @@ export async function GET(
   const override = await staticIcon(request, id, env?.ASSETS);
   if (override) return override;
 
-  // 2. Vercel Blob (logo.dev sync)
+  // 2. Public asset store (logo.dev sync)
   const blob = await blobGet(id);
   if (blob) {
     return new Response(blob.body, {

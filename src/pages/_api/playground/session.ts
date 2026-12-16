@@ -2,7 +2,7 @@ import { proxy } from "../../../playground-proxy.ts";
 
 /**
  * The page, built with mpp.dev (scripts/copy-playground.ts copies the pages' assets to
- * public/), so Vercel's edge serves it. Each deploy is atomic, so the page and the assets it
+ * public/), so the static asset layer serves it. Each deploy is atomic, so the page and the assets it
  * names always match, and the edge keeps it until the next deploy. Without a build of the
  * playground (local dev), the page is proxied to the Worker like its API.
  *
@@ -26,12 +26,12 @@ const built = Object.values(
 
 function page(request: Request) {
   // Previews keep 404ing like the API, which only works on mpp.dev.
-  if (!built || process.env.VERCEL_ENV === "preview") return proxy(request);
+  if (!built || process.env.MPP_ENV === "preview") return proxy(request);
   return new Response(request.method === "HEAD" ? null : built, {
     headers: {
       "cache-control": "public, max-age=0, must-revalidate",
       "content-type": "text/html; charset=utf-8",
-      "vercel-cdn-cache-control": "max-age=31536000",
+      "cdn-cache-control": "max-age=31536000",
     },
   });
 }

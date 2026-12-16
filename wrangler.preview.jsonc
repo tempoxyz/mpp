@@ -29,6 +29,6 @@
     }
   ],
   "vars": {
-    "VERCEL_ENV": "preview"
+    "MPP_ENV": "preview"
   }
 }

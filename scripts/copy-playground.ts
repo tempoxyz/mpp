@@ -1,4 +1,4 @@
-// Copies the playgrounds' built assets into mpp.dev's own build, so Vercel serves them from its
+// Copies the playgrounds' built assets into mpp.dev's own build, so the site serves them from its
 // edge instead of proxying each request to the Worker (src/pages/_api/playground/).
 import { cpSync, existsSync, rmSync } from "node:fs";
 

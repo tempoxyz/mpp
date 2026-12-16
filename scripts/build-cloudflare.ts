@@ -5,13 +5,13 @@ import { build, loadEnv, type Plugin } from "vite";
 const env = loadEnv("production", process.cwd(), "");
 for (const [name, value] of Object.entries(env)) process.env[name] ??= value;
 const { default: vocs } = await import("../vocs.config.ts");
-const { config: vercel } = await import("../vercel.ts");
+const { config: site } = await import("../site-routes.ts");
 await mkdir("dist/cloudflare", { recursive: true });
 await writeFile(
   "dist/cloudflare/routes.json",
   JSON.stringify({
     redirects: [
-      ...vercel.redirects
+      ...site.redirects
         .filter((rule) => !rule.has)
         .map(({ source, destination, permanent }) => ({
           source,
@@ -20,7 +20,7 @@ await writeFile(
         })),
       ...(vocs.redirects ?? []),
     ],
-    headers: vercel.headers,
+    headers: site.headers,
     apiPatterns: await Array.fromAsync(
       glob("**/*.{ts,tsx}", { cwd: "src/pages/_api" }),
     ).then((files) =>

@@ -27,7 +27,7 @@ describe("/playground proxy", () => {
 
   it("proxies to the deployed Worker by default", async () => {
     vi.stubEnv("PLAYGROUND_WORKER_ORIGIN", "");
-    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("MPP_ENV", "production");
     const calls = stubFetch();
 
     const response = await proxy(
@@ -85,11 +85,11 @@ describe("/playground proxy", () => {
   });
 
   it("is off on preview deployments", async () => {
-    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("MPP_ENV", "preview");
     const calls = stubFetch();
 
     const response = await proxy(
-      new Request("https://preview.vercel.app/playground/identity/"),
+      new Request("https://preview.example.workers.dev/playground/identity/"),
     );
 
     expect(response.status).toBe(404);
@@ -97,7 +97,7 @@ describe("/playground proxy", () => {
   });
 
   it("caches hashed assets for good and never the page", async () => {
-    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("MPP_ENV", "production");
     stubFetch();
 
     const asset = await proxy(
@@ -106,18 +106,16 @@ describe("/playground proxy", () => {
     expect(asset.headers.get("cache-control")).toBe(
       "public, max-age=31536000, immutable",
     );
-    expect(asset.headers.get("vercel-cdn-cache-control")).toBe(
-      "max-age=31536000",
-    );
+    expect(asset.headers.get("cdn-cache-control")).toBe("max-age=31536000");
 
     const page = await proxy(
       new Request("https://mpp.dev/playground/identity"),
     );
-    expect(page.headers.get("vercel-cdn-cache-control")).toBe("no-store");
+    expect(page.headers.get("cdn-cache-control")).toBe("no-store");
 
     const api = await proxy(
       new Request("https://mpp.dev/playground/identity/api/config"),
     );
-    expect(api.headers.get("vercel-cdn-cache-control")).toBeNull();
+    expect(api.headers.get("cdn-cache-control")).toBeNull();
   });
 });
