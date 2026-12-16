@@ -9,17 +9,29 @@
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import {
   collectNpmInstallBlocks,
   type NpmInstallBlock,
 } from "./npm-installs.ts";
 
 const root = resolve(import.meta.dirname, "..");
-const pages = new Set(process.argv.slice(2));
+const pages = new Set(
+  process.argv.slice(2).map((page) => relative(root, resolve(page))),
+);
 const concurrency = Number(process.env.CHECK_INSTALLS_CONCURRENCY ?? 4);
+if (!Number.isInteger(concurrency) || concurrency < 1) {
+  console.error("CHECK_INSTALLS_CONCURRENCY must be a positive integer.");
+  process.exit(1);
+}
 
-const blocks = collectNpmInstallBlocks(root).filter(
+const allBlocks = collectNpmInstallBlocks(root);
+for (const page of pages)
+  if (!allBlocks.some((block) => block.page === page)) {
+    console.error(`${page} has no npm install commands.`);
+    process.exit(1);
+  }
+const blocks = allBlocks.filter(
   (block) => pages.size === 0 || pages.has(block.page),
 );
 /**
