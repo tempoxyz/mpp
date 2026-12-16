@@ -1,4 +1,5 @@
-type Handler = (request: Request) => Response | Promise<Response>;
+type Env = { ASSETS: { fetch(request: Request): Promise<Response> } };
+type Handler = (request: Request, env: Env) => Response | Promise<Response>;
 type Route = Record<string, unknown>;
 
 const modules = import.meta.glob<Route>("../src/pages/_api/**/*.{ts,tsx}", {
@@ -20,11 +21,11 @@ const routes = Object.entries(modules)
   );
 
 /** Dispatches the same file-based API routes as the documentation server. */
-export function handleApi(request: Request) {
+export function handleApi(request: Request, env: Env) {
   const route = routes.find(({ pattern }) => pattern.test(request.url));
   if (!route) return undefined;
   const handler = route.handlers[request.method] ?? route.handlers.default;
-  if (typeof handler === "function") return (handler as Handler)(request);
+  if (typeof handler === "function") return (handler as Handler)(request, env);
   return new Response(null, {
     status: 405,
     headers: {

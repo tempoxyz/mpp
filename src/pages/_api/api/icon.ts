@@ -47,6 +47,7 @@ async function blobGet(
 async function staticIcon(
   request: Request,
   id: string,
+  assets?: { fetch(request: Request): Promise<Response> },
 ): Promise<Response | null> {
   try {
     const path = `/icons/${encodeURIComponent(id)}.svg`;
@@ -66,7 +67,9 @@ async function staticIcon(
         headers: { ...CACHE_HEADERS, Location: path },
       });
     }
-    const res = await fetch(probe, { method: "HEAD" });
+    const res = assets
+      ? await assets.fetch(new Request(probe, { method: "HEAD" }))
+      : await fetch(probe, { method: "HEAD" });
     if (res.ok) {
       return new Response(null, {
         status: 302,
@@ -79,12 +82,16 @@ async function staticIcon(
   return null;
 }
 
-export async function GET(request: Request) {
+/** Prefers curated static icons before the public logo store. */
+export async function GET(
+  request: Request,
+  env?: { ASSETS: { fetch(request: Request): Promise<Response> } },
+) {
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return new Response("Missing id parameter", { status: 400 });
 
   // 1. Static override (public/icons/*.svg) — hand-curated icons take priority
-  const override = await staticIcon(request, id);
+  const override = await staticIcon(request, id, env?.ASSETS);
   if (override) return override;
 
   // 2. Vercel Blob (logo.dev sync)

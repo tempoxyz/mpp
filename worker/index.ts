@@ -9,6 +9,7 @@ const apiPatterns = build.apiPatterns.map(
 );
 let api: Promise<typeof import("./api.js")> | undefined;
 
+/** Runs API routes before the static documentation asset binding. */
 export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
@@ -27,7 +28,7 @@ export default {
       apiPatterns.some((pattern: URLPattern) => pattern.test(request.url))
     ) {
       api ??= import("./api.js");
-      response = await (await api).handleApi(request);
+      response = await (await api).handleApi(request, env);
     }
     response ??= /^(GET|HEAD)$/.test(request.method)
       ? await serveAsset(request, env.ASSETS)

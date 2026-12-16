@@ -16,7 +16,10 @@ function fetchAt(assets: Assets, url: URL, pathname: string, method: string) {
 function withVary(response: Response, contentType?: string) {
   const headers = new Headers(response.headers);
   headers.append("Vary", representationVary);
-  if (contentType) headers.set("Content-Type", contentType);
+  if (contentType) {
+    headers.set("Content-Type", contentType);
+    headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  }
   return new Response(response.body, { status: response.status, headers });
 }
 
@@ -37,6 +40,7 @@ function withTextCharset(response: Response) {
   });
 }
 
+/** Serves prerendered pages and their negotiated Markdown representations. */
 export async function serveAsset(request: Request, assets: Assets) {
   const url = new URL(request.url);
   const { pathname } = url;
@@ -46,7 +50,11 @@ export async function serveAsset(request: Request, assets: Assets) {
   if (explicitMarkdown) {
     // A file explicitly published at this URL (for example, SKILL.md) wins.
     const exact = await assets.fetch(request);
-    if (exact.status !== 404) return exact;
+    if (exact.status !== 404) {
+      const headers = new Headers(exact.headers);
+      headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+      return new Response(exact.body, { status: exact.status, headers });
+    }
     await exact.body?.cancel();
   }
 
