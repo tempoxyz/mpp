@@ -1,9 +1,10 @@
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
-import { seedAssets, verifyAsset } from "./seed-r2-assets.js";
+import { seedAssets, verifyAsset } from "./seed-r2-assets.ts";
 
 const r2request = vi.hoisted(() => vi.fn());
-vi.mock("./r2-client.js", () => ({
+vi.mock("./r2-client.ts", () => ({
   createAssetClient: async () => ({ request: r2request }),
 }));
 
@@ -62,4 +63,20 @@ it("rejects paths and sources outside the fixed asset collection", async () => {
     seedAssets([{ ...asset, url: "https://example.com/logos/test.svg" }]),
   ).rejects.toThrow("Invalid");
   expect(request).not.toHaveBeenCalled();
+});
+
+it("loads the workflow entrypoint directly with Node", () => {
+  const result = spawnSync(process.execPath, ["scripts/seed-r2-assets.ts"], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      CLOUDFLARE_ACCOUNT_ID: "",
+      CLOUDFLARE_API_TOKEN: "",
+    },
+  });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(
+    "production asset-bucket credentials are required",
+  );
+  expect(result.stderr).not.toContain("ERR_MODULE_NOT_FOUND");
 });

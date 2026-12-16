@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { createAssetClient } from "./r2-client.js";
+import { createAssetClient } from "./r2-client.ts";
 
 interface Asset {
   pathname: string;

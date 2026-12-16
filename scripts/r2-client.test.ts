@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { createAssetClient } from "./r2-client.js";
+import { createAssetClient } from "./r2-client.ts";
 
 const account = "ba6ee3674b03f08481e57ff9992c601e";
 function credentials() {
