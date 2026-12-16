@@ -5923,7 +5923,7 @@ export const services: ServiceDef[] = [
     payments: [TEMPO_PAYMENT],
     endpoints: [
       {
-        route: "GET /api/agent-commerce/reports/{match_id}",
+        route: "GET /api/agent-commerce/reports/:match_id",
         desc: "Retrieve one Advanced report. Choose a purchase-enabled match from /api/agent-commerce/inventory and use the same language (en or es).",
         amount: "100000",
         healthCheck: false,
