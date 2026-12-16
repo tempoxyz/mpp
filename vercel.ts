@@ -161,14 +161,14 @@ export const config = {
   ],
 };
 
-function header(key, value) {
+function header(key: string, value: string) {
   return { key, value };
 }
 
-function headerRule(source, headers) {
+function headerRule(source: string, headers: { key: string; value: string }[]) {
   return { source, headers };
 }
 
-function rewriteRule(source, destination) {
+function rewriteRule(source: string, destination: string) {
   return { source, destination };
 }

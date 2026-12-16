@@ -20,7 +20,7 @@ export const mppx = Mppx.create({
         return createClient({
           chain: tempoModerato,
           transport: http(
-            import.meta.env.RPC_URL ?? "https://rpc.moderato.tempo.xyz",
+            process.env.RPC_URL ?? "https://rpc.moderato.tempo.xyz",
           ),
         });
       },
