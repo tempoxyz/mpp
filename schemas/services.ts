@@ -6852,10 +6852,10 @@ export const services: ServiceDef[] = [
     ],
   },
 
-  // ── Telnyx AI and Audio ───────────────────────────────────────────────
+  // ── Telnyx ────────────────────────────────────────────────────────────
   {
     id: "telnyx-ai-audio",
-    name: "Telnyx AI and Audio",
+    name: "Telnyx",
     owners: [{ id: 211950534, login: "aisling404" }],
     url: "https://telnyx.com",
     serviceUrl: "https://x402.telnyx.com",
