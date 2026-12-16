@@ -253,7 +253,11 @@ Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.s
 
 Runs after this Sessions method returns a successful result. The hook receives the optional associated Challenge, canonical request, its Receipt, the HTTP input when available, and the resolved pre-transform `requestInput` when route options are available. Errors don't change payment handling.
 
-### onSessionSettlement (optional)
+### onSessionSettlement (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('settlement.success', handler)` (mppx 0.23.0 or later). See [Session settlement events](/extensions/payment-hooks#session-settlement-events).
+:::
 
 - **Type:** `OnSessionSettlement`
 
@@ -273,7 +277,11 @@ type OnSessionSettlement = (
 ) => void | Promise<void>
 ```
 
-### onSessionSettlementFailure (optional)
+### onSessionSettlementFailure (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('settlement.failed', handler)` (mppx 0.23.0 or later). See [Session settlement events](/extensions/payment-hooks#session-settlement-events).
+:::
 
 - **Type:** `OnSessionSettlementFailure`
 

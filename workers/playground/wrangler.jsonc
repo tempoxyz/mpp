@@ -45,7 +45,7 @@
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "observability": { "enabled": true },
   // mpp.dev/playground proxies here: attestations are bound to mpp.dev, and the caller's IP
-  // comes from Vercel's X-Real-IP (Cloudflare only sees Vercel's).
+  // comes from the site proxy's X-Real-IP.
   "vars": {
     "PUBLIC_ORIGIN": "https://mpp.dev",
     // The playground's registered Tempo ID app (public client ID), whose tokens carry compliance states.

@@ -17,57 +17,82 @@ The `mpp` crate provides payment-aware HTTP clients, server verification, and pr
 
 ## Install
 
+Pick the features for what you build. Each example below lists its own install commands.
+
 ```bash [test.sh]
-$ cargo add mpp --features tempo,client,server
+# Client
+$ cargo add mpp --features tempo,client
+# Server with the Axum extractor
+$ cargo add mpp --features tempo,server,axum
 ```
 
-Add `middleware` for `reqwest-middleware`, `axum` for the Axum extractor, or `ws` for WebSocket sessions.
+Add `middleware` for `reqwest-middleware` or `ws` for WebSocket sessions. See [Feature flags](#feature-flags).
 
 ## Quick start
 
 ### Server example
 
-```rust
-use mpp::server::{tempo, Mpp, TempoConfig};
-use mpp::{format_www_authenticate_many, parse_authorization};
+A complete Axum server: `GET /resource` costs 0.1 OUSD on Tempo testnet.
 
-let payment = Mpp::create(
-    tempo(TempoConfig {
-        recipient: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-    })
-    .rpc_url("https://rpc.moderato.tempo.xyz"), // Tempo testnet (Moderato)
-)?;
-
-let challenges = payment.charge("0.50")?;
-let headers = format_www_authenticate_many(&challenges)?;
-// Return every header value with the 402 response.
-
-let credential = parse_authorization(authorization)?;
-let receipt = payment.verify_charge(&credential, "0.50").await?;
+```bash [test.sh]
+$ cargo new paid-api && cd paid-api
+$ cargo add mpp --features tempo,server,axum
+$ cargo add axum serde_json
+$ cargo add tokio --features full
 ```
 
-`charge` returns one Challenge per accepted currency. Return every value so the client can choose a supported stablecoin. `verify_charge` binds verification to the route price and rejects a Credential issued for another route.
+```rust [src/main.rs]
+// [!include ~/snippets/quickstart/rust/server.rs]
+```
+
+:::warning[Set MPP_SECRET_KEY]
+`tempo()` reads `MPP_SECRET_KEY` from the environment and `Mpp::create` fails without it. Run `openssl rand -hex 32` to create one, keep it in a secret manager, and never log it.
+:::
+
+```bash [test.sh]
+$ export MPP_SECRET_KEY=$(openssl rand -hex 32)
+$ cargo run
+```
+
+`MppCharge<C>` reads the handler from router state, so pass it with `.with_state(mpp)`. `WithReceipt` adds the `Payment-Receipt` header to the response. Without Axum, use the [framework-neutral flow](#framework-neutral-flow).
+
+The realm comes from `MPP_REALM` or a platform variable such as `FLY_APP_NAME` or `VERCEL_URL`, and defaults to `localhost`. In production, set `.realm("api.example.com")` to your public host, the same on every replica. Axum extractors use the request's host instead only when `.trusted_hosts([...])` lists it.
+
+### Fund a testnet wallet
+
+Create a key and send it test OUSD and pathUSD with [Foundry](https://getfoundry.sh), or use the [Tempo faucet](https://tempo.com/developers/docs/quickstart/faucet):
+
+```bash [test.sh]
+$ cast wallet new
+$ cast rpc tempo_fundAddress <YOUR_ADDRESS> --rpc-url https://rpc.moderato.tempo.xyz
+```
 
 ### Client example
 
-```rust
-use mpp::client::{Fetch, TempoProvider};
-use mpp::PrivateKeySigner;
+A complete client that pays the [paid ping demo](https://mpp.dev/api/ping/paid) on Tempo testnet with the key in `MPP_PRIVATE_KEY`:
 
-let signer: PrivateKeySigner = "0xac0974bec...".parse()?;
-let provider = TempoProvider::new(signer, "https://rpc.moderato.tempo.xyz")?;
-
-let response = reqwest::Client::new()
-    .get("https://api.example.com/paid")
-    .header("Accept-Payment", "tempo/charge")
-    .send_with_payment(&provider)
-    .await?;
+```bash [test.sh]
+$ cargo new paid-client && cd paid-client
+$ cargo add mpp --features tempo,client
+$ cargo add reqwest
+$ cargo add tokio --features full
 ```
 
-The default `AcceptPaymentPolicy::Explicit` pays only when the request has an `Accept-Payment` header. This keeps requests to untrusted URLs from authorizing payment implicitly.
+```rust [src/main.rs]
+// [!include ~/snippets/quickstart/rust/client.rs]
+```
+
+```bash [test.sh]
+$ export MPP_PRIVATE_KEY=0x…
+$ cargo run
+```
+
+The default `AcceptPaymentPolicy::Explicit` pays only when the request has an `Accept-Payment` header. This keeps requests to untrusted URLs from authorizing payment implicitly. `with_max_amount` caps each payment and requires `with_currencies`, which pins the tokens the client pays with.
+
+For a Tempo charge, the Receipt's `reference` is the transaction hash. Look it up with `cast receipt <reference> --rpc-url https://rpc.moderato.tempo.xyz`.
 
 :::info[Go live]
-Before going live, drop the Moderato `rpc_url` from `tempo()` (its default is Tempo mainnet), pass `https://rpc.tempo.xyz` to `TempoProvider::new`, and fund a mainnet account.
+Before going live, drop the Moderato `.chain_id(42431)` and `rpc_url` from `tempo()` (or set `.chain_id(4217)`; the default is Tempo mainnet), pass `https://rpc.tempo.xyz` to `TempoProvider::new`, and fund a mainnet account.
 :::
 
 ## Feature flags
@@ -87,10 +112,10 @@ Before going live, drop the Moderato `rpc_url` from `tempo()` (its default is Te
 ### Common combinations
 
 ```toml
-mpp = { version = "0.18.1", features = ["client", "tempo"] }
-mpp = { version = "0.18.1", features = ["server", "tempo"] }
-mpp = { version = "0.18.1", features = ["client", "middleware", "tempo"] }
-mpp = { version = "0.18.1", features = ["axum", "server", "tempo"] }
+mpp = { version = "0.26", features = ["client", "tempo"] }
+mpp = { version = "0.26", features = ["server", "tempo"] }
+mpp = { version = "0.26", features = ["client", "middleware", "tempo"] }
+mpp = { version = "0.26", features = ["axum", "server", "tempo"] }
 ```
 
 ## Core types
@@ -196,7 +221,8 @@ The `Fetch` extension trait selects a supported Challenge, creates a Credential,
 ### Middleware
 
 ```toml
-mpp = { version = "0.18.1", features = ["client", "middleware", "tempo"] }
+mpp = { version = "0.26", features = ["client", "middleware", "tempo"] }
+reqwest-middleware = "0.5"
 ```
 
 ```rust
@@ -258,7 +284,32 @@ Implement `PaymentProvider` for another payment method. Its `pay` method receive
 
 ## Server
 
-Configure an `Mpp` handler once, issue Challenges for each route price, and verify the retry against that same price, as in the [server example](#server-example).
+Configure an `Mpp` handler once, issue Challenges for each route price, and verify the retry against that same price. The [server example](#server-example) does this with the Axum extractor.
+
+### Framework-neutral flow
+
+```rust
+use mpp::server::{tempo, Mpp, TempoConfig};
+use mpp::{format_www_authenticate_many, parse_authorization};
+
+let payment = Mpp::create(
+    tempo(TempoConfig {
+        recipient: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    })
+    .chain_id(42431) // Tempo testnet (Moderato)
+    .rpc_url("https://rpc.moderato.tempo.xyz"),
+)?;
+
+// No Credential yet: return every Challenge header value with a 402 response.
+let challenges = payment.charge("0.50")?;
+let headers = format_www_authenticate_many(&challenges)?;
+
+// Retry: `authorization` is the request's Authorization header value.
+let credential = parse_authorization(authorization)?;
+let receipt = payment.verify_charge(&credential, "0.50").await?;
+```
+
+`charge` returns one Challenge per accepted currency. Return every value so the client can choose a supported stablecoin. `verify_charge` binds verification to the route price and rejects a Credential issued for another route.
 
 Return every Challenge header value. Tempo accepts multiple currencies by default and `charge` returns one Challenge for each currency.
 
@@ -267,22 +318,23 @@ Always use `verify_charge` with the route's price. The deprecated `verify_creden
 ### Configure Tempo
 
 ```rust
-use mpp::protocol::methods::tempo::PATH_USD;
+use mpp::protocol::methods::tempo::OUSD;
 use mpp::server::{tempo, Mpp, TempoConfig};
 
+let secret_key = std::env::var("MPP_SECRET_KEY")?; // openssl rand -hex 32
 let payment = Mpp::create(
     tempo(TempoConfig {
         recipient: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
     })
-    .chain_id(42431)
-    .currencies([PATH_USD])
-    .realm("api.example.com")
+    .chain_id(42431) // Tempo testnet (Moderato)
+    .currencies([OUSD])
+    .realm("api.example.com") // Your public host, the same on every replica
     .rpc_url("https://rpc.moderato.tempo.xyz")
-    .secret_key("replace-with-at-least-32-bytes-of-secret-material"),
+    .secret_key(&secret_key),
 )?;
 ```
 
-Use `.currencies(...)`; the singular `.currency(...)` builder is deprecated. Keep `MPP_SECRET_KEY` in a secret manager. It must contain at least 32 bytes.
+Use `.currencies(...)`; the singular `.currency(...)` builder is deprecated. Without `.currencies(...)`, Moderato offers OUSD, then pathUSD. Keep `MPP_SECRET_KEY` in a secret manager. It must contain at least 32 bytes.
 
 For production replay protection, configure a shared persistent `Store` across every replica. The default memory store is process-local and loses state on restart.
 
@@ -325,10 +377,11 @@ Pass the same options during issuance and verification.
 
 ### Axum extractor
 
-With the `axum` feature, `MppCharge<C>` issues `402` responses and extracts a verified Receipt:
+With the `axum` feature, `MppCharge<C>` issues `402` responses and extracts a verified Receipt. It reads the `Mpp` from router state, and `WithReceipt` returns the Receipt in the `Payment-Receipt` header:
 
 ```rust
-use mpp::server::axum::{ChargeConfig, MppCharge};
+use axum::{Router, routing::get};
+use mpp::server::axum::{ChargeConfig, MppCharge, WithReceipt};
 
 struct OneCent;
 
@@ -338,12 +391,19 @@ impl ChargeConfig for OneCent {
     }
 }
 
-async fn paid(charge: MppCharge<OneCent>) -> String {
-    charge.receipt.reference
+async fn paid(charge: MppCharge<OneCent>) -> WithReceipt<&'static str> {
+    WithReceipt {
+        body: "paid content",
+        receipt: charge.receipt,
+    }
 }
+
+let app = Router::new()
+    .route("/paid", get(paid))
+    .with_state(payment);
 ```
 
-Use `MppChargeWithBody<C>` for body-bound paid requests.
+Use `MppChargeWithBody<C>` for body-bound paid requests. The [server example](#server-example) is a complete program.
 
 ### Sessions
 

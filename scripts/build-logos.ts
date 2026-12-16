@@ -5,7 +5,7 @@
  *   1. a listing icon in `schemas/icons/<id>.png`
  *   2. a hand-curated `public/icons/<id>.svg`
  *   3. the logo.dev copy `scripts/sync-logos.ts` keeps in the public
- *      Vercel Blob store (`LOGO_BLOB_BASE_URL` overrides it)
+ *      public asset store (`MPP_ASSETS_ORIGIN` overrides it)
  *
  * and is rasterized to a 96x96 WebP at `public/services/logos/<id>.<hash>.webp`:
  * a few KB instead of the original's tens to hundreds. The content hash in the
@@ -41,10 +41,9 @@ const ICONS_DIR = join(ROOT, "public/icons");
 const OUT_DIR = join(ROOT, "public/services/logos");
 const INDEX = join(ROOT, "public/services/logos.json");
 
-/** Public Vercel Blob store that `scripts/sync-logos.ts` uploads to. */
-const LOGO_BLOB_BASE_URL =
-  process.env.LOGO_BLOB_BASE_URL ??
-  "https://wgfdjv2jfqz2dlpx.public.blob.vercel-storage.com";
+/** Public public asset store that `scripts/sync-logos.ts` uploads to. */
+const MPP_ASSETS_ORIGIN =
+  process.env.MPP_ASSETS_ORIGIN ?? "https://assets.mpp.dev";
 
 async function fetchBytes(url: string): Promise<Buffer | null> {
   const res = await fetch(url, {
@@ -96,7 +95,7 @@ async function sourceFor(id: string): Promise<Buffer | null> {
   // Same order as /api/icon: a synced logo, then sync's letter placeholder.
   for (const ext of ["png", "svg"]) {
     const bytes = await fetchBytes(
-      `${LOGO_BLOB_BASE_URL}/logos/${encodeURIComponent(id)}.${ext}`,
+      `${MPP_ASSETS_ORIGIN}/logos/${encodeURIComponent(id)}.${ext}`,
     );
     if (bytes) return bytes;
   }

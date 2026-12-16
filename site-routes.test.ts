@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { config } from "./vercel";
+import { config } from "./site-routes.js";
 
 const CACHE_CONTROL =
   "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";

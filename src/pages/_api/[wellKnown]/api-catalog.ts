@@ -1,5 +1,5 @@
 // Vite's import.meta.glob skips dot directories, so a route under
-// _api/.well-known/ is never registered and vercel.ts rewrites never fire
+// _api/.well-known/ is never registered and external rewrites never fire
 // before Vocs's catch-all. Match the segment dynamically instead.
 import * as ApiCatalog from "../api/api-catalog";
 

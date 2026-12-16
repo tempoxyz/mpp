@@ -6860,7 +6860,7 @@ export const services: ServiceDef[] = [
     url: "https://telnyx.com",
     serviceUrl: "https://x402.telnyx.com",
     description:
-      "Pay-per-request Telnyx AI and audio with no account or API key: OpenAI-compatible chat completions on 22 open models (Kimi, GLM, DeepSeek, Qwen, Llama, gpt-oss, MiniMax, Gemma), text-to-speech and speech-to-text. One charge per request at Telnyx list rates, no markup.",
+      "Pay-per-request Telnyx AI and audio with no account or API key: OpenAI-compatible chat completions on open models (Kimi, GLM, DeepSeek, Qwen, Llama, gpt-oss, MiniMax, Gemma), text-to-speech and speech-to-text. One charge per request at Telnyx list rates, no markup.",
     icon: "https://telnyx.com/favicon.ico",
     categories: ["ai", "media"],
     integration: "first-party",
@@ -6894,7 +6894,7 @@ export const services: ServiceDef[] = [
           body: {
             max_tokens: 64,
             messages: [{ content: "Say hello.", role: "user" }],
-            model: "meta-llama/Meta-Llama-3.1-8B-Instruct",
+            model: "meta-llama/Llama-3.3-70B-Instruct",
           },
         },
         route: "POST /v1/chat/completions",
@@ -6906,11 +6906,11 @@ export const services: ServiceDef[] = [
       },
       {
         healthCheck: {
-          path: "/v1/chat/completions/_t/llama-3.1-8b",
+          path: "/v1/chat/completions/_t/llama-3.3-70b",
           body: {
             max_tokens: 64,
             messages: [{ content: "Say hello.", role: "user" }],
-            model: "meta-llama/Meta-Llama-3.1-8B-Instruct",
+            model: "meta-llama/Llama-3.3-70B-Instruct",
           },
         },
         route: "POST /v1/chat/completions/_t/:tier",

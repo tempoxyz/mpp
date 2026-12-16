@@ -67,7 +67,16 @@ else
 end
 ```
 
-Set `MPP_SECRET_KEY` in your environment before you start the server, or pass `secret_key` explicitly to `Mpp.create()`.
+Set `MPP_SECRET_KEY` in your environment before you start the server, or pass `secret_key` explicitly to `Mpp.create()`. Run `openssl rand -hex 32` to create one.
+
+### Fund a testnet wallet
+
+Create a key and send it test OUSD and pathUSD with [Foundry](https://getfoundry.sh), or use the [Tempo faucet](https://tempo.com/developers/docs/quickstart/faucet):
+
+```bash [test.sh]
+$ cast wallet new
+$ cast rpc tempo_fundAddress <YOUR_ADDRESS> --rpc-url https://rpc.moderato.tempo.xyz
+```
 
 ### Client example
 

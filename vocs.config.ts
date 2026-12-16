@@ -182,8 +182,7 @@ const mergedPageRedirects: {
 ];
 
 const baseUrl = (() => {
-  if (process.env.VERCEL_ENV === "production")
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  if (process.env.MPP_SITE_URL) return process.env.MPP_SITE_URL;
   if (process.env.NODE_ENV !== "production") return "https://localhost:5173";
   return "";
 })();
@@ -413,14 +412,14 @@ export default defineConfig({
           {
             as: "font",
             crossorigin: "anonymous",
-            href: "https://wgfdjv2jfqz2dlpx.public.blob.vercel-storage.com/fonts/VTCDuBois-Regular.woff2",
+            href: "https://assets.mpp.dev/fonts/VTCDuBois-Regular.woff2",
             rel: "preload",
             type: "font/woff2",
           },
           {
             as: "font",
             crossorigin: "anonymous",
-            href: "https://wgfdjv2jfqz2dlpx.public.blob.vercel-storage.com/fonts/VTCDuBois-Bold.woff2",
+            href: "https://assets.mpp.dev/fonts/VTCDuBois-Bold.woff2",
             rel: "preload",
             type: "font/woff2",
           },
