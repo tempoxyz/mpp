@@ -1,0 +1,77 @@
+name: Deploy Cloudflare Site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-cloudflare-site
+  cancel-in-progress: false
+
+jobs:
+  build-production:
+    permissions:
+      actions: write
+      artifact-metadata: write
+      attestations: write
+      contents: read
+      id-token: write
+    uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
+    with:
+      artifact-name: mpp-site
+      build-command: MPP_SECRET_KEY=ci-placeholder-key-for-static-ci-builds NODE_OPTIONS=--max-old-space-size=6144 pnpm build:cloudflare
+      wrangler-config: wrangler.jsonc
+      timeout-minutes: 40
+    secrets:
+      build-environment: ${{ secrets.MPP_CLOUDFLARE_PRODUCTION_BUILD_ENV }}
+
+  build-preview:
+    permissions:
+      actions: write
+      artifact-metadata: write
+      attestations: write
+      contents: read
+      id-token: write
+    uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
+    with:
+      artifact-name: mpp-site-preview
+      build-command: MPP_SECRET_KEY=ci-placeholder-key-for-static-ci-builds NODE_OPTIONS=--max-old-space-size=6144 pnpm build:cloudflare
+      wrangler-config: wrangler.preview.jsonc
+      timeout-minutes: 40
+    secrets:
+      build-environment: ${{ secrets.MPP_CLOUDFLARE_PREVIEW_BUILD_ENV }}
+
+  deploy-production:
+    needs: build-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: tempoxyz/gh-actions/actions/secure-runner@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
+      - uses: tempoxyz/gh-actions/actions/cloudflare-deploy-broker@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
+        with:
+          deployment-id: mpp-site
+          artifact-id: ${{ needs.build-production.outputs.artifact-id }}
+          archive-digest: ${{ needs.build-production.outputs.archive-digest }}
+          module-digest: ${{ needs.build-production.outputs.module-digest }}
+
+  deploy-preview:
+    needs: build-preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: tempoxyz/gh-actions/actions/secure-runner@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
+      - uses: tempoxyz/gh-actions/actions/cloudflare-deploy-broker@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
+        with:
+          deployment-id: mpp-site-preview
+          artifact-id: ${{ needs.build-preview.outputs.artifact-id }}
+          archive-digest: ${{ needs.build-preview.outputs.archive-digest }}
+          module-digest: ${{ needs.build-preview.outputs.module-digest }}
