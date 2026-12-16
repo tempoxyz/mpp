@@ -36,9 +36,13 @@ Paste this into your coding agent to set up your client with `mppx` in one promp
 
 ### Install dependencies
 
+<Tabs stateKey="account-source">
+<Tab title="Accounts SDK">
+
 :::code-group
 ```bash [npm]
-$ npm install accounts mppx viem
+$ npm install mppx viem
+$ npm install accounts
 ```
 ```bash [pnpm]
 $ pnpm add accounts mppx viem
@@ -47,6 +51,24 @@ $ pnpm add accounts mppx viem
 $ bun add accounts mppx viem
 ```
 :::
+
+</Tab>
+<Tab title="viem">
+
+:::code-group
+```bash [npm]
+$ npm install mppx viem
+```
+```bash [pnpm]
+$ pnpm add mppx viem
+```
+```bash [bun]
+$ bun add mppx viem
+```
+:::
+
+</Tab>
+</Tabs>
 
 ### Connect an account
 
@@ -217,7 +239,7 @@ $ pip install "pympp[tempo]"
 // [!include ~/snippets/quickstart/python/client.py]
 ```
 
-`allowed_origins` lists the origins the client pays automatically, and a spending limit needs a currency pin. Behind an HTTP proxy, pass the proxy to the client's [transport](/sdk/python#http-proxies). Run the client:
+`allowed_origins` lists the origins the client pays automatically, and a spending limit needs a currency pin. `Mpp` uses the `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` environment variables as HTTPX does; see [HTTP proxies](/sdk/python#http-proxies). Run the client:
 
 ```bash [test.sh]
 $ export MPP_PRIVATE_KEY=0x…
@@ -475,7 +497,7 @@ The Receipt doesn't include the amount, recipient, or payer. To check what you p
 $ cast receipt <reference> --rpc-url https://rpc.moderato.tempo.xyz
 ```
 
-The other SDKs decode the header with `parse_receipt` (Rust), `Receipt.from_payment_receipt` (Python), and `mpp.ReceiptFromResponse` (Go). See [Receipts](/protocol/receipts) for every field.
+The other SDKs decode the header with `response.payment_receipt()` (Rust), `Receipt.from_payment_receipt` (Python), and `mpp.ReceiptFromResponse` (Go). See [Receipts](/protocol/receipts) for every field.
 
 ## Next steps
 

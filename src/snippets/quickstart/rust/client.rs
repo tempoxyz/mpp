@@ -1,6 +1,6 @@
-use mpp::client::{Fetch, TempoProvider};
+use mpp::PrivateKeySigner;
+use mpp::client::{Fetch, ReceiptExt, TempoProvider};
 use mpp::protocol::methods::tempo::{OUSD, PATH_USD};
-use mpp::{PrivateKeySigner, parse_receipt};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -8,7 +8,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // [!code hl:start]
     let provider = TempoProvider::new(signer, "https://rpc.moderato.tempo.xyz")? // Tempo testnet (Moderato)
         .with_currencies([OUSD, PATH_USD]) // Stablecoins this client pays with
-        .with_max_amount("0.10", 6)?; // Pay at most 0.10 per request
+        .with_max_amount("0.10", 6)?; // Pay at most 0.10 per request (6 = token decimals)
 
     let response = reqwest::Client::new()
         .get("https://mpp.dev/api/ping/paid")
@@ -18,8 +18,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // [!code hl:end]
 
     println!("Status: {}", response.status());
-    if let Some(header) = response.headers().get("payment-receipt") {
-        let receipt = parse_receipt(header.to_str()?)?;
+    if let Some(receipt) = response.payment_receipt() {
+        let receipt = receipt?;
         println!("Reference: {}", receipt.reference);
     }
     println!("Body: {}", response.text().await?);

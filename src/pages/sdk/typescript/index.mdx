@@ -445,9 +445,10 @@ const response = await mppx.charge({
 
 If your framework doesn't support the **Fetch API** (for example, Express or Node.js), you're likely interfacing with the [Node.js Request Listener API](https://nodejs.org/api/http.html#httpcreateserveroptions-requestlistener).
 
-Use the `Mppx.toNodeListener` helper to transform the handler into a Node.js-compatible listener.
+Use the `Mppx.toNodeListener` helper to transform the handler into a Node.js-compatible listener. On `402` it writes the Challenge response; on `200` it sets the `Payment-Receipt` header and you write the body.
 
 ```ts twoslash
+import * as http from 'node:http'
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
@@ -459,20 +460,20 @@ const mppx = Mppx.create({
   secretKey: process.env.MPP_SECRET_KEY!,
 })
 
-type IncomingMessage = import('node:http').IncomingMessage
-type ServerResponse = import('node:http').ServerResponse
-// ---cut---
-export async function handler(req: IncomingMessage, res: ServerResponse) { 
-  const response = await Mppx.toNodeListener( // [!code ++]
-    mppx.charge({ amount: '0.1' })
-  )(req, res) // [!code ++]
+http.createServer(async (req, res) => {
+  // [!code hl:start]
+  const result = await Mppx.toNodeListener(
+    mppx.charge({ amount: '0.1' }),
+  )(req, res)
 
-  // Payment required: send 402 response with challenge 
-  if (response.status === 402) return response.challenge 
+  // Payment required: the listener already wrote the 402 Challenge
+  if (result.status === 402) return
+  // [!code hl:end]
 
-  // Payment verified: attach receipt and return resource 
-  return response.withReceipt(Response.json({ data: '...' })) 
-} 
+  // Payment verified: the listener set the Payment-Receipt header
+  res.setHeader('Content-Type', 'application/json')
+  res.end(JSON.stringify({ data: '...' }))
+}).listen(3000)
 ```
 
 </div>

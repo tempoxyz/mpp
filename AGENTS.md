@@ -12,6 +12,8 @@ pnpm check:types                        # tsc --noEmit
 pnpm test                               # vitest run (unit tests and scripts/*.test.ts)
 pnpm check:markdown                     # audit generated Markdown output
 pnpm check:generated                    # src/pages.gen.ts matches pnpm generate:pages
+pnpm check:installs                     # run each documented npm install block in a fresh project (network, npm)
+pnpm check:snippets                     # compile the Rust, Python and Go quickstarts against the latest SDKs (network, cargo, go, uv)
 pnpm build                              # production build, type-checks every twoslash snippet; needs MPP_SECRET_KEY (CI uses a placeholder)
 pnpm mcp-services:check                 # workers/mcp-services Worker
 pnpm playground:check                   # workers/playground Worker

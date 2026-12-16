@@ -1,8 +1,6 @@
-use std::sync::Arc;
-
 use axum::{Json, Router, routing::get};
 use mpp::protocol::methods::tempo::OUSD;
-use mpp::server::axum::{ChargeChallenger, ChargeConfig, MppCharge, WithReceipt};
+use mpp::server::axum::{ChargeConfig, MppCharge, WithReceipt};
 use mpp::server::{Mpp, TempoConfig, tempo};
 use serde_json::{Value, json};
 
@@ -41,7 +39,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let app = Router::new()
         .route("/resource", get(resource))
-        .with_state(Arc::new(mpp) as Arc<dyn ChargeChallenger>); // [!code hl]
+        .with_state(mpp); // [!code hl]
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
     println!("Listening on http://localhost:3000");

@@ -180,7 +180,9 @@ async with httpx.AsyncClient(transport=transport) as client:
 
 ### HTTP proxies
 
-`PaymentTransport` sends requests through its own inner transport. To route payments through an HTTP proxy, set the proxy on that transport:
+`Mpp` and `Client` use the `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` environment variables as HTTPX does. Addresses in an IPv4 or IPv6 `NO_PROXY` range, such as `100.64.0.0/10` or `fd00::/8`, and loopback addresses go direct. Pass `trust_env=False` to turn proxies off.
+
+A `PaymentTransport` you pass to your own `httpx` client goes direct unless you set `trust_env=True`, or set the proxy on its inner transport:
 
 ```python [client.py]
 import os
@@ -197,8 +199,6 @@ transport = PaymentTransport(
 async with httpx.AsyncClient(transport=transport) as client:
     response = await client.get("https://mpp.dev/api/ping/paid")
 ```
-
-`httpx` rejects IPv6 CIDR entries in `NO_PROXY`, such as `fd00::/8`, with `httpx.InvalidURL`. Remove them from `NO_PROXY` for the Python process.
 
 For manual Challenge and Credential handling, see [Core types](#core-types).
 
