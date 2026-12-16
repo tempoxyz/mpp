@@ -55,6 +55,12 @@ export async function proxy(request: Request) {
   for (const name of [...HOP_BY_HOP, "accept-encoding", "host"])
     headers.delete(name);
 
+  // Forward only the client address supplied by Cloudflare.
+  headers.delete("x-real-ip");
+  headers.delete("x-forwarded-for");
+  const clientIP = request.headers.get("cf-connecting-ip");
+  if (clientIP) headers.set("x-real-ip", clientIP);
+
   const init: RequestInit = {
     headers,
     method: request.method,
