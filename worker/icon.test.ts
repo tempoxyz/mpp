@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { GET } from "./icon.js";
+import { GET } from "../src/pages/_api/api/icon.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
