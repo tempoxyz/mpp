@@ -1,6 +1,12 @@
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
-import { seedAssets, verifyAsset } from "./seed-r2-assets.js";
+import { seedAssets, verifyAsset } from "./seed-r2-assets.ts";
+
+const r2request = vi.hoisted(() => vi.fn());
+vi.mock("./r2-client.ts", () => ({
+  createAssetClient: async () => ({ request: r2request }),
+}));
 
 const body = new TextEncoder().encode("asset");
 const asset = {
@@ -15,6 +21,7 @@ function credentials() {
   vi.stubEnv("CLOUDFLARE_API_TOKEN", "test-token");
 }
 afterEach(() => {
+  r2request.mockReset();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -24,26 +31,26 @@ it("checks source bytes", () => {
 });
 it("uploads and reads back missing objects", async () => {
   credentials();
-  const request = vi
-    .fn()
+  r2request
     .mockResolvedValueOnce(new Response(null, { status: 404 }))
-    .mockResolvedValueOnce(new Response(body))
     .mockResolvedValueOnce(new Response(null))
     .mockResolvedValueOnce(new Response(body));
-  vi.stubGlobal("fetch", request);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(body)),
+  );
   await seedAssets([asset]);
-  expect(request).toHaveBeenCalledTimes(4);
-  expect(request.mock.calls[2]?.[1]).toMatchObject({
+  expect(r2request).toHaveBeenCalledTimes(3);
+  expect(r2request.mock.calls[1]?.[1]).toMatchObject({
     method: "PUT",
     headers: { "Content-Type": "image/svg+xml" },
   });
 });
 it("does not overwrite mismatched existing objects", async () => {
   credentials();
-  const request = vi.fn(async () => new Response("different"));
-  vi.stubGlobal("fetch", request);
+  r2request.mockResolvedValue(new Response("different"));
   await expect(seedAssets([asset])).rejects.toThrow("checksum");
-  expect(request).toHaveBeenCalledOnce();
+  expect(r2request).toHaveBeenCalledOnce();
 });
 it("rejects paths and sources outside the fixed asset collection", async () => {
   credentials();
@@ -56,4 +63,20 @@ it("rejects paths and sources outside the fixed asset collection", async () => {
     seedAssets([{ ...asset, url: "https://example.com/logos/test.svg" }]),
   ).rejects.toThrow("Invalid");
   expect(request).not.toHaveBeenCalled();
+});
+
+it("loads the workflow entrypoint directly with Node", () => {
+  const result = spawnSync(process.execPath, ["scripts/seed-r2-assets.ts"], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      CLOUDFLARE_ACCOUNT_ID: "",
+      CLOUDFLARE_API_TOKEN: "",
+    },
+  });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(
+    "production asset-bucket credentials are required",
+  );
+  expect(result.stderr).not.toContain("ERR_MODULE_NOT_FOUND");
 });
