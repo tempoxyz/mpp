@@ -67,6 +67,7 @@
     "@vitejs/plugin-react": "^6.0.2",
     "ajv": "8",
     "ajv-formats": "^3.0.1",
+    "aws4fetch": "^1.0.20",
     "happy-dom": "^21.0.4",
     "mdast-util-mdx-expression": "2.0.1",
     "mdast-util-mdx-jsx": "3.2.0",
