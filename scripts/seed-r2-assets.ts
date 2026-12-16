@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { createAssetClient } from "./r2-client.js";
 
 interface Asset {
   pathname: string;
@@ -23,11 +24,7 @@ export function verifyAsset(asset: Asset, body: Uint8Array) {
 
 /** Copies the fixed public-asset manifest, preserving and verifying each byte. */
 export async function seedAssets(assets: Asset[]) {
-  const account = process.env.CLOUDFLARE_ACCOUNT_ID;
-  const token = process.env.CLOUDFLARE_API_TOKEN;
-  if (account !== "ba6ee3674b03f08481e57ff9992c601e" || !token)
-    throw new Error("The production asset-bucket credentials are required");
-  const headers = { Authorization: `Bearer ${token}` };
+  const client = await createAssetClient();
   for (const asset of assets) {
     if (
       !/^(logos|fonts)\/[a-zA-Z0-9_.-]+$/.test(asset.pathname) ||
@@ -36,8 +33,7 @@ export async function seedAssets(assets: Asset[]) {
       !/^[a-f0-9]{64}$/.test(asset.sha256)
     )
       throw new Error("Invalid asset manifest entry");
-    const target = `https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/mpp-assets/objects/${asset.pathname}`;
-    const existing = await fetch(target, { headers, redirect: "error" });
+    const existing = await client.request(asset.pathname);
     if (existing.ok) {
       verifyAsset(asset, new Uint8Array(await existing.arrayBuffer()));
       continue;
@@ -50,11 +46,9 @@ export async function seedAssets(assets: Asset[]) {
       throw new Error(`Asset download failed: HTTP ${source.status}`);
     const body = await source.arrayBuffer();
     verifyAsset(asset, new Uint8Array(body));
-    const uploaded = await fetch(target, {
+    const uploaded = await client.request(asset.pathname, {
       method: "PUT",
-      redirect: "error",
       headers: {
-        ...headers,
         "Content-Type": asset.contentType,
         "Cache-Control": "public, max-age=3600",
       },
@@ -63,7 +57,7 @@ export async function seedAssets(assets: Asset[]) {
     if (!uploaded.ok)
       throw new Error(`R2 upload failed: HTTP ${uploaded.status}`);
     await uploaded.body?.cancel();
-    const saved = await fetch(target, { headers, redirect: "error" });
+    const saved = await client.request(asset.pathname);
     if (!saved.ok)
       throw new Error(`R2 verification failed: HTTP ${saved.status}`);
     verifyAsset(asset, new Uint8Array(await saved.arrayBuffer()));

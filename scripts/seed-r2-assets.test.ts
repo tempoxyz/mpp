@@ -2,6 +2,11 @@ import { createHash } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
 import { seedAssets, verifyAsset } from "./seed-r2-assets.js";
 
+const r2request = vi.hoisted(() => vi.fn());
+vi.mock("./r2-client.js", () => ({
+  createAssetClient: async () => ({ request: r2request }),
+}));
+
 const body = new TextEncoder().encode("asset");
 const asset = {
   pathname: "logos/test.svg",
@@ -15,6 +20,7 @@ function credentials() {
   vi.stubEnv("CLOUDFLARE_API_TOKEN", "test-token");
 }
 afterEach(() => {
+  r2request.mockReset();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -24,26 +30,26 @@ it("checks source bytes", () => {
 });
 it("uploads and reads back missing objects", async () => {
   credentials();
-  const request = vi
-    .fn()
+  r2request
     .mockResolvedValueOnce(new Response(null, { status: 404 }))
-    .mockResolvedValueOnce(new Response(body))
     .mockResolvedValueOnce(new Response(null))
     .mockResolvedValueOnce(new Response(body));
-  vi.stubGlobal("fetch", request);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(body)),
+  );
   await seedAssets([asset]);
-  expect(request).toHaveBeenCalledTimes(4);
-  expect(request.mock.calls[2]?.[1]).toMatchObject({
+  expect(r2request).toHaveBeenCalledTimes(3);
+  expect(r2request.mock.calls[1]?.[1]).toMatchObject({
     method: "PUT",
     headers: { "Content-Type": "image/svg+xml" },
   });
 });
 it("does not overwrite mismatched existing objects", async () => {
   credentials();
-  const request = vi.fn(async () => new Response("different"));
-  vi.stubGlobal("fetch", request);
+  r2request.mockResolvedValue(new Response("different"));
   await expect(seedAssets([asset])).rejects.toThrow("checksum");
-  expect(request).toHaveBeenCalledOnce();
+  expect(r2request).toHaveBeenCalledOnce();
 });
 it("rejects paths and sources outside the fixed asset collection", async () => {
   credentials();

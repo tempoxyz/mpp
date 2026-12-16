@@ -98,6 +98,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
+      - uses: tempoxyz/gh-actions/vendor/pnpm/action-setup@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
+      - run: pnpm install --frozen-lockfile
       - name: Fetch the asset-bucket token
         id: cloudflare-sts
         uses: tempoxyz/gh-actions/actions/cloudflare-sts@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
