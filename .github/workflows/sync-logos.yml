@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "0 6 * * 1" # Every Monday at 06:00 UTC
   workflow_dispatch:
+    inputs:
+      seed-assets:
+        description: Copy the fixed public-asset manifest to R2
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,6 +19,7 @@ permissions:
 
 jobs:
   sync:
+    if: ${{ !inputs.seed-assets }}
     name: Sync
     runs-on: ubuntu-latest
     environment: production
@@ -72,3 +78,30 @@ jobs:
             echo "::error::$FAILED icon(s) failed to sync"
             exit 1
           fi
+
+  seed-assets:
+    name: Seed site assets
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.seed-assets }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Secure runner
+        uses: tempoxyz/gh-actions/actions/secure-runner@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Fetch the asset-bucket token
+        id: cloudflare-sts
+        uses: tempoxyz/gh-actions/actions/cloudflare-sts@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
+        with:
+          account: prd
+          policy: sync-logos
+          ttl: 30m
+      - name: Copy and verify site assets
+        run: node scripts/seed-r2-assets.ts
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ steps.cloudflare-sts.outputs.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.cloudflare-sts.outputs.account-id }}
