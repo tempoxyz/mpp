@@ -18,7 +18,6 @@ exclude_path = [
   "node_modules",
   "dist",
   ".vocs",
-  ".vercel",
   "playwright-report",
   "test-results",
   "patches",

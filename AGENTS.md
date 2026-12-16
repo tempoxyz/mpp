@@ -1,6 +1,6 @@
 # mpp
 
-The [mpp.dev](https://mpp.dev) documentation site and service directory for MPP, built with Vocs v2 and deployed on Vercel. Use this guidance when creating or updating MPP documentation.
+The [mpp.dev](https://mpp.dev) documentation site and service directory for MPP, built with Vocs v2 and deployed on Cloudflare Workers through the deploy broker. Use this guidance when creating or updating MPP documentation.
 
 ## Commands
 
@@ -46,7 +46,7 @@ vocs.config.ts     — config file
 - `schemas/`: discovery and service directory schemas and data (`services.ts`; `mpp-proxy-services.ts` adds catalog metadata to the services `pnpm generate:discovery` fetches from the MPP proxy's live discovery manifest). A service's `owners` lists the GitHub accounts (matched on numeric `id`, never login) whose edits to it merge without review: `scripts/service-prs.ts` (every 15 minutes) merges a pull request that only edits or removes entries its author owns, once CI Gate and Service checks pass, and closes fork pull requests that add a service after 7 days. It parses contributors' `services.ts` with `scripts/service-diff.ts` and never imports it, and fast-lanes only entries of literal data.
 - `scripts/`: build-time generators (discovery, diagrams, CLI help, pages, OG images) and docs lint tests (`check-*.test.ts`).
 - `workers/mcp-services/`: the MPP Discovery Service MCP Worker.
-- `workers/playground/`: one Worker for every playground under `mpp.dev/playground` (`src/index.ts` routes `src/identity/` and `src/session/`); `src/pages/_api/playground/` proxies it to the deployed Worker (`PLAYGROUND_WORKER_ORIGIN` overrides it); a `vercel.ts` rewrite never fires, since Vocs's catch-all route answers first. The session API takes the topic in the path, never a query string: mppx treats a POST with a query as a content request, so each voucher POST would open a new stream. Pass a linked Tempo Wallet's access key to `getMppxParameters({ accessKey })` for sessions: the Accounts SDK picks a scoped key by the calls it will make, a channel open or voucher names none, and the root account then prompts for the open and every voucher.
+- `workers/playground/`: one Worker for every playground under `mpp.dev/playground` (`src/index.ts` routes `src/identity/` and `src/session/`); `src/pages/_api/playground/` proxies it to the deployed Worker (`PLAYGROUND_WORKER_ORIGIN` overrides it); the site dispatches these API routes before its static assets. The session API takes the topic in the path, never a query string: mppx treats a POST with a query as a content request, so each voucher POST would open a new stream. Pass a linked Tempo Wallet's access key to `getMppxParameters({ accessKey })` for sessions: the Accounts SDK picks a scoped key by the calls it will make, a channel open or voucher names none, and the root account then prompts for the open and every voucher.
 - `integration/`, `e2e/`: localnet integration and terminal demo tests.
 - `public/AGENTS.md` is a published artifact, not guidance for this repository.
 - [MARKDOWN.md](./MARKDOWN.md): generated Markdown output rules.

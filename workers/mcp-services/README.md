@@ -8,8 +8,8 @@ Production endpoint:
 https://mpp.dev/mcp/services
 ```
 
-The production URL is served by the `mpp.dev` Vercel app through its MCP
-services proxy route. Set the Vercel environment variable
+The production URL is served by the `mpp.dev` Worker through its MCP
+services proxy route. Set the production Worker secret
 `MPP_SERVICES_MCP_WORKER_ORIGIN` to the production Worker origin.
 
 ## Data source

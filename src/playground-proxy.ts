@@ -17,7 +17,7 @@ const BASE = "/playground";
 const PAGES = ["/playground/identity", "/playground/session"];
 
 /**
- * How long browsers and Vercel's CDN keep each response, so repeat visits skip the
+ * How long browsers and the CDN keep each response, so repeat visits skip the
  * function and the Worker. Vite's assets are content-hashed, so they never change;
  * the fonts rarely do. The page is never cached: a Worker deploy replaces the assets
  * it names, so a stale copy would load chunks that no longer exist.
@@ -38,22 +38,28 @@ function cacheControl(pathname: string) {
 /**
  * Proxies a request under /playground (a playground, its API or the pages' shared assets) to
  * the playground Worker.
- * A route, not a vercel.ts rewrite: Vocs's catch-all route answers before external rewrites.
+ * The site dispatches this route before its static assets.
  */
 export async function proxy(request: Request) {
   // Production only: identity attestations are bound to https://mpp.dev and session Challenges
   // name it as their realm, so preview hosts can't use them.
-  if (process.env.VERCEL_ENV === "preview")
+  if (process.env.MPP_ENV === "preview")
     return new Response("Not found", { status: 404 });
 
   const url = new URL(request.url);
-  // Vercel drops trailing slashes, so the unslashed base serves the page itself
+  // The site drops trailing slashes, so the unslashed base serves the page itself
   // instead of following the Worker's redirect back to the slashed path.
   const path = PAGES.includes(url.pathname) ? `${url.pathname}/` : url.pathname;
   const headers = new Headers(request.headers);
   // fetch decodes only the encodings it asks for itself (no zstd), so let it negotiate.
   for (const name of [...HOP_BY_HOP, "accept-encoding", "host"])
     headers.delete(name);
+
+  // Forward only the client address supplied by Cloudflare.
+  headers.delete("x-real-ip");
+  headers.delete("x-forwarded-for");
+  const clientIP = request.headers.get("cf-connecting-ip");
+  if (clientIP) headers.set("x-real-ip", clientIP);
 
   const init: RequestInit = {
     headers,
@@ -74,7 +80,7 @@ export async function proxy(request: Request) {
       : undefined;
   if (cache) {
     responseHeaders.set("cache-control", cache.browser);
-    responseHeaders.set("vercel-cdn-cache-control", cache.cdn);
+    responseHeaders.set("cdn-cache-control", cache.cdn);
   }
   return new Response(upstream.body, {
     headers: responseHeaders,

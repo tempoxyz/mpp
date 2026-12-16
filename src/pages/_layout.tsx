@@ -1,6 +1,5 @@
 "use client";
 
-import { SpeedInsights } from "@vercel/speed-insights/react";
 import {
   useCallback,
   useEffect,
@@ -967,7 +966,6 @@ export default function Layout(
       <MobileNavPortal />
       <LogoContextMenu />
       {props.children}
-      <SpeedInsights route={props.path} />
     </>
   );
 }

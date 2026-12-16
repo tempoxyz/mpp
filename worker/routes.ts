@@ -7,7 +7,7 @@ const headers = build.headers.map((rule) => ({
   headers: rule.headers,
 }));
 
-/** Preserves the site's Vercel and Vocs redirects, including query strings. */
+/** Preserves the site's configured redirects, including query strings. */
 export function redirect(url: URL) {
   if (["mpp.tempo.xyz", "www.mpp.dev"].includes(url.hostname)) {
     const target = new URL(url);

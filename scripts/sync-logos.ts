@@ -1,12 +1,12 @@
 /**
- * Syncs service logos from logo.dev → Vercel Blob.
+ * Syncs service logos from logo.dev to the public R2 asset bucket.
  *
  * Usage: node scripts/sync-logos.ts
  */
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { put } from "@vercel/blob";
+import { putAsset } from "./r2-assets.ts";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -27,12 +27,6 @@ interface Discovery {
 // ---------------------------------------------------------------------------
 // Config
 // ---------------------------------------------------------------------------
-
-const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
-if (!BLOB_TOKEN) {
-  console.error("BLOB_READ_WRITE_TOKEN is required");
-  process.exit(1);
-}
 
 const LOGODEV_PK = process.env.LOGODEV_PUBLIC_KEY;
 if (!LOGODEV_PK) {
@@ -250,13 +244,7 @@ async function main() {
       if (DRY_RUN) {
         console.log(`[dry-run] would upload logos/${svc.id}.svg`);
       } else {
-        await put(`logos/${svc.id}.svg`, svg, {
-          access: "public",
-          contentType: "image/svg+xml",
-          addRandomSuffix: false,
-          allowOverwrite: true,
-          token: BLOB_TOKEN,
-        });
+        await putAsset(`logos/${svc.id}.svg`, svg, "image/svg+xml");
       }
       placeholders++;
       continue;
@@ -284,13 +272,7 @@ async function main() {
       if (DRY_RUN) {
         console.log(`[dry-run] would upload logos/${svc.id}.svg`);
       } else {
-        await put(`logos/${svc.id}.svg`, svg, {
-          access: "public",
-          contentType: "image/svg+xml",
-          addRandomSuffix: false,
-          allowOverwrite: true,
-          token: BLOB_TOKEN,
-        });
+        await putAsset(`logos/${svc.id}.svg`, svg, "image/svg+xml");
       }
       placeholders++;
       failed++;
@@ -301,20 +283,18 @@ async function main() {
     if (pngHasTransparency(logoBuf)) transparentIds.push(svc.id);
     if (pngHasLightBg(logoBuf)) lightBgIds.push(svc.id);
 
-    // Upload PNG to Vercel Blob
+    // Upload PNG to the public asset bucket
     if (DRY_RUN) {
       console.log(`[dry-run] would upload logos/${svc.id}.png`);
       console.log(`[${svc.id}] ✓ synced (${domain})`);
       synced++;
     } else {
       try {
-        await put(`logos/${svc.id}.png`, Buffer.from(logoBuf), {
-          access: "public",
-          contentType: "image/png",
-          addRandomSuffix: false,
-          allowOverwrite: true,
-          token: BLOB_TOKEN,
-        });
+        await putAsset(
+          `logos/${svc.id}.png`,
+          Buffer.from(logoBuf),
+          "image/png",
+        );
         console.log(`[${svc.id}] ✓ synced (${domain})`);
         synced++;
       } catch (err) {
@@ -329,13 +309,11 @@ async function main() {
   if (DRY_RUN) {
     console.log(`[dry-run] would upload logos/_manifest.json`);
   } else {
-    await put(`logos/_manifest.json`, JSON.stringify(manifest, null, 2), {
-      access: "public",
-      contentType: "application/json",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      token: BLOB_TOKEN,
-    });
+    await putAsset(
+      `logos/_manifest.json`,
+      JSON.stringify(manifest, null, 2),
+      "application/json",
+    );
   }
 
   // Summary
