@@ -5900,6 +5900,38 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // Handlevo
+  {
+    id: "handlevo",
+    name: "Handlevo US Estimates",
+    owners: [{ id: 149226576, login: "infocubatv" }],
+    url: "https://handlevo.com",
+    serviceUrl: "https://handlevo.com",
+    description:
+      "US estimates by ZIP. One USD 5 purchase buys 100 units. Labor costs 1 unit, ZIP comparison 2, contractor review 3 and project estimate 5. No subscription.",
+    icon: "https://handlevo.com/assets/icon.png",
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["home-services", "labor-costs", "estimates", "zip-codes"],
+    docs: {
+      homepage: "https://handlevo.com/api/quotes/commercial/mpp",
+      llmsTxt: "https://handlevo.com/llms.txt",
+      apiReference: "https://handlevo.com/openapi.json",
+    },
+    provider: { name: "Handlevo", url: "https://handlevo.com" },
+    realm: "handlevo.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /api/quotes/commercial/mpp",
+        desc: "Buy 100 prepaid units for US estimates. Use a fresh random 64-character lowercase hex purchaseId.",
+        amount: "500",
+        healthCheck: { body: { credits: 100, amountCents: 500, purchaseId: "0000000000000000000000000000000000000000000000000000000000000000" } },
+      },
+    ],
+  },
+
   // ── Hunter ───────────────────────────────────────────────────────────
   {
     id: "hunter",
