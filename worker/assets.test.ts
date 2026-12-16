@@ -7,6 +7,7 @@ function assets(files: Record<string, string>) {
       const value = files[new URL(request.url).pathname];
       return new Response(value ?? "missing", {
         status: value === undefined ? 404 : 200,
+        headers: { "Cache-Control": "public, max-age=31536000, immutable" },
       });
     },
   };
@@ -29,6 +30,21 @@ describe("Worker static content", () => {
     );
     expect(await response.text()).toBe("markdown");
     expect(response.headers.get("Vary")).toContain("Accept");
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=0, must-revalidate",
+    );
+  });
+  it("revalidates explicit and direct Markdown URLs", async () => {
+    for (const path of ["/overview.md", "/assets/md/overview.md"]) {
+      const response = await serveAsset(
+        new Request(`https://mpp.dev${path}`),
+        store,
+      );
+      expect(await response.text()).toBe("markdown");
+      expect(response.headers.get("Cache-Control")).toBe(
+        "public, max-age=0, must-revalidate",
+      );
+    }
   });
   it("keeps HTML for link previews", async () => {
     const response = await serveAsset(
