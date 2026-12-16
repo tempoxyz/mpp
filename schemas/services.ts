@@ -11524,6 +11524,57 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── GenMagic ─────────────────────────────────────────────────────────
+  {
+    id: "genmagic",
+    name: "GenMagic",
+    owners: [{ id: 337962266, login: "founden-bot" }],
+    url: "https://genmagic.co",
+    serviceUrl: "https://genmagic.co",
+    description:
+      "Pay-per-call AI image generation (Nano Banana 3, FLUX 3, Seedream 5.5, Qwen Image 3, Recraft V4.1 Vector), transparent background removal (Recraft), and natural text-to-speech voiceovers with no account or API key required.",
+    categories: ["ai", "media"],
+    integration: "first-party",
+    tags: [
+      "image-generation",
+      "background-removal",
+      "text-to-speech",
+      "nano-banana",
+      "flux",
+      "recraft",
+      "media",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://genmagic.co/developers",
+      llmsTxt: "https://genmagic.co/llms.txt",
+      apiReference: "https://genmagic.co/openapi.json",
+    },
+    provider: { name: "GenMagic", url: "https://genmagic.co" },
+    realm: "genmagic.co",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /api/v1/agent-pay/image",
+        desc: "Generate a high-resolution AI image or SVG vector (Nano Banana 3, FLUX 3, Seedream 5.5, Qwen Image 3, Recraft V4.1) or edit a reference image URL",
+        amount: "80000",
+        unitType: "image",
+      },
+      {
+        route: "POST /api/v1/agent-pay/remove-background",
+        desc: "Remove the background from any public https image URL using Recraft Remove Background and return a transparent WebP/PNG cutout URL",
+        amount: "30000",
+        unitType: "image",
+      },
+      {
+        route: "POST /api/v1/agent-pay/speech",
+        desc: "Convert up to 2,000 characters of text into natural spoken audio with 11 GPT Audio voices and return a hosted audio URL",
+        amount: "20000",
+        unitType: "voiceover",
+      },
+    ],
+  },
 ];
 
 export {
