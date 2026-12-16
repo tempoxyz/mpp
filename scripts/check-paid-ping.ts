@@ -37,13 +37,18 @@ const { fetch } = Mppx.create({
 
 const started = Date.now();
 const response = await fetch(url);
-const body = await response.text();
+const title = await response
+  .json()
+  .then((problem: { title?: unknown }) =>
+    typeof problem.title === "string" ? problem.title : undefined,
+  )
+  .catch(() => undefined);
 const receipt = response.headers.get("payment-receipt");
 const ms = Date.now() - started;
 
 if (response.status !== 200 || !receipt) {
   console.error(
-    `FAIL ${url}: HTTP ${response.status} in ${ms} ms, receipt ${receipt ? "present" : "missing"}\n${body.slice(0, 500)}`,
+    `FAIL ${url}: HTTP ${response.status} in ${ms} ms, receipt ${receipt ? "present" : "missing"}${title ? `, ${title}` : ""}`,
   );
   process.exit(1);
 }
