@@ -54,7 +54,7 @@ $ export MPP_SECRET_KEY=$(openssl rand -hex 32)
 $ cargo run
 ```
 
-`MppCharge<C>` reads the handler from router state, so pass it with `.with_state(Arc::new(mpp) as Arc<dyn ChargeChallenger>)`. `WithReceipt` adds the `Payment-Receipt` header to the response. Without Axum, use the [framework-neutral flow](#framework-neutral-flow).
+`MppCharge<C>` reads the handler from router state, so pass it with `.with_state(mpp)`. `WithReceipt` adds the `Payment-Receipt` header to the response. Without Axum, use the [framework-neutral flow](#framework-neutral-flow).
 
 The realm comes from `MPP_REALM` or a platform variable such as `FLY_APP_NAME` or `VERCEL_URL`, and defaults to `localhost`. In production, set `.realm("api.example.com")` to your public host, the same on every replica. Axum extractors use the request's host instead only when `.trusted_hosts([...])` lists it.
 
@@ -112,10 +112,10 @@ Before going live, drop the Moderato `.chain_id(42431)` and `rpc_url` from `temp
 ### Common combinations
 
 ```toml
-mpp = { version = "0.25", features = ["client", "tempo"] }
-mpp = { version = "0.25", features = ["server", "tempo"] }
-mpp = { version = "0.25", features = ["client", "middleware", "tempo"] }
-mpp = { version = "0.25", features = ["axum", "server", "tempo"] }
+mpp = { version = "0.26", features = ["client", "tempo"] }
+mpp = { version = "0.26", features = ["server", "tempo"] }
+mpp = { version = "0.26", features = ["client", "middleware", "tempo"] }
+mpp = { version = "0.26", features = ["axum", "server", "tempo"] }
 ```
 
 ## Core types
@@ -221,7 +221,7 @@ The `Fetch` extension trait selects a supported Challenge, creates a Credential,
 ### Middleware
 
 ```toml
-mpp = { version = "0.25", features = ["client", "middleware", "tempo"] }
+mpp = { version = "0.26", features = ["client", "middleware", "tempo"] }
 reqwest-middleware = "0.5"
 ```
 
@@ -377,13 +377,11 @@ Pass the same options during issuance and verification.
 
 ### Axum extractor
 
-With the `axum` feature, `MppCharge<C>` issues `402` responses and extracts a verified Receipt. It reads an `Arc<dyn ChargeChallenger>` from router state, and `WithReceipt` returns the Receipt in the `Payment-Receipt` header:
+With the `axum` feature, `MppCharge<C>` issues `402` responses and extracts a verified Receipt. It reads the `Mpp` from router state, and `WithReceipt` returns the Receipt in the `Payment-Receipt` header:
 
 ```rust
-use std::sync::Arc;
-
 use axum::{Router, routing::get};
-use mpp::server::axum::{ChargeChallenger, ChargeConfig, MppCharge, WithReceipt};
+use mpp::server::axum::{ChargeConfig, MppCharge, WithReceipt};
 
 struct OneCent;
 
@@ -402,7 +400,7 @@ async fn paid(charge: MppCharge<OneCent>) -> WithReceipt<&'static str> {
 
 let app = Router::new()
     .route("/paid", get(paid))
-    .with_state(Arc::new(payment) as Arc<dyn ChargeChallenger>);
+    .with_state(payment);
 ```
 
 Use `MppChargeWithBody<C>` for body-bound paid requests. The [server example](#server-example) is a complete program.
