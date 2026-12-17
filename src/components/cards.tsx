@@ -476,6 +476,17 @@ export function NearIntentsChargeCard() {
   );
 }
 
+export function NanoMethodCard() {
+  return (
+    <Card
+      description="Feeless sub-second XNO payments verified via ORV quorum"
+      icon="lucide:zap"
+      title="Nano"
+      to="/payment-methods/nano"
+    />
+  );
+}
+
 export function RedotPayMethodCard() {
   return (
     <Card
@@ -728,6 +739,7 @@ export const staticCards = [
   LightningSessionCard,
   MonadChargeCard,
   MonadMethodCard,
+  NanoMethodCard,
   NearIntentsChargeCard,
   NearIntentsMethodCard,
   OneTimePaymentsCard,

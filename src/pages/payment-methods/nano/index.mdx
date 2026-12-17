@@ -1,0 +1,159 @@
+---
+title: "Nano payments: feeless XNO over HTTP 402"
+description: "Accept feeless, sub-second Nano (XNO) payments in MPP using peer-to-peer state send blocks verified across an archival ORV RPC quorum."
+imageDescription: "Feeless sub-second Nano (XNO) payments over HTTP 402"
+---
+
+import { MermaidDiagram } from '../../../components/MermaidDiagram'
+
+# Nano [Feeless XNO payments with sub-second ORV finality]
+
+The [Nano](https://nano.org) payment method (`method="nano"`) enables direct peer-to-peer payments in native Nano (`XNO`) with zero protocol fees and deterministic Open Representative Voting (ORV) finality (~350ms typical confirmation time).
+
+Nano supports the [`charge`](#charge) intent for atomic one-time payments and an optional [`session`](#session-optional) flow for high-frequency prepaid agent bursts. A live production deployment and open-source MCP client reference are maintained by [With Silex](https://withsilex.com/docs) ([`github.com/WithSilex/x402-mcp`](https://github.com/WithSilex/x402-mcp)).
+
+## Why Nano
+
+- **Zero network fees**: Every Nano `state` send block settles with `$0.00` protocol gas, enabling sub-cent atomic API calls without batching or fee sponsorship.
+- **Deterministic sub-second finality**: Cemented ORV elections confirm in ~350ms with zero reorganization window.
+- **Non-custodial verification (`ZERO-KEY-GEN`)**: Clients sign and broadcast transfers directly to the recipient address. Servers never hold signing keys, sponsor gas, or custody buyer balances.
+- **Exact base-unit precision**: Amounts use base-10 integer strings in `raw` (`1 XNO = 10^30 raw`), evaluated strictly with arbitrary-precision `BigInt` arithmetic.
+
+## Charge
+
+The Nano implementation of the [charge](/intents/charge) intent settles one-time payments directly on-chain.
+
+### How it works
+
+<MermaidDiagram chart={`sequenceDiagram
+    participant Client
+    participant Server
+    participant Nano
+    Client->>Server: (1) GET /resource
+    Server-->>Client: (2) 402 + WWW-Authenticate: Payment (method="nano", intent="charge")
+    Client->>Nano: (3) Broadcast feeless state send block
+    Nano-->>Client: (4) ORV cemented (~350ms) + txHash
+    Client->>Server: (5) Retry + Authorization: Payment (txHash)
+    Server->>Nano: (6) block_info quorum (>=2 archival nodes)
+    Nano-->>Server: (7) subtype="send", confirmed="true"
+    Server-->>Client: (8) 200 OK + Payment-Receipt
+`} />
+
+1. **Challenge**: The server returns `402 Payment Required` with `WWW-Authenticate: Payment` carrying `method="nano"`, `intent="charge"`, and an unpadded base64url JCS-encoded `request`.
+2. **Transfer**: The client validates `recipient` (65-character lowercase `nano_` address with Blake2b-40 checksum) and `amount`, broadcasts a feeless `state` send block to the Nano network, and waits for ORV confirmation.
+3. **Credential**: The client retries the request with `Authorization: Payment <base64url>` containing the echoed `challenge` and `payload.txHash` (64-character uppercase hex).
+4. **Verification & Receipt**: The server queries at least two independent archival Nano RPC nodes via `block_info` (`json_block: "true"`), verifies `subtype === "send"`, `confirmed === "true"`, `link_as_account === recipient`, and `BigInt(amount) >= BigInt(request.amount)`, atomically claims `<network>:<TX_HASH>` across all workers, and responds with `200 OK` and a base64url `Payment-Receipt` header.
+
+### Wire format
+
+#### Challenge (`WWW-Authenticate: Payment`)
+
+```http
+HTTP/1.1 402 Payment Required
+WWW-Authenticate: Payment id="kM9xPqWvT2nJrHsY4aDfEb",
+  realm="withsilex.com",
+  method="nano",
+  intent="charge",
+  request="eyJhbW91bnQiOiIxMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwiY3VycmVuY3kiOiJYTk8iLCJtZXRob2REZXRhaWxzIjp7Im5ldHdvcmsiOiJuYW5vOm1haW5uZXQifSwicmVjaXBpZW50IjoibmFub18xNmFqNDZhajQ2YWo0NmFqNDZhajQ2YWo0NmFqNDZhajQ2YWo0NmFqNDZhajQ2YWo0NmFqYnRzeWV3N2MifQ",
+  expires="2026-12-16T19:20:00Z"
+```
+
+Decoded `request`:
+
+```json
+{
+  "amount": "1000000000000000000000000000",
+  "currency": "XNO",
+  "methodDetails": {
+    "network": "nano:mainnet"
+  },
+  "recipient": "nano_16aj46aj46aj46aj46aj46aj46aj46aj46aj46aj46aj46aj46ajbtsyew7c"
+}
+```
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `amount` | `string` | Yes | Positive integer string in `raw` (`1 XNO = 10^30 raw`), evaluated via `BigInt` |
+| `currency` | `string` | Yes | Literal `"XNO"` |
+| `recipient` | `string` | Yes | 65-character lowercase `nano_` address passing Blake2b-40 checksum verification |
+| `methodDetails.network` | `string` | Yes | CAIP-2 Nano network (`"nano:mainnet"` or `"nano:beta"`) |
+
+#### Credential (`Authorization: Payment`)
+
+```http
+GET /api/x402/starter/ping HTTP/1.1
+Host: withsilex.com
+Authorization: Payment eyJjaGFsbGVuZ2UiOnt9LCJwYXlsb2FkIjp7InR4SGFzaCI6IkExQjJDM0Q0RTVGNjc4OTBBMUIyQzNENEU1RjY3ODkwQTFCMkMzRDRFNUY2Nzg5MEExQjJDM0Q0RTVGNjc4OTAifX0
+```
+
+Decoded `payload`:
+
+```json
+{
+  "txHash": "A1B2C3D4E5F67890A1B2C3D4E5F67890A1B2C3D4E5F67890A1B2C3D4E5F67890"
+}
+```
+
+#### Receipt (`Payment-Receipt`)
+
+```http
+HTTP/1.1 200 OK
+Payment-Receipt: eyJtZXRob2QiOiJuYW5vIiwicmVmZXJlbmNlIjoiQTFCMkMzRDRFNUY2Nzg5MEExQjJDM0Q0RTVGNjc4OTBBMUIyQzNENEU1RjY3ODkwQTFCMkMzRDRFNUY2Nzg5MCIsInN0YXR1cyI6InN1Y2Nlc3MiLCJ0aW1lc3RhbXAiOiIyMDI2LTEyLTE2VDE5OjA1OjE3WiJ9
+```
+
+Decoded receipt:
+
+```json
+{
+  "status": "success",
+  "method": "nano",
+  "reference": "A1B2C3D4E5F67890A1B2C3D4E5F67890A1B2C3D4E5F67890A1B2C3D4E5F67890",
+  "timestamp": "2026-12-16T19:05:17Z"
+}
+```
+
+### Verification and replay rules
+
+- **HTTP `402` on failure**: Invalid, unconfirmed, underpaid, or replayed credentials return `402 Payment Required` (never `401 Unauthorized`).
+- **Archival RPC quorum**: Servers query at least two independent archival Nano RPC nodes (`block_info` with `"json_block": "true"`) and fail closed if the quorum disagrees or is unavailable.
+- **Atomic replay lock**: Servers claim `nano:mainnet:<TX_HASH>` atomically across all workers in a restart-durable store before delivering the resource.
+
+### Defining `nano` with `mppx`
+
+You can define the `nano` charge method directly with `mppx`'s [custom method](/payment-methods/custom) primitives:
+
+```ts
+import { Method, Receipt, z } from 'mppx'
+
+export const nanoCharge = Method.from({
+  intent: 'charge',
+  name: 'nano',
+  schema: {
+    credential: {
+      payload: z.object({
+        txHash: z.string().regex(/^[0-9A-F]{64}$/),
+      }),
+    },
+    request: z.object({
+      amount: z.string().regex(/^[1-9][0-9]*$/),
+      currency: z.literal('XNO'),
+      methodDetails: z.object({
+        network: z.enum(['nano:mainnet', 'nano:beta']),
+      }),
+      recipient: z
+        .string()
+        .regex(/^nano_[13][13456789abcdefghijkmnopqrstuwxyz]{59}$/),
+    }),
+  },
+})
+```
+
+## Session (optional)
+
+For high-frequency agent workloads that make hundreds of micro-requests per minute, Nano deployments can pair `charge` with an optional prepaid session pass (advertised via `sessionAlternative` in the challenge `request`). The client settles a single feeless `method="nano"` `intent="charge"` payment to mint a short-lived, spend-capped bearer session token, then authenticates subsequent requests with zero per-request RPC lookups until the token's allowance or expiry is reached.
+
+## Reference implementation
+
+- **Live MPP & x402 service**: [`https://withsilex.com/.well-known/x402`](https://withsilex.com/.well-known/x402) (try `GET https://withsilex.com/api/x402/starter/ping`)
+- **Open-source MCP & HTTP 402 client**: [`github.com/WithSilex/x402-mcp`](https://github.com/WithSilex/x402-mcp)
+- **Specification draft**: `draft-nano-charge-00` in [`tempoxyz/mpp-specs`](https://github.com/tempoxyz/mpp-specs)

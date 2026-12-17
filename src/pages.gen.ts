@@ -76,6 +76,7 @@ type Page =
   | { path: '/payment-methods'; render: 'static' }
   | { path: '/payment-methods/lightning'; render: 'static' }
   | { path: '/payment-methods/monad'; render: 'static' }
+  | { path: '/payment-methods/nano'; render: 'static' }
   | { path: '/payment-methods/nearintents'; render: 'static' }
   | { path: '/payment-methods/redotpay'; render: 'static' }
   | { path: '/payment-methods/solana'; render: 'static' }
