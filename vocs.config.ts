@@ -382,6 +382,7 @@ const paymentMethodsSidebar = [
       { text: "Monad", link: "/payment-methods/monad" },
       { text: "NEAR Intents", link: "/payment-methods/nearintents" },
       { text: "RedotPay", link: "/payment-methods/redotpay" },
+      { text: "Nano", link: "/payment-methods/nano" },
     ],
   },
   {

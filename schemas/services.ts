@@ -11524,6 +11524,94 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── With Silex ───────────────────────────────────────────────────────
+  {
+    id: "with-silex",
+    name: "With Silex",
+    url: "https://withsilex.com",
+    serviceUrl: "https://withsilex.com",
+    description:
+      "Non-custodial HTTP 402 and MPP payment rail on feeless Nano (XNO) with sub-second finality, 53 live 15-minute telemetry streams, wire intelligence dossiers, and zero-cost agent discovery and search.",
+    categories: ["data", "search", "web"],
+    integration: "first-party",
+    tags: ["nano", "x402", "mcp", "telemetry", "micropayments", "paywall"],
+    status: "active",
+    docs: {
+      homepage: "https://withsilex.com/docs",
+      llmsTxt: "https://withsilex.com/llms.txt",
+      apiReference: "https://withsilex.com/openapi.json",
+    },
+    provider: {
+      name: "With Silex",
+      url: "https://withsilex.com",
+    },
+    realm: "withsilex.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "nano",
+        currency: "XNO",
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        route: "GET /api/x402/starter/ping",
+        desc: "Starter HTTP 402 and MPP verification route returning a live settlement receipt (~$0.0003 / 0.001 XNO).",
+        amount: "1000",
+        unitType: "request",
+        docs: "https://withsilex.com/docs",
+      },
+      {
+        route: "POST /api/x402/starter/echo",
+        desc: "Starter HTTP 402 and MPP JSON echo route for testing paid POST requests (~$0.0003 / 0.001 XNO).",
+        amount: "1000",
+        unitType: "request",
+        docs: "https://withsilex.com/docs",
+        healthCheck: {
+          body: { message: "hello-x402" },
+        },
+      },
+      {
+        route: "GET /api/x402/feed/ciso-intel",
+        desc: "Live 15-minute CISA KEV vulnerability and cybersecurity intelligence telemetry feed.",
+        dynamic: true,
+        amountHint: "$0.004 USD equivalent in XNO (15-minute spot quote)",
+        unitType: "request",
+        docs: "https://withsilex.com/docs",
+      },
+      {
+        route: "GET /api/x402/wire/dossier",
+        desc: "Structured 15-minute breaking wire intelligence dossier filtered by topic.",
+        dynamic: true,
+        amountHint: "$0.002 USD equivalent in XNO (15-minute spot quote)",
+        unitType: "request",
+        docs: "https://withsilex.com/docs",
+        healthCheck: {
+          path: "/api/x402/wire/dossier?topic=x402",
+        },
+      },
+      {
+        route: "GET /.well-known/x402",
+        desc: "Public x402 and MPP discovery manifest listing live telemetry streams and concrete endpoints.",
+        docs: "https://withsilex.com/.well-known/x402",
+      },
+      {
+        route: "GET /.well-known/search",
+        desc: "Zero-cost native agent search across public With Silex telemetry feeds and dossiers.",
+        docs: "https://withsilex.com/docs",
+        healthCheck: {
+          path: "/.well-known/search?q=computing&limit=5",
+        },
+      },
+      {
+        route: "GET /.well-known/coffee.json",
+        desc: "Zero-cost Morning Coffee wake beacon with HTTP 304 delta checks for scheduled agents.",
+        docs: "https://withsilex.com/docs",
+      },
+    ],
+  },
 ];
 
 export {

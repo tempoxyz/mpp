@@ -5,7 +5,7 @@ imageDescription: "Choose a payment method for your service"
 ---
 
 import { Badge, Cards, Tab, Tabs } from 'vocs'
-import { TempoMethodCard, CardMethodCard, EvmMethodCard, LightningMethodCard, MonadMethodCard, NearIntentsMethodCard, RedotPayMethodCard, StellarMethodCard, XrplMethodCard, SolanaMethodCard, StripeMethodCard, CustomMethodCard } from '../../components/cards'
+import { TempoMethodCard, CardMethodCard, EvmMethodCard, LightningMethodCard, MonadMethodCard, NanoMethodCard, NearIntentsMethodCard, RedotPayMethodCard, StellarMethodCard, XrplMethodCard, SolanaMethodCard, StripeMethodCard, CustomMethodCard } from '../../components/cards'
 
 # Payment methods [Available methods and how to choose one]
 
@@ -26,6 +26,7 @@ Payment methods define how a buyer pays a seller for a resource protected by the
 | [Monad](/payment-methods/monad) | Charge | TypeScript (`@monad-crypto/mpp`) | <Badge variant="gray">Available</Badge> | Monad |
 | [NEAR Intents](/payment-methods/nearintents) | Charge, session² | TypeScript (`@defuse-protocol/nearintents-mpp-sdk`) | <Badge variant="gray">Available</Badge> | Defuse Protocol |
 | [RedotPay](/payment-methods/redotpay) | Charge | TypeScript (`@redotpay/mpp`) | <Badge variant="gray">Available</Badge> | RedotPay |
+| [Nano](/payment-methods/nano) | Charge, session (optional) | TypeScript (`mppx`, `@withsilex/x402-mcp`) | <Badge variant="gray">Available</Badge> | With Silex |
 | [Custom](/payment-methods/custom) | Any | TypeScript (`mppx`) | <Badge variant="note">Custom</Badge> | You |
 
 - **Production**: used for live payments today.
@@ -105,6 +106,12 @@ HTTP/1.1 402 Payment Required
 WWW-Authenticate: Payment method="redotpay", intent="charge", ...
 ```
   </Tab>
+  <Tab title="Nano">
+```http
+HTTP/1.1 402 Payment Required
+WWW-Authenticate: Payment method="nano", intent="charge", ...
+```
+  </Tab>
 </Tabs>
 
 ## Available methods
@@ -121,5 +128,6 @@ WWW-Authenticate: Payment method="redotpay", intent="charge", ...
   <MonadMethodCard />
   <NearIntentsMethodCard />
   <RedotPayMethodCard />
+  <NanoMethodCard />
   <CustomMethodCard />
 </Cards>
