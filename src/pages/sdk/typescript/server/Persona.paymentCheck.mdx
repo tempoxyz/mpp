@@ -36,7 +36,7 @@ export async function handler(request: Request) {
 }
 ```
 
-`authenticatedWallet` is application code that reads the DID you stored after [wallet verification](/sdk/typescript/server/Persona.verifyWallet). Don't return a caller-supplied `credential.source` directly: some payment flows don't authenticate it against the payer. A session proves the session's identity; if policy requires the same paying wallet, separately authenticate and compare that payer. See [payer checks](/extensions/identity#check-the-payer-before-settlement).
+`authenticatedWallet` is application code that reads the DID you stored after [wallet verification](/sdk/typescript/server/Persona.verifyWallet). Don't return a caller-supplied `credential.source` directly: some payment flows don't authenticate it against the payer. A session proves the session's identity; if policy requires the same paying wallet, separately authenticate and compare that payer. See [payer checks](/extensions/identity/how-it-works#payment-checks).
 
 ## Return type
 

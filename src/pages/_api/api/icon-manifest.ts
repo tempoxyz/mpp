@@ -1,25 +1,15 @@
-import { list } from "@vercel/blob";
+const ASSETS_ORIGIN = process.env.MPP_ASSETS_ORIGIN ?? "https://assets.mpp.dev";
 
-const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
-
+/** Returns logo rendering hints from the public asset bucket. */
 export async function GET() {
-  if (!BLOB_TOKEN) return Response.json({ transparent: [], lightBg: [] });
   try {
-    const { blobs } = await list({
-      prefix: "logos/_manifest.json",
-      limit: 1,
-      token: BLOB_TOKEN,
-    });
-    if (blobs.length > 0) {
-      const res = await fetch(blobs[0].url);
-      if (res.ok) {
-        const data = await res.json();
-        return Response.json(data, {
-          headers: {
-            "Cache-Control": "public, s-maxage=3600, stale-while-revalidate",
-          },
-        });
-      }
+    const res = await fetch(`${ASSETS_ORIGIN}/logos/_manifest.json`);
+    if (res.ok) {
+      return Response.json(await res.json(), {
+        headers: {
+          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate",
+        },
+      });
     }
   } catch (e) {
     console.error("[icon-manifest] error:", e);

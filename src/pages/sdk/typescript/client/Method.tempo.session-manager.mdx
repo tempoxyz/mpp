@@ -1,3 +1,8 @@
+---
+description: "Manage paid requests, streams, and a Tempo channel lifecycle."
+imageDescription: "Manage Tempo payment sessions"
+---
+
 import { Tab, Tabs } from 'vocs'
 
 import { SigningAccountTabs } from '../../../../components/SigningAccountTabs'
@@ -621,7 +626,7 @@ Acquires only the missing session currency before opens and top-ups.
 - The object sets token order, `slippage` (`0`–`50` percent), and positive `maxAmountIn` in input-token base units.
 - The default budget assumes 1:1 token units plus slippage; set `maxAmountIn` for non-parity pairs.
 
-Default sources: pathUSD, USDC.e, then OUSD. Custom `tokenIn` tokens are tried first; add `fallback: false` to exclude defaults.
+Default sources: OUSD, USDC.e, then pathUSD. Custom `tokenIn` tokens are tried first; add `fallback: false` to exclude defaults.
 
 Custom `tokenIn` entries accept addresses, chain-indexed tokens, or resolved tokens. Tokens resolve on the client’s chain; missing or mismatched-chain entries are skipped, and duplicate addresses are tried once. See [`Currency`](/sdk/typescript/core/Currency).
 
@@ -685,11 +690,18 @@ Maximum deposit in human-readable units. Converted to raw units via `decimals`.
 - A dispatched top-up that fails, is canceled, or times out after 30 seconds sets `uncertainTopUp`, blocking deposits until you reconcile against trusted chain state.
 - Coordinate funding and store writes across processes yourself.
 
+### requireHttps (optional)
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+Refuses Session management and paid requests to non-HTTPS, non-loopback origins.
+
 ### topUpAmount (optional)
 
 - **Type:** `string`
 
-Preferred automatic top-up size in human-readable units. When omitted, `mppx` uses a bounded server `suggestedDeposit`, then the exact shortfall.
+Preferred automatic top-up size in human-readable units. When omitted, `mppx` uses a bounded server `suggestedDeposit`, then the exact shortfall. The client confirms any higher reported deposit on chain before relying on it for a top-up. It restores cumulative authorization from a verified signed voucher, not an unsigned server spend total.
 
 ### trustedTempoProofRealms (optional)
 

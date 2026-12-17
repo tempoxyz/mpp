@@ -1,3 +1,9 @@
+---
+title: "Method.tempo.charge (client)"
+description: "Pay one-time Tempo charge Challenges from your client by signing TIP-20 stablecoin transfers automatically."
+imageDescription: "Send one-time stablecoin payments"
+---
+
 import { Tab, Tabs } from 'vocs'
 
 import { SigningAccountTabs } from '../../../../components/SigningAccountTabs'
@@ -189,7 +195,7 @@ const method = tempo.charge({
 </Tab>
 </Tabs>
 
-Default sources: pathUSD, USDC.e, then OUSD. Custom `tokenIn` tokens are tried first; add `fallback: false` to exclude defaults.
+Default sources: OUSD, USDC.e, then pathUSD. Custom `tokenIn` tokens are tried first; add `fallback: false` to exclude defaults.
 
 Custom `tokenIn` entries accept addresses, chain-indexed tokens, or resolved tokens. Tokens resolve on the client’s chain; missing or mismatched-chain entries are skipped, and duplicate addresses are tried once. See [`Currency`](/sdk/typescript/core/Currency).
 
@@ -304,7 +310,7 @@ const method = tempo.charge({
 
 - **Type:** `Address`
 
-TIP-20 fee token for unsponsored charges. Set it when an access key's limit excludes the default fee token; override per request with `context.feeToken`.
+TIP-20 fee token for unsponsored charges. Set it when an access key's limit excludes the default fee token; override per request with `context.feeToken`. Without a configured preference, eligible charges use the payment token for gas if it covers both costs; otherwise, the client looks for another funded fee token in order: OUSD, the chain's default currency, then pathUSD. Access-key MACH payments keep their separate defaults: pathUSD, then the chain's default currency.
 
 ```ts
 import { tempo } from 'mppx/client'
@@ -399,7 +405,7 @@ Pays from a [Zone](https://docs.tempo.xyz/docs/zones) when the Challenge's `meth
 - The Zone must settle on the Challenge's chain. Explicit `mode: 'pull'` disables this path.
 - New withdrawals require more than `settlementTimeoutMs + 15_000` milliseconds of Challenge validity; otherwise payment uses Tempo. Pending waits stop at Challenge expiry.
 
-- Concurrent attempts for the same full Challenge share one withdrawal.
+- Concurrent attempts for the same full Challenge share one withdrawal. A replacement offer for the same payment waits for the earlier withdrawal to resolve. A late payout that can no longer be redeemed is reported as `ZoneSettlementPendingError` with `settled: true` for reconciliation.
 - When a Zone RPC omits withdrawal events, the client derives candidate sender tags and looks for the settled one on Tempo. Timeout errors expose all candidates in `senderTags`; `senderTag` is set only for a single candidate.
 - After a lost send response, the client checks the signed transaction's known hash on the Zone for up to 15 seconds. An unknown outcome blocks another withdrawal for that Challenge; reconcile on-chain before paying another Challenge.
 - Pre-submission failures and confirmed reverts are safe to retry.

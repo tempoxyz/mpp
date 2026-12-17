@@ -1,4 +1,5 @@
 ---
+title: "mppx CLI reference: paid HTTP requests"
 description: "Make paid HTTP requests with automatic MPP and x402 handling, and create Stripe deposit addresses from the terminal."
 imageDescription: "Make paid API requests from the terminal"
 ---
@@ -74,11 +75,76 @@ $ mppx https://api.example.com/paid --protocol mpp
 
 x402 payments support compatible EVM `exact` Challenges and use the same account as EVM charge payments. Configure it with `--account`, `MPPX_ACCOUNT`, or `MPPX_PRIVATE_KEY`.
 
+If a request already carried a Payment Credential and the server answers `402`, the CLI doesn't start a new payment. When a payment the CLI broadcast is rejected, it reports the transaction hash if known. Reconcile the original payment before retrying.
+
 ## Request attribution
 
 The CLI sends `mppx/<version>` as its default `User-Agent`. In recognized coding-agent environments, it appends an attribution token such as `AIAgent/codex_cli` or `AIAgent/claude_code`. Detection covers Antigravity, Claude Code, Cline, Codex CLI, Cursor, Gemini CLI, OpenCode, and OpenClaw.
 
 Pass `--user-agent` to replace the complete default value, including automatic agent attribution.
+
+## Inspect command
+
+Use `mppx inspect` to check one paid endpoint without a wallet. It sends an unpaid GET, decodes the offers in `WWW-Authenticate`, and shows prices, timing and suggested fixes. It doesn't follow redirects.
+
+```bash [test.sh]
+$ npx mppx inspect https://mpp.dev/api/ping/paid --json
+```
+
+Use `--json` for a redacted report without prompts. Check `outcome` and `code` before reading `offers`. Missing input and failed checks exit with code `1`.
+
+### Inspect offers in the terminal
+
+The terminal lists accepted currencies together when the other Tempo charge terms match. JSON lists each offer separately. Press Enter to decline a follow-up probe.
+
+```bash [test.sh]
+$ npx mppx inspect https://mpp.dev/api/ping/paid --details
+$ npx mppx inspect https://mpp.dev/api/ping/paid --code
+```
+
+- `--details` shows each offer separately with its exact expiration and Credential header name.
+- `--code` prints an unpaid Node.js request after the inspector decodes a Challenge. Set `URL` to the full endpoint URL and, for a POST, `BODY` to the JSON body. With `--json`, read the example from `snippet`.
+
+### Find missing inputs
+
+```bash [test.sh]
+$ npx mppx inspect http://localhost:3000/search --openapi --json
+```
+
+For example, if a search endpoint requires `q`, the JSON report can include these fields:
+
+```json
+{
+  "code": "missing_query_parameter",
+  "outcome": "needs_input",
+  "parameter": "q"
+}
+```
+
+If a `400` or `422` response doesn't identify missing inputs, `--openapi` checks `/openapi.json` on the same origin for required query parameters. For `404` or `405`, it checks which HTTP methods the exact path supports.
+
+If one query parameter is missing and the inspector has an example value, it can prompt you to retry the unpaid GET once. Press Enter to skip the retry. `--json` never retries with example values.
+
+### Test your own endpoint
+
+Run these probes only against an endpoint you control. Each probe repeats the request, including the body. Use `--body` for a JSON POST and `--offer` to select an offer by number (default: `1`).
+
+```bash [test.sh]
+$ npx mppx inspect http://localhost:3000/resource --failures
+$ npx mppx inspect http://localhost:3000/search --body '{"query":"tempo"}' --offer 2 --failures --json
+```
+
+`--failures` sends four invalid Credentials without prompting: malformed, empty proof, altered Challenge ID and expired Challenge echo. Expect a fresh `402` Challenge for each. The inspector stops at the first unexpected response. Rejection alone doesn't prove which check ran.
+
+### Trace a testnet payment
+
+```bash [test.sh]
+$ npx mppx inspect http://localhost:3000/resource --pay-testnet --replay
+```
+
+`--pay-testnet` uses a new faucet-funded wallet for one Tempo Moderato pull charge. Run it separately from `--failures`. The inspector checks the Receipt format, not onchain settlement.
+
+`--replay` resends the same Credential once after a successful test payment. A server that supports payment recovery can return the original Receipt. In that case the replay check is inconclusive.
 
 ## Validate command
 
@@ -158,7 +224,7 @@ $ mppx services show exa
 | `MPPX_CONFIG` | Path to an `mppx.config.ts`, `mppx.config.js`, or `mppx.config.mjs` file |
 | `MPPX_PRIVATE_KEY` | Use a private key directly instead of the keychain |
 | `MPPX_RPC_URL` | Default RPC endpoint |
-| `MPPX_STRIPE_SECRET_KEY` | Stripe secret key for creating SPTs (test mode only: `sk_test_...`) |
+| `MPPX_STRIPE_SECRET_KEY` | Stripe secret key for creating SPTs; its mode must match the Challenge |
 | `MPPX_STRIPE_SPT_URL` | Custom Stripe shared payment token endpoint (advanced) |
 | `STRIPE_PROJECT_NAME` | Stripe CLI project for `mppx stripe address`; defaults to `default` |
 | `STRIPE_SECRET_KEY` | Stripe API key for `mppx stripe address`; overrides the saved Stripe CLI key |
@@ -271,7 +337,7 @@ $ challenge='Payment id="abc", realm="api.example.com", method="tempo", intent="
 $ mppx sign --challenge "$challenge"
 ```
 
-Use `--dry-run` to validate and parse a Challenge without signing:
+Use `--dry-run` to validate a Challenge and print its decoded fields without signing. JSON output contains a `challenges` array:
 
 ```bash [test.sh]
 $ mppx sign --challenge "$challenge" --dry-run
@@ -288,6 +354,8 @@ $ mppx account fund --account main --network testnet
 $ mppx account list
 $ mppx account view --account main
 ```
+
+Tempo account balances list OUSD first.
 
 Export a local account private key when you need to import it into another wallet or tool:
 
@@ -314,6 +382,8 @@ $ mppx sessions close 0x0123456789abcdef0123456789abcdef0123456789abcdef01234567
 $ mppx sessions list --network mainnet
 $ mppx sessions view 0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 ```
+
+On close, the CLI reports **Spent** from the settlement Receipt. If that amount is unavailable, it reports **Authorized** from the signed voucher instead.
 
 Close every Session matching the optional account and network filters only when you intend to reclaim all their remaining reserves:
 
@@ -386,7 +456,7 @@ The Stripe CLI usually supplies a restricted key (`rk_...`), which can lack depo
 
 ## Stripe payments
 
-For card payments, the CLI creates a shared payment token (SPT) for each payment with `MPPX_STRIPE_SECRET_KEY` (test mode only). This is separate from `STRIPE_SECRET_KEY`, which `mppx stripe address` uses.
+For card payments, the CLI creates a Shared Payment Token (SPT) with `MPPX_STRIPE_SECRET_KEY`. It selects a Stripe Challenge that matches the key's test or live mode. `mppx validate` with a test key skips an explicitly live-mode Challenge. `STRIPE_SECRET_KEY` is separate and configures `mppx stripe address`.
 
 ```bash [test.sh]
 $ export MPPX_STRIPE_SECRET_KEY=sk_test_...

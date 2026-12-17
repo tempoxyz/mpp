@@ -9,24 +9,27 @@ import { WipeBands } from "./WipeBands";
 
 export type ActiveKey = "blog" | "docs" | "playground" | "sdks" | "services";
 
-const links = [
-  { href: "/overview", key: "docs" as const, label: "Docs" },
+const docsLinks = [
+  { href: "/overview", key: "docs" as const, label: "Overview" },
   { href: "/sdk", key: "sdks" as const, label: "SDKs" },
+];
+const links = [
   { href: "/services", key: "services" as const, label: "Services" },
   { href: "/playground", key: "playground" as const, label: "Playground" },
   { href: "/blog", key: "blog" as const, label: "Blog" },
 ];
-const sdks = [
-  { href: "https://github.com/wevm/mppx", label: "mppx (TypeScript)" },
-  { href: "https://github.com/tempoxyz/mpp-go", label: "MPP-go (Go)" },
-  { href: "https://github.com/stripe/mpp-rb", label: "MPP-rb (Ruby)" },
-  { href: "https://github.com/tempoxyz/mpp-rs", label: "MPP-rs (Rust)" },
-  { href: "https://github.com/tempoxyz/pympp", label: "PyMPP (Python)" },
+const mobileLinks = [
+  { href: "/overview", label: "Docs" },
+  { href: "/sdk", label: "SDKs" },
+  ...links,
 ];
+const specHref = "https://paymentauth.org/";
+const githubHref = "https://github.com/tempoxyz/mpp";
 const tagClass =
   "flex items-center justify-center border border-border bg-[#101010] px-3 py-1.5 font-mono text-sm uppercase leading-4 tracking-[-0.14px] text-secondary transition-colors hover:text-offwhite";
-const navLinkBase =
-  "relative inline-flex items-center justify-center overflow-hidden border px-3 py-1.5 font-mono text-sm uppercase tracking-[-0.14px] leading-4 whitespace-nowrap";
+const navLinkShape =
+  "relative inline-flex items-center justify-center overflow-hidden border py-1.5 font-mono text-sm uppercase tracking-[-0.14px] leading-4 whitespace-nowrap";
+const navLinkBase = `${navLinkShape} px-3`;
 
 type NavItem =
   | {
@@ -95,14 +98,18 @@ export function Header({
   overlay?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const navItems: NavItem[] = [
-    ...links.map((link) => ({ ...link, external: false as const })),
-    {
-      external: true,
-      href: "https://paymentauth.org/",
-      icon: "arrow-linkout",
-      label: "IETF Specification",
-    },
+  const navItems: NavItem[] = links.map((link) => ({
+    ...link,
+    external: false as const,
+  }));
+  const docsItems = [
+    ...docsLinks.map((link) => ({
+      href: link.href,
+      internal: true,
+      label: link.label,
+      selected: link.key === active,
+    })),
+    { href: specHref, label: "IETF Specification" },
   ];
 
   useEffect(() => {
@@ -138,10 +145,28 @@ export function Header({
           </Link>
 
           <nav className="hidden flex-wrap items-center justify-end gap-2 min-[1080px]:flex">
+            <Dropdown
+              active={active === "docs" || active === "sdks"}
+              items={docsItems}
+              label="Docs"
+              size="sm"
+            />
             {navItems.map((item) => (
               <NavLink active={active} item={item} key={item.label} />
             ))}
-            <Dropdown align="right" items={sdks} label="GitHub" size="sm" />
+            <a
+              aria-label="GitHub"
+              className={cx(
+                navLinkShape,
+                "border-border bg-[#101010] px-1.5 text-secondary transition-colors hover:text-offwhite",
+              )}
+              href={githubHref}
+              rel="noopener noreferrer"
+              target="_blank"
+              title="GitHub"
+            >
+              <Icon name="github" />
+            </a>
           </nav>
 
           <button
@@ -186,7 +211,7 @@ export function Header({
             </button>
           </div>
           <nav className="flex flex-1 flex-col justify-start gap-4 overflow-y-auto px-4 pb-12 pt-8">
-            {links.map((link) => (
+            {mobileLinks.map((link) => (
               <Link
                 className="font-sans text-5xl leading-none tracking-[-0.48px] text-white"
                 key={link.label}
@@ -198,37 +223,22 @@ export function Header({
             ))}
             <a
               className="flex items-center gap-2 font-sans text-5xl leading-none tracking-[-0.48px] text-white"
-              href="https://paymentauth.org/"
+              href={specHref}
               rel="noopener noreferrer"
               target="_blank"
             >
               IETF Specification
               <Icon name="arrow-linkout" size={24} />
             </a>
-            <details className="group">
-              <summary className="flex cursor-pointer list-none items-center gap-2 font-sans text-5xl leading-none tracking-[-0.48px] text-white marker:hidden [&::-webkit-details-marker]:hidden">
-                Github
-                <Icon
-                  className="transition-transform duration-200 group-open:rotate-180"
-                  name="chevron-down"
-                  size={24}
-                />
-              </summary>
-              <div className="mt-4 space-y-4 pl-1">
-                {sdks.map((sdk) => (
-                  <a
-                    className="flex items-center gap-2 font-mono text-sm uppercase tracking-[-0.14px] text-secondary"
-                    href={sdk.href}
-                    key={sdk.label}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {sdk.label}
-                    <Icon name="arrow-linkout" />
-                  </a>
-                ))}
-              </div>
-            </details>
+            <a
+              className="flex items-center gap-2 font-sans text-5xl leading-none tracking-[-0.48px] text-white"
+              href={githubHref}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              GitHub
+              <Icon name="arrow-linkout" size={24} />
+            </a>
           </nav>
         </div>
       )}

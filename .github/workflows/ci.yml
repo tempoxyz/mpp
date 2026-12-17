@@ -123,6 +123,32 @@ jobs:
       - uses: $/.github/actions/setup-pnpm
       - run: pnpm playground:check
 
+  # Probes the services a pull request adds or edits. Not part of CI Gate, so a
+  # provider outage doesn't block other changes; the owner fast lane
+  # (scripts/service-prs.ts) requires it.
+  service-checks:
+    name: Service checks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Secure runner
+        uses: tempoxyz/gh-actions/actions/secure-runner@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup-pnpm
+      - name: Read the base registry
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --depth=1 origin "$BASE_SHA"
+          git show "$BASE_SHA:schemas/services.ts" > "$RUNNER_TEMP/base-services.ts"
+      - run: node --use-system-ca scripts/service-health/changed.ts "$RUNNER_TEMP/base-services.ts"
+
   build:
     name: Build
     # The Vite build (five environment passes plus static generation) is

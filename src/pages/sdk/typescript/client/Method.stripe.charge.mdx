@@ -1,3 +1,8 @@
+---
+description: "Pay sellers through Stripe without exposing card details."
+imageDescription: "Pay through Stripe securely"
+---
+
 # `Method.stripe.charge` [One-time payments via Shared Payment Tokens]
 
 Creates a Stripe charge payment method for client-side SPT-based payments.
@@ -24,6 +29,7 @@ Mppx.create({
         })
         return (await res.json()).spt
       },
+      livemode: false, // Match the test-mode Stripe key used by /api/create-spt.
     }),
     // [!code focus:end]
   ],
@@ -74,6 +80,7 @@ The callback receives:
 | `client` | `StripeJs \| undefined` | Stripe.js instance, if provided |
 | `currency` | `string` | Three-letter ISO currency code |
 | `expiresAt` | `number` | SPT expiration as a Unix timestamp (seconds) |
+| `livemode` | `boolean \| undefined` | Mode advertised by the server, if present. |
 | `metadata` | `Record<string, string>` | Optional metadata from the Challenge |
 | `networkId` | `string \| undefined` | Stripe Business Network profile ID |
 | `paymentMethod` | `string \| undefined` | Stripe payment method ID |
@@ -83,6 +90,12 @@ The callback receives:
 - **Type:** `string`
 
 Client reference ID included in the Credential payload.
+
+### livemode (optional)
+
+- **Type:** `boolean`
+
+Set `false` for a test-mode SPT or `true` for a live-mode SPT. If the Challenge declares a different mode, the client rejects it before calling `createToken`. When omitted, the client doesn't filter by mode.
 
 ### paymentMethod (optional)
 
@@ -99,3 +112,11 @@ const method = stripe.charge({
   paymentMethod: 'pm_card_visa', // [!code focus]
 })
 ```
+
+### spt (optional)
+
+- **Type:** `string | ((params: SptParameters) => MaybePromise<string>)`
+
+Shared Payment Token or callback that returns one from the Challenge terms. Use this instead of `createToken` and `paymentMethod` when a wallet already holds or can request an SPT. [`Link.Client.spt`](/sdk/typescript/client/Link.spt) provides this callback for Link wallets.
+
+The callback receives `amount`, `challenge`, `currency`, `expiresAt`, `metadata`, and `networkId`.

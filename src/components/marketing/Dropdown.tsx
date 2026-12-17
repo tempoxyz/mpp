@@ -1,21 +1,26 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "waku";
 import { cx } from "./cx";
 import { Icon } from "./Icon";
 
 export interface DropdownItem {
   href?: string;
+  /** Same-site link: opens in place, without the external-link icon. */
+  internal?: boolean;
   label: string;
   onSelect?: () => void;
   selected?: boolean;
 }
 
 export function Dropdown({
+  active = false,
   align = "left",
   className,
   items,
   label,
   size = "md",
 }: {
+  active?: boolean;
   align?: "left" | "right";
   className?: string;
   items: DropdownItem[];
@@ -56,7 +61,10 @@ export function Dropdown({
         aria-expanded={open}
         aria-haspopup="menu"
         className={cx(
-          "flex items-center gap-2 whitespace-nowrap border border-border bg-[#101010] font-mono text-sm uppercase leading-4 tracking-[-0.14px] text-offwhite transition-colors hover:border-[rgba(235,235,235,0.4)]",
+          "flex items-center gap-2 whitespace-nowrap border font-mono text-sm uppercase leading-4 tracking-[-0.14px] text-offwhite transition-colors hover:border-[rgba(235,235,235,0.4)]",
+          active
+            ? "border-[rgba(235,235,235,0.4)] bg-[#262626]"
+            : "border-border bg-[#101010]",
           size === "sm" ? "px-3 py-1.5" : "h-10 px-4",
         )}
         onClick={() => setOpen((value) => !value)}
@@ -80,7 +88,20 @@ export function Dropdown({
         role="menu"
       >
         {items.map((item) =>
-          item.href ? (
+          item.href && item.internal ? (
+            <Link
+              className={itemOuter}
+              data-selected={item.selected ? "" : undefined}
+              key={item.label}
+              onClick={() => setOpen(false)}
+              role="menuitem"
+              to={item.href}
+            >
+              <span className={cx(itemInner, "whitespace-nowrap")}>
+                {item.label}
+              </span>
+            </Link>
+          ) : item.href ? (
             <a
               className={itemOuter}
               href={item.href}

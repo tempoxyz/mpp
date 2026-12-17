@@ -1,5 +1,6 @@
 ---
-description: "Observe MPP client and server payment lifecycles with typed SDK hooks."
+title: "Payment hooks extension"
+description: "Observe MPP client and server payment lifecycles with typed SDK events."
 imageDescription: "Observe payment lifecycle events"
 ---
 
@@ -13,11 +14,30 @@ import { MermaidDiagram } from '../../components/MermaidDiagram'
 <SigningAccountTabs />
 
 
-Payment hooks let you attach logging, metrics, tracing, and request-local context to MPP payment flows without rewriting the payment handler.
+Payment events let you attach logging, metrics, tracing, and request-local context to MPP payment flows without rewriting the payment handler.
+
+## Hooks and events
+
+mppx has two kinds of callbacks. Which one you use depends on whether the callback changes what happens.
+
+- **Hooks decide.** A hook is a function you pass as an option, such as `onChallenge` on `Mppx.create`. Its return value, or an error it throws, changes how the payment proceeds. Each decision has one owner, so a hook takes one function.
+- **Events observe.** An event is a name you subscribe to with `on(name, handler)`, such as `payment.success`. It reports something that already happened. Any number of handlers can listen, their return values are ignored, and errors they throw don't change payment handling. The one exception is deprecated: a client `challenge.received` handler that returns a Credential still pays with it (see [Client events](#client-events)). That makes events safe for logging, metrics, and side effects.
+
+If a callback can stop, change, or approve a payment, it's a hook. If it only needs to know a payment happened, use an event.
+
+| Hook | Set on | Decides |
+|---|---|---|
+| `onChallenge` | Client `Mppx.create`, `McpClient.wrap` | Whether and how to pay a Challenge: return a Credential, `undefined` for the default, or `false` to decline |
+| `authorize` | Client `Mppx.create`, `McpClient.wrap` | Whether to approve each payment, after `maxPayment` and before signing |
+| `authorize` | Server payment method | Whether a request gets access without paying, such as for an active subscription |
+| `canOffer`, `selectOffers` | Server payment method, server `Mppx.create` | Which offers a Challenge includes |
+| `beforeCharge` | Session SSE and WebSocket streams | Whether the channel can still fund delivery; a failure stops the stream |
+
+The rest of this page covers events.
 
 ## Lifecycle overview
 
-Payment hooks follow the `402` payment flow. The server issues a Challenge for an unpaid request. The client selects that Challenge, creates a Credential, and retries the request. The server verifies the Credential, returns the protected response, and attaches a Receipt.
+Payment events follow the `402` payment flow. The server issues a Challenge for an unpaid request. The client selects that Challenge, creates a Credential, and retries the request. The server verifies the Credential, returns the protected response, and attaches a Receipt.
 
 <MermaidDiagram chart={`sequenceDiagram
     participant Client
@@ -40,16 +60,22 @@ Payment hooks follow the `402` payment flow. The server issues a Challenge for a
     end
 `} />
 
-## Server hooks
+## Server events
 
-Register server hooks on the object returned by `Mppx.create` from `mppx/server`.
+Register server event handlers on the object returned by `Mppx.create` from `mppx/server`.
 
-| Hook | Canonical event | Runs when |
-|---|---|---|
-| `onChallengeCreated` | `challenge.created` | The server issues a payment Challenge |
-| `onPaymentSuccess` | `payment.success` | The server verifies payment and creates a Receipt |
-| `onPaymentFailed` | `payment.failed` | A submitted Credential or standalone verification fails |
-| `on('*', handler)` | `*` | Any server payment event fires |
+| Event | Runs when |
+|---|---|
+| `challenge.created` | The server issues a payment Challenge |
+| `payment.success` | The server verifies payment and creates a Receipt |
+| `payment.failed` | A submitted Credential or standalone verification fails |
+| `settlement.success` | A session settlement or close transaction confirms on-chain |
+| `settlement.failed` | A scheduled settlement or close transaction fails |
+| `*` | Any server payment event fires |
+
+Subscribe with `payment.on(event, handler)`. The `onChallengeCreated`, `onPaymentSuccess`, and `onPaymentFailed` shortcuts are deprecated and scheduled for removal in a later release.
+
+The settlement events need mppx 0.23.0 or later. They can fire outside any payment request, such as for a scheduled settlement. See [Session settlement events](#session-settlement-events).
 
 Server handlers are awaited inline and sequentially on the payment request path. Handler errors are ignored and do not change payment handling, but slow handlers still delay the response.
 
@@ -60,7 +86,7 @@ const payment = Mppx.create({
   methods: [tempo.charge({ testnet: true }), tempo.session({ chainId: 42431 })],
 })
 
-payment.onChallengeCreated(({ challenge, method, request }) => { // [!code hl]
+payment.on('challenge.created', ({ challenge, method, request }) => { // [!code hl]
   console.log('challenge.created', {
     amount: request.amount,
     challengeId: challenge.id,
@@ -69,7 +95,7 @@ payment.onChallengeCreated(({ challenge, method, request }) => { // [!code hl]
   })
 })
 
-payment.onPaymentSuccess(({ method, receipt, request }) => { // [!code hl]
+payment.on('payment.success', ({ method, receipt, request }) => { // [!code hl]
   console.log('payment.success', {
     amount: request.amount,
     intent: method.intent,
@@ -78,7 +104,7 @@ payment.onPaymentSuccess(({ method, receipt, request }) => { // [!code hl]
   })
 })
 
-payment.onPaymentFailed(({ error, method, submittedChallenge }) => { // [!code hl]
+payment.on('payment.failed', ({ error, method, submittedChallenge }) => { // [!code hl]
   console.log('payment.failed', {
     challengeId: submittedChallenge?.id,
     error: error.name,
@@ -88,46 +114,44 @@ payment.onPaymentFailed(({ error, method, submittedChallenge }) => { // [!code h
 })
 ```
 
-### Scope success hooks to a method
+### Scope success events to a method
 
-Pass `onPaymentSuccess` to a method constructor when the side effect belongs only to that payment method and intent. The hook receives the associated Challenge, method-specific request, its Receipt, and the HTTP input when available.
+Check `context.method` in a `payment.success` handler when the side effect belongs only to one payment method or intent. The context carries the associated Challenge, method-specific request, its Receipt, and the HTTP input when available.
 
 ```ts
 import { Mppx, tempo } from 'mppx/server'
 
 const payment = Mppx.create({
-  methods: [
-    tempo.charge({
-      async onPaymentSuccess({ challenge, input, receipt, request }) {
-        await recordCharge({
-          amount: request.amount,
-          challengeId: challenge?.id,
-          path: input ? new URL(input.url).pathname : undefined,
-          reference: receipt.reference,
-        })
-      },
-      testnet: true,
-    }),
-    tempo.session({ chainId: 42431 }),
-  ],
+  methods: [tempo.charge({ testnet: true }), tempo.session({ chainId: 42431 })],
+})
+
+payment.on('payment.success', async ({ challenge, input, method, receipt, request }) => {
+  if (method.name !== 'tempo' || method.intent !== 'charge') return
+
+  await recordCharge({
+    amount: request.amount,
+    challengeId: challenge?.id,
+    path: input ? new URL(input.url).pathname : undefined,
+    reference: receipt.reference,
+  })
 })
 ```
 
-`mppx` registers this as a filtered `payment.success` listener. It runs only when both the method name and intent match. The server awaits it inline and ignores thrown errors, matching instance-level server hook behavior. `challenge` is optional for compatibility, and `input` is absent for standalone `broadcastCredential` and `verifyCredential` calls.
+The per-method `onPaymentSuccess` constructor option is deprecated and scheduled for removal in a later release. `challenge` is optional, and `input` is absent for standalone `broadcastCredential` and `verifyCredential` calls.
 
-## Client hooks
+## Client events
 
-Register client hooks on the object returned by `Mppx.create` from `mppx/client`.
+Register client event handlers on the object returned by `Mppx.create` from `mppx/client`.
 
-| Hook | Canonical event | Runs when |
-|---|---|---|
-| `onChallengeReceived` | `challenge.received` | A `402` Challenge is selected |
-| `onCredentialCreated` | `credential.created` | A Credential is created for the selected Challenge |
-| `onPaymentResponse` | `payment.response` | The retry after payment returns a successful response |
-| `onPaymentFailed` | `payment.failed` | Challenge parsing, Credential creation, or retry handling fails |
-| `on('*', handler)` | `*` | Any client payment event fires |
+| Event | Runs when |
+|---|---|
+| `challenge.received` | A `402` Challenge is selected |
+| `credential.created` | A Credential is created for the selected Challenge |
+| `payment.response` | The retry after payment returns a successful response |
+| `payment.failed` | Challenge parsing, Credential creation, or retry handling fails |
+| `*` | Any client payment event fires |
 
-`onChallengeReceived` runs before `onChallenge`. It can return a non-empty Credential string to override the default credential flow. Other client hooks are observers: thrown errors are ignored and do not change payment handling.
+Subscribe with `mppx.on(event, handler)`. Client events are observers: thrown errors are ignored and do not change payment handling. To decide how to pay, use the `onChallenge` option of `Mppx.create`. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release. Until then, a `challenge.received` handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
 
 ```ts twoslash [client.ts]
 import { Mppx, tempo } from 'mppx/client'
@@ -143,29 +167,21 @@ const mppx = Mppx.create({
   polyfill: false,
 })
 
-mppx.onChallengeReceived(({ challenge }) => { // [!code hl]
-  console.log('challenge.received', {
-    challengeId: challenge.id,
-    intent: challenge.intent,
-    method: challenge.method,
-  })
-})
-
-mppx.onCredentialCreated(({ challenge }) => { // [!code hl]
+mppx.on('credential.created', ({ challenge }) => { // [!code hl]
   console.log('credential.created', {
     challengeId: challenge.id,
     intent: challenge.intent,
   })
 })
 
-mppx.onPaymentResponse(({ challenge, response }) => { // [!code hl]
+mppx.on('payment.response', ({ challenge, response }) => { // [!code hl]
   console.log('payment.response', {
     intent: challenge.intent,
     status: response.status,
   })
 })
 
-mppx.onPaymentFailed(({ challenge, error }) => { // [!code hl]
+mppx.on('payment.failed', ({ challenge, error }) => { // [!code hl]
   console.log('payment.failed', {
     challengeId: challenge?.id,
     error: error instanceof Error ? error.name : 'Error',
@@ -175,7 +191,7 @@ mppx.onPaymentFailed(({ challenge, error }) => { // [!code hl]
 
 ## Charge intent
 
-For `charge`, one request maps to one payment. The hook events describe the Challenge, the client Credential, and the server Receipt for that charge.
+For `charge`, one request maps to one payment. The events describe the Challenge, the client Credential, and the server Receipt for that charge.
 
 <MermaidDiagram chart={`sequenceDiagram
     participant Client
@@ -198,11 +214,11 @@ For `charge`, one request maps to one payment. The hook events describe the Chal
     end
 `} />
 
-Use `method.intent === 'charge'` on server hooks or `challenge.intent === 'charge'` on client hooks to isolate charge telemetry.
+Use `method.intent === 'charge'` on server events or `challenge.intent === 'charge'` on client events to isolate charge telemetry.
 
 ## Session intent
 
-For `session`, hooks observe the MPP request flow around session Challenges and Credentials. Session-specific channel open, voucher, top-up, close, and settlement behavior is handled by the session method APIs; the payment hook names remain the same.
+For `session`, events observe the MPP request flow around session Challenges and Credentials. Session-specific channel open, voucher, top-up, and close behavior is handled by the session method APIs; the payment event names remain the same. On-chain settlements report through [settlement events](#session-settlement-events).
 
 <MermaidDiagram chart={`sequenceDiagram
     participant Client
@@ -228,7 +244,7 @@ For `session`, hooks observe the MPP request flow around session Challenges and 
     end
 `} />
 
-Use `method.intent === 'session'` on server hooks or `challenge.intent === 'session'` on client hooks to isolate session telemetry.
+Use `method.intent === 'session'` on server events or `challenge.intent === 'session'` on client events to isolate session telemetry.
 
 ```ts twoslash [server.ts]
 import { Mppx, tempo } from 'mppx/server'
@@ -237,7 +253,7 @@ const payment = Mppx.create({
   methods: [tempo.session({ chainId: 42431 })],
 })
 
-payment.onPaymentSuccess(({ method, receipt, request }) => { // [!code hl]
+payment.on('payment.success', ({ method, receipt, request }) => { // [!code hl]
   if (method.intent !== 'session') return
 
   console.log('session.payment.success', {
@@ -248,9 +264,33 @@ payment.onPaymentSuccess(({ method, receipt, request }) => { // [!code hl]
 })
 ```
 
+### Session settlement events
+
+`settlement.success` fires when a settlement or close transaction confirms. `amount` is the cumulative amount settled to the payee and `delta` is the amount this transaction paid, both in raw token units. `trigger` is `settle`, `close`, or `scheduled`.
+
+`settlement.failed` fires when a scheduled settlement or Credential-driven close fails. Explicit `settle` calls report errors to their caller instead.
+
+```ts [server.ts]
+import { Mppx, tempo } from 'mppx/server'
+
+const payment = Mppx.create({
+  methods: [tempo.session({ chainId: 42431, settlementSchedule: { units: 100 } })],
+})
+
+payment.on('settlement.success', ({ amount, channelId, delta, trigger, txHash }) => { // [!code hl]
+  console.log('settlement.success', { amount, channelId, delta, trigger, txHash })
+})
+
+payment.on('settlement.failed', ({ chainId, channelId, error, trigger }) => { // [!code hl]
+  console.error('settlement.failed', { chainId, channelId, error, trigger })
+})
+```
+
+These events replace the deprecated `tempo.session` options `onSessionSettlement` and `onSessionSettlementFailure`, which still run and are scheduled for removal in a later release. Event payloads are the same, plus `method`.
+
 ## Subscription intent
 
-For `subscription`, hooks observe the payment flow when the server issues a subscription Challenge and the client returns a subscription Credential. Later requests can be authorized by method-specific subscription state.
+For `subscription`, events observe the payment flow when the server issues a subscription Challenge and the client returns a subscription Credential. Later requests can be authorized by method-specific subscription state.
 
 <MermaidDiagram chart={`sequenceDiagram
     participant Client
@@ -273,7 +313,7 @@ For `subscription`, hooks observe the payment flow when the server issues a subs
     end
 `} />
 
-Use `method.intent === 'subscription'` on server hooks or `challenge.intent === 'subscription'` on client hooks to isolate subscription telemetry.
+Use `method.intent === 'subscription'` on server events or `challenge.intent === 'subscription'` on client events to isolate subscription telemetry.
 
 ## Event payloads
 
@@ -310,7 +350,7 @@ Payloads carry the selected method, Challenge, request context, and event result
 
 ## Subscription management
 
-Each hook registration returns an unsubscribe function. Keep the function when a handler is temporary, such as request-scoped instrumentation, tests, or a process that recreates payment instances. Call it to detach the handler and stop receiving events.
+Each event registration returns an unsubscribe function. Keep the function when a handler is temporary, such as request-scoped instrumentation, tests, or a process that recreates payment instances. Call it to detach the handler and stop receiving events.
 
 ```ts twoslash [server.ts]
 import { Mppx, tempo } from 'mppx/server'
@@ -319,7 +359,7 @@ const payment = Mppx.create({
   methods: [tempo.charge({ testnet: true })],
 })
 
-const unsubscribe = payment.onPaymentSuccess(({ receipt }) => {
+const unsubscribe = payment.on('payment.success', ({ receipt }) => {
   console.log(receipt.reference)
 })
 

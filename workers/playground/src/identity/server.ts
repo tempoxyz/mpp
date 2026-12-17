@@ -63,7 +63,7 @@ type Env = Issuer.Env &
     PUBLIC_ORIGIN?: string | undefined;
     /** Local development behind a proxy only: take the origin from X-Forwarded-Host. */
     TRUST_FORWARDED_HOST?: string | undefined;
-    /** Behind mpp.dev's Vercel rewrite only: take the caller's IP from X-Real-IP. */
+    /** Behind mpp.dev's proxy only: take the caller's IP from X-Real-IP. */
     TRUST_PROXY_IP?: string | undefined;
     /** Optional Tempo RPC URL. Defaults to the public testnet RPC. */
     TEMPO_RPC_URL?: string | undefined;
@@ -84,7 +84,7 @@ function createApp(env: Env, origin: string) {
       account,
       chainId: Chain.testnet.id,
       currency: "0x20c0000000000000000000006a37DA5C996874BE", // OUSD on Tempo
-      // No feePayer: the payer pays its own network fee in pathUSD (OUSD can't pay fees).
+      // No feePayer: the payer pays its own network fee in pathUSD.
       // Moderato's sponsored simulation rejects fee-payer transactions as of 2026-11-09.
       getClient: () => client,
       recipient: account.address,
@@ -112,8 +112,8 @@ const base = "/playground/identity";
 
 export default {
   async fetch(incoming: Request, env: Env): Promise<Response> {
-    // Behind the Vercel rewrite every request comes from Vercel: rate limits key on the
-    // caller's IP Vercel saw, under the address that forwarded it (Issuer.clientKey).
+    // Behind the site proxy every request comes from the site Worker: rate limits key on the
+    // caller's IP the proxy saw, under the address that forwarded it (Issuer.clientKey).
     const request = (() => {
       const forwarded =
         incoming.headers.get("x-real-ip") ??

@@ -3,6 +3,16 @@ import vocsConfig from "../vocs.config.ts";
 
 const permanentContentMoves = [
   {
+    source: "/sdk/typescript/Method.from",
+    destination: "/sdk/typescript/core/Method.from",
+    status: 308,
+  },
+  {
+    source: "/sdk/typescript/Method.from.md",
+    destination: "/sdk/typescript/core/Method.from.md",
+    status: 308,
+  },
+  {
     source: "/docs",
     destination: "/overview",
     status: 308,
@@ -121,23 +131,23 @@ const permanentContentMoves = [
     status: 308,
   },
   {
-    source: "/extensions/identity/email-otp",
-    destination: "/extensions/identity#email-otp",
-    status: 308,
-  },
-  {
-    source: "/extensions/identity/agent-signatures",
-    destination: "/extensions/identity#agent-signatures",
-    status: 308,
-  },
-  {
     source: "/extensions/identity/custom",
-    destination: "/extensions/identity#your-own-identity-provider",
+    destination: "/extensions/identity/build-your-own",
     status: 308,
   },
   {
     source: "/extensions/identity/payer",
-    destination: "/extensions/identity#payer-identity",
+    destination: "/guides/payer-identity",
+    status: 308,
+  },
+  {
+    source: "/extensions/identity/custom.md",
+    destination: "/extensions/identity/build-your-own.md",
+    status: 308,
+  },
+  {
+    source: "/extensions/identity/payer.md",
+    destination: "/guides/payer-identity.md",
     status: 308,
   },
   {

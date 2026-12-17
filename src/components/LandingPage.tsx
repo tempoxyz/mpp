@@ -142,7 +142,7 @@ export function LandingPage({ logos }: { logos?: Record<string, string> }) {
         <section className="relative flex flex-col gap-8 px-4 pb-8 pt-6 md:px-12 min-[1000px]:min-h-[calc(100svh-70px)] min-[1000px]:justify-between min-[1000px]:gap-0 min-[1000px]:pb-10 min-[1000px]:pt-[120px]">
           <video
             autoPlay
-            className="pointer-events-none z-0 h-[300px] w-full object-cover min-[1000px]:absolute min-[1000px]:left-1/2 min-[1000px]:top-[344px] min-[1000px]:h-[calc(100%-344px)] min-[1000px]:w-screen min-[1000px]:max-w-none min-[1000px]:-translate-x-1/2"
+            className="pointer-events-none z-0 h-[300px] w-full object-cover min-[1000px]:absolute min-[1000px]:left-1/2 min-[1000px]:top-[440px] min-[1000px]:h-[calc(100%-440px)] min-[1000px]:w-screen min-[1000px]:max-w-none min-[1000px]:-translate-x-1/2"
             loop
             muted
             playsInline
@@ -154,17 +154,20 @@ export function LandingPage({ logos }: { logos?: Record<string, string> }) {
 
           <div className="relative z-10 flex max-w-[560px] flex-col gap-8 md:max-w-[978px] md:gap-[38px]">
             <h1 className="font-sans !text-[28px] !font-normal !leading-[1.1] !tracking-[-0.56px] text-offwhite min-[640px]:!text-[32px] min-[640px]:!tracking-[-0.64px] min-[1000px]:!text-[48px] min-[1000px]:!leading-none min-[1000px]:!tracking-[-1.44px]">
-              MPP lets any buyer pay any seller on the
-              <br className="hidden min-[1000px]:block" /> web, extensible to
-              any payment method.
+              Machine Payments Protocol
             </h1>
+            <p className="-mt-4 max-w-[640px] font-sans text-base text-secondary leading-[1.5] md:-mt-5 md:text-lg">
+              The open standard for agentic payments, from Tempo and Stripe.
+              Agents, apps and people pay for APIs and content per request over
+              HTTP 402, with no accounts, API keys or checkout.
+            </p>
             <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button
                 className="w-full sm:w-auto"
                 href="/quickstart/agent"
                 variant="primary"
               >
-                Use with agents
+                Pay from your agent
               </Button>
               <Button className="w-full sm:w-auto" href="/quickstart/server">
                 Charge for your API
@@ -278,7 +281,7 @@ Object.assign(LandingPage, {
       {
         type: "text",
         value:
-          "MPP lets any buyer pay any seller on the web, extensible to any payment method. ",
+          "MPP (Machine Payments Protocol) is the open standard for agentic payments, from Tempo and Stripe. Agents, apps and people pay for APIs and content per request over HTTP 402, with no accounts, API keys or checkout. ",
       },
       {
         children: [{ type: "text", value: "Read the quickstart" }],

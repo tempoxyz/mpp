@@ -1,3 +1,9 @@
+---
+title: "Mppx.create (client)"
+description: "Create a fetch client that handles payment requests automatically."
+imageDescription: "Add automatic payments to fetch"
+---
+
 import { Tab, Tabs } from 'vocs'
 
 import { SigningAccountTabs } from '../../../../components/SigningAccountTabs'
@@ -15,7 +21,7 @@ Creates a client-side payment handler. Returns a payment handler with a `fetch` 
 
 Credential-bearing retries use `redirect: 'manual'`. Redirect responses return without forwarding the Credential and leave payment acceptance pending, as with [`Fetch.from`](/sdk/typescript/client/Fetch.from).
 
-When a paid retry returns `5xx`, `onPaymentFailed` receives `PaymentOutcomeUnknownError` with the Challenge, serialized Credential, and a transaction hash when the method can derive one. The response still returns to the caller. If the paid request throws, the hook receives the same error with the original failure as `cause`, and the original failure is thrown to the caller. Reconcile the payment before sending another Credential.
+When a paid retry returns `5xx`, `payment.failed` handlers receive `PaymentOutcomeUnknownError` with the Challenge, serialized Credential, and a transaction hash when the method can derive one. The response still returns to the caller. If the paid request throws, handlers receive the same error with the original failure as `cause`, and the original failure is thrown to the caller. A `402` with a `Payment-Receipt` in response to a charge also stops automatic payment and reports an unknown outcome. Reconcile the original payment before sending another Credential.
 
 ## Usage
 
@@ -82,11 +88,11 @@ const mppx = Mppx.create({
   polyfill: false,
 })
 
-const offFailure = mppx.onPaymentFailed(({ error, input }) => {
+const offFailure = mppx.on('payment.failed', ({ error, input }) => {
   console.error('payment failed:', input, error)
 })
 
-const offResponse = mppx.onPaymentResponse(({ challenge, response }) => {
+const offResponse = mppx.on('payment.response', ({ challenge, response }) => {
   console.log('payment response:', challenge.id, response.status)
 })
 
@@ -112,11 +118,11 @@ const mppx = Mppx.create({
   polyfill: false,
 })
 
-const offFailure = mppx.onPaymentFailed(({ error, input }) => {
+const offFailure = mppx.on('payment.failed', ({ error, input }) => {
   console.error('payment failed:', input, error)
 })
 
-const offResponse = mppx.onPaymentResponse(({ challenge, response }) => {
+const offResponse = mppx.on('payment.response', ({ challenge, response }) => {
   console.log('payment response:', challenge.id, response.status)
 })
 
@@ -322,14 +328,6 @@ type Mppx = {
   methods: readonly Method.Client[]
   /** Register a handler for any client payment event. */
   on(name: ClientEventName | '*', handler: ClientEventHandler): Unsubscribe
-  /** Register a handler for received payment Challenges. */
-  onChallengeReceived(handler: ChallengeReceivedHandler): Unsubscribe
-  /** Register a handler for created Credentials. */
-  onCredentialCreated(handler: CredentialCreatedHandler): Unsubscribe
-  /** Register a handler for failed automatic payment handling. */
-  onPaymentFailed(handler: PaymentFailedHandler): Unsubscribe
-  /** Register a handler for payment retry responses. */
-  onPaymentResponse(handler: PaymentResponseHandler): Unsubscribe
   /** Selects a payment without creating its Credential. */
   preparePayment: (
     response: Response,
@@ -401,15 +399,15 @@ const raw = await mppx.rawFetch('https://api.example.com/ws-auth') // [!code foc
 
 Payment hooks are for logging, monitoring, tracing, and request-local context. Each registration returns an unsubscribe function.
 
-| Hook | Runs when |
+| Event | Runs when |
 |---|---|
-| `onChallengeReceived` | A `402` Challenge is selected |
-| `onCredentialCreated` | A Credential is created for the selected Challenge |
-| `onPaymentResponse` | The retry after payment returns a successful response |
-| `onPaymentFailed` | Challenge parsing, Credential creation, retry handling, or a paid retry with an unknown outcome fails |
-| `on('*', handler)` | Any client payment event fires |
+| `challenge.received` | A `402` Challenge is selected |
+| `credential.created` | A Credential is created for the selected Challenge |
+| `payment.response` | The retry after payment returns a successful response |
+| `payment.failed` | Challenge parsing, Credential creation, retry handling, or a paid retry with an unknown outcome fails |
+| `*` | Any client payment event fires |
 
-`onChallengeReceived` runs before `onChallenge`. It can return a non-empty Credential string to override the default Credential flow. Other hooks are observers: thrown errors are ignored and don't change payment handling.
+Subscribe with `mppx.on(event, handler)`. Handlers are observers: thrown errors are ignored and don't change payment handling. To decide how to pay, use the [`onChallenge`](#onchallenge-optional) option. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release. Until then, a `challenge.received` handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
 
 `payment.response` includes `receipt` when the response carries an MPP Receipt or successful x402 settlement header. For a charge, it also includes the atomic `amount` as a decimal string and the normalized `requirement` (network, asset, amount, recipient, and splits) that the Credential paid. Read the response directly when you need its body.
 
@@ -433,9 +431,8 @@ const mppx = Mppx.create({
   polyfill: false,
 })
 
-mppx.onChallengeReceived(async ({ challenge, createCredential }) => {
-  console.log('challenge received:', challenge.id)
-  return createCredential()
+mppx.on('credential.created', ({ challenge }) => {
+  console.log('credential created:', challenge.id)
 })
 
 mppx.on('*', ({ name }) => {
@@ -457,9 +454,8 @@ const mppx = Mppx.create({
   polyfill: false,
 })
 
-mppx.onChallengeReceived(async ({ challenge, createCredential }) => {
-  console.log('challenge received:', challenge.id)
-  return createCredential()
+mppx.on('credential.created', ({ challenge }) => {
+  console.log('credential created:', challenge.id)
 })
 
 mppx.on('*', ({ name }) => {
@@ -528,7 +524,7 @@ Mppx.create({
 
 - **Type:** `Spend.Authorize`
 
-Runs after `maxPayment` and before funders and signing. Throw to refuse payment, or return `{ commit, release }` to track settlement. Pass a `Budget.create({ total })` result to cap total spend.
+Runs after `maxPayment` and before funders and signing. Throw to refuse payment, or return `{ commit, release }` to track settlement. Pass a `Budget.create({ total })` result to cap total spend. For Zone charges, authorization and funding include the quoted withdrawal fee.
 
 ### fetch (optional)
 
@@ -593,14 +589,16 @@ Identity provers applied to the initial HTTP request and the paid retry, for ori
 ```ts
 type Prover = {
   headers?: readonly string[] // sensitive request headers it writes
+  paymentRequired?: (response: Response, context: { request: Request }) => MaybePromise<HeadersInit | undefined>
   prepare?: (response: Response, context: { challenge: Challenge; requirements: readonly Requirement[] }) => MaybePromise<void>
   prove: (request: Request, context: { challenge?: Challenge; created: number; nonce: string }) => MaybePromise<Request>
-  retry?: (response: Response, context: { request: Request }) => MaybePromise<HeadersInit | false | undefined>
+  retry?: (response: Response, context: { request: Request }) => MaybePromise<HeadersInit | boolean | undefined>
   scope: readonly string[] | '*'
 }
 ```
 
 - **`headers`:** stripped on a cross-origin redirect, like [`Identity.Headers.request`](/sdk/typescript/core/Identity.Headers).
+- **`paymentRequired`:** inspects a `402` to an unpaid HTTP attempt. Return proof headers to resend once without paying, or `undefined` to continue normally. The headers are set before every in-scope prover runs and are not carried into the paid retry. Payment Credential headers are ignored. Paid attempts and one-shot streamed uploads skip this hook. See [`Siwx.prover`](/sdk/typescript/x402/Siwx).
 - **`prepare`:** runs on a `402` before the paid retry, with the selected Challenge and the identities its `Identity-Required` header lists (experimental). `prove` receives the same Challenge on the paid retry.
 - **`retry`:** inspects a rejected non-`402` response to an unpaid attempt, with the request that got it. Return headers to resend the request once with; every prover proves it again, and the paid retry carries them too. Payment credential headers are ignored. After a paid `401`, a prover can refresh identity and resend once with the same Payment Credential while the Challenge remains valid. A `403` or response with a Receipt is never resent. Returning `true` is deprecated—return `{}`.
 
@@ -710,7 +708,7 @@ const mppx = Mppx.create({
 
 - **Type:** `(challenge: Challenge, helpers: { createCredential: (context?) => Promise<string> }) => Promise<string | false | undefined>`
 
-Called when a `402` Challenge is received, before Credential creation. Return a Credential string to use it directly, `false` to decline payment, or `undefined` to fall back to the default Credential flow. Spending limits also apply to returned Credentials.
+Called when a `402` Challenge is received, before Credential creation. Return a Credential string to send it, `false` to decline payment and return the `402`, or `undefined` to pay with the default flow. Spending limits also apply to returned Credentials.
 
 <Tabs stateKey="account-source">
 <Tab title="Accounts SDK">
@@ -956,6 +954,13 @@ const mppx = Mppx.create({
 
 </Tab>
 </Tabs>
+
+### requireHttps (optional)
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+Refuses to send a Payment Credential to a non-HTTPS, non-loopback origin. With `requireHttps: true`, `prepareRequest` also rejects plain HTTP URLs and redirects outside loopback before sending the unpaid request to that destination.
 
 ### tokens (optional)
 

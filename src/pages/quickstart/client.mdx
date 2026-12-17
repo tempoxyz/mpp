@@ -1,4 +1,5 @@
 ---
+title: "Pay for APIs from your app"
 description: "Let your app pay for paid APIs as a buyer. The mppx client SDK handles 402 responses, pays, and retries automatically."
 imageDescription: "Add payments to your app in minutes"
 ---
@@ -21,6 +22,7 @@ Your app is the buyer: it pays sellers' APIs when they return `402`. Create a Te
 
 - [**Prompt mode**](#prompt-mode): paste a prompt into your coding agent for fast setup
 - [**Manual mode**](#manual-mode): step-by-step setup with `mppx/client`
+- [**Rust, Python, or Go**](#rust-python-or-go): run a complete client with the `mpp`, `pympp`, or `mpp-go` SDK
 
 ## Prompt mode
 
@@ -34,9 +36,13 @@ Paste this into your coding agent to set up your client with `mppx` in one promp
 
 ### Install dependencies
 
+<Tabs stateKey="account-source">
+<Tab title="Accounts SDK">
+
 :::code-group
 ```bash [npm]
-$ npm install accounts mppx viem
+$ npm install mppx viem
+$ npm install accounts
 ```
 ```bash [pnpm]
 $ pnpm add accounts mppx viem
@@ -45,6 +51,24 @@ $ pnpm add accounts mppx viem
 $ bun add accounts mppx viem
 ```
 :::
+
+</Tab>
+<Tab title="viem">
+
+:::code-group
+```bash [npm]
+$ npm install mppx viem
+```
+```bash [pnpm]
+$ pnpm add mppx viem
+```
+```bash [bun]
+$ bun add mppx viem
+```
+:::
+
+</Tab>
+</Tabs>
 
 ### Connect an account
 
@@ -69,6 +93,25 @@ const account = privateKeyToAccount('0xabc…123')
 
 </Tab>
 </Tabs>
+
+### Fund a testnet wallet
+
+The [paid ping demo](https://mpp.dev/api/ping/paid) charges on Tempo testnet. Send your account test stablecoins with the [Tempo faucet](https://tempo.com/developers/docs/quickstart/faucet), or from a terminal with [Foundry](https://getfoundry.sh):
+
+```bash [test.sh]
+# Create a key pair if you don't have one; keep the private key secret
+$ cast wallet new
+# Send test OUSD and pathUSD to the address
+$ cast rpc tempo_fundAddress <YOUR_ADDRESS> --rpc-url https://rpc.moderato.tempo.xyz
+```
+
+Without Foundry, call the faucet API:
+
+```bash [test.sh]
+$ curl -X POST https://tempo.com/developers/api/faucet -H "Content-Type: application/json" -d '{"address": "<YOUR_ADDRESS>"}'
+```
+
+To pay from an `mppx` CLI account instead, run `npx mppx account create --network testnet`, then `npx mppx account fund --network testnet`.
 
 ### Enable payments
 
@@ -159,6 +202,83 @@ const response = await fetch('https://mpp.dev/api/ping/paid')
 ```
 
 ::::
+
+## Rust, Python, or Go
+
+Each tab is a complete program that pays the [paid ping demo](https://mpp.dev/api/ping/paid) (0.1 pathUSD on Tempo testnet) with the key in `MPP_PRIVATE_KEY`. [Fund a testnet wallet](#fund-a-testnet-wallet) first. Each client pays at most 0.10 per request.
+
+<Tabs stateKey="sdk-language">
+<Tab title="Rust">
+
+```bash [test.sh]
+$ cargo new paid-client && cd paid-client
+$ cargo add mpp --features tempo,client
+$ cargo add reqwest
+$ cargo add tokio --features full
+```
+
+```rust [src/main.rs]
+// [!include ~/snippets/quickstart/rust/client.rs]
+```
+
+`send_with_payment` pays only requests that send an `Accept-Payment` header. Run the client:
+
+```bash [test.sh]
+$ export MPP_PRIVATE_KEY=0x…
+$ cargo run
+```
+
+</Tab>
+<Tab title="Python">
+
+```bash [test.sh]
+$ pip install "pympp[tempo]"
+```
+
+```python [client.py]
+// [!include ~/snippets/quickstart/python/client.py]
+```
+
+`allowed_origins` lists the origins the client pays automatically, and a spending limit needs a currency pin. `Mpp` uses the `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` environment variables as HTTPX does; see [HTTP proxies](/sdk/python#http-proxies). Run the client:
+
+```bash [test.sh]
+$ export MPP_PRIVATE_KEY=0x…
+$ python client.py
+```
+
+</Tab>
+<Tab title="Go">
+
+Requires Go 1.26.12 or newer.
+
+```bash [test.sh]
+$ go mod init example.com/paid-client
+$ go get github.com/tempoxyz/mpp-go/pkg/tempo/client
+```
+
+```go [main.go]
+// [!include ~/snippets/quickstart/go/client.go]
+```
+
+`PaymentPolicy` must allow every payment. To pay only in OUSD, use `charge.MaxAmount(tempo.OUSDAddress, "0.10", 6)`. Run the client:
+
+```bash [test.sh]
+$ export MPP_PRIVATE_KEY=0x…
+$ go run .
+```
+
+</Tab>
+</Tabs>
+
+Each program prints the response and the Receipt's `reference`:
+
+```txt
+Status: 200
+Reference: 0xf39d387fb33bdb48f3b3ac8dda91d53607972b1124919ed14b4e160988d71af8
+Body: tm! thanks for paying
+```
+
+To pay the server from the [server quickstart](/quickstart/server#rust-python-or-go), change the URL to `http://localhost:3000/resource`. In Python, also set `allowed_origins=["http://localhost:3000"]`. See the [Rust](/sdk/rust), [Python](/sdk/python), and [Go](/sdk/go) SDK pages for more options.
 
 ## Learn more
 
@@ -362,6 +482,22 @@ console.log(receipt.reference)
 console.log(receipt.timestamp)
 // @log: 2025-01-15T12:00:00Z
 ```
+
+| Field | Description |
+|-------|-------------|
+| `externalId` | Optional order or request ID the server attached |
+| `method` | Payment method, such as `tempo` |
+| `reference` | For Tempo charges, the hash of the payment transaction |
+| `status` | `success` |
+| `timestamp` | When the server verified the payment |
+
+The Receipt doesn't include the amount, recipient, or payer. To check what you paid, look up `reference` on chain, or open `https://explore.testnet.tempo.xyz/tx/<reference>`:
+
+```bash [test.sh]
+$ cast receipt <reference> --rpc-url https://rpc.moderato.tempo.xyz
+```
+
+The other SDKs decode the header with `response.payment_receipt()` (Rust), `Receipt.from_payment_receipt` (Python), and `mpp.ReceiptFromResponse` (Go). See [Receipts](/protocol/receipts) for every field.
 
 ## Next steps
 

@@ -15,7 +15,7 @@ import { Mppx, tempo } from 'mppx/client'
 
 const client = Mppx.create({ methods: [tempo.charge()], polyfill: false })
 
-client.onPaymentFailed(({ error }) => {
+client.on('payment.failed', ({ error }) => {
   // [!code hl:start]
   if (error instanceof Errors.PaymentOutcomeUnknownError) {
     console.log(error.challenge.id, error.transactionHash)
@@ -25,9 +25,13 @@ client.onPaymentFailed(({ error }) => {
 })
 ```
 
-`PaymentOutcomeUnknownError` is emitted when a paid retry returns `5xx` or throws. It retains the Challenge and serialized Credential; `transactionHash` is available for push and unsponsored Tempo charges when the final hash can be derived. A thrown retry is still thrown to the caller, with its original error available as `cause` on the event error.
+`PaymentOutcomeUnknownError` is emitted when a paid retry returns `5xx` or throws, or when a `402` carries a `Payment-Receipt` for a charge. It can also be thrown when a broadcast or unreadable Payment Credential leaves the outcome uncertain. It retains the Challenge and serialized Credential; `transactionHash` is available for push and unsponsored Tempo charges when the final hash can be derived. A thrown retry is still thrown to the caller, with its original error available as `cause` on the event error.
 
-`CredentialReplayedError` extends `VerificationFailedError`. Replayed Credentials receive `402` with an `invalid-challenge` Problem Detail and a fresh Challenge. Reconcile an uncertain outcome before paying that Challenge.
+`CredentialReplayedError` extends `VerificationFailedError`. Replayed Credentials receive `402` with an `invalid-challenge` Problem Detail and a fresh Challenge. Stripe uses the same error when its PaymentIntent idempotency result indicates a replay or an in-progress payment. Reconcile the original attempt before paying another Challenge.
+
+### HTTP 402 hints
+
+The default `application/problem+json` response includes a `hint` with payment options or recovery steps. For example, a charge can list `tempo/charge: 0.01 OUSD`. Use the Challenges in `WWW-Authenticate` for payment terms, not the human-readable hint. [Inspect the response](/sdk/typescript/cli#inspect-command) without paying.
 
 ### PaymentLimitExceededError
 
@@ -38,6 +42,10 @@ Client spending controls refuse a payment before creating a Credential. `limit` 
 The server escaped a Challenge ID-bound parameter as `\\uXXXX`. Upgrade the server; the client refuses the offer before signing because its Credential would fail verification.
 
 `InternalPaymentError.cause` holds the original server error for hooks. The cause is never serialized into Problem Details. Avoid logging raw upstream errors or serialized Credentials.
+
+### Retry-After
+
+`VerificationFailedError`, `InternalPaymentError`, and custom `PaymentError` subclasses accept `retryAfter` in seconds. The HTTP transport sends it in the `Retry-After` response header. Use it when retrying the same operation later may succeed; Tempo subscription activations and renewals already in flight use one second.
 
 ### BroadcastOutcomeUnknownError
 
@@ -84,20 +92,21 @@ A token-balance revert throws `InsufficientBalanceError` with the simulation err
 
 ### ZoneSettlementPendingError
 
-`ZoneSettlementPendingError` is thrown when a private payment withdraws funds from a Zone (a private execution environment) but its transfer to Tempo hasn't settled before the client stops waiting. It carries `challengeId`, `senderTags`, and `zoneId`. `senderTag` is available when exactly one candidate remains. The withdrawal can't be undone and may still settle.
+`ZoneSettlementPendingError` is thrown when a private payment withdraws funds from a Zone (a private execution environment) but its transfer to Tempo hasn't settled before the client stops waiting. It carries `challengeId`, `senderTags`, and `zoneId`. `senderTag` is available when exactly one candidate remains. The withdrawal can't be undone and may still settle. Zone payment errors omit the RPC URL while retaining the error type and cause.
 
 | Property | Type | Description |
 | --- | --- | --- |
 | `challengeId` | `string` | Challenge paid by the withdrawal. |
 | `senderTag` | `` `0x${string} \| undefined` `` | Withdrawal tag when exactly one candidate remains. |
 | `senderTags` | `` readonly `0x${string}`[] `` | Candidate tags to find on the Zone portal. |
+| `settled` | `boolean` | The withdrawal paid the recipient, but the original Challenge can no longer be redeemed. Defaults to `false`. |
 | `zoneId` | `number` | Zone the withdrawal left. |
 
-Call `mppx.createCredential(response)` again with the original `402` response and the same client to resume waiting. Reuse the original Challenge—the client resumes the same withdrawal instead of withdrawing again. See [private payments](/guides/private-payments#handle-slow-settlement).
+Call `mppx.createCredential(response)` again with the original `402` response and the same client to resume waiting. The client holds back a new offer for that payment while the earlier withdrawal is unresolved. If it reports `settled: true`, reconcile the earlier payment with the seller before trying again. See [private payments](/guides/private-payments#handle-slow-settlement).
 
 ### FacilitatorResponseError
 
-An x402 facilitator returned a non-`2xx` response or malformed success body from `verify`, `settle`, or `supported`. Inspect `path`, `status`, and the truncated `body` on the server. Failed verification and settlement result bodies remain normal results rather than throwing this error.
+An x402 facilitator returned a non-`2xx` response or malformed success body from `verify`, `settle`, or `supported`. Inspect `path`, `status`, and the truncated `body` on the server. Failed verification and settlement result bodies remain normal results rather than throwing this error. The buyer’s `402` includes a reason code or a generic message, not the facilitator’s free-form error text.
 
 ### Configurable account errors
 
@@ -133,3 +142,9 @@ Funding page for `VerificationFailedError` or `InsufficientBalanceError`; also s
 - **Type:** `string`
 
 Reason supplied to `CredentialReplayedError`.
+
+### retryAfter (optional)
+
+- **Type:** `number`
+
+Seconds a client waits before retrying. Supported by `VerificationFailedError`, `InternalPaymentError`, and custom payment errors.

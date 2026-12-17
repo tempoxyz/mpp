@@ -290,13 +290,13 @@ For stablecoin payments with a fractional-cent amount, `mppx` rounds the recorde
 
 ### base.charge
 
-Creates a Base x402 charge method for a Stripe Base deposit address. Pass the branded address from `findOrCreateDepositAddress('base')` and an x402 facilitator configuration. Pass `metadata` to add or override Stripe `PaymentIntent` metadata for this method.
+Creates a Base x402 charge method for a Stripe Base deposit address. Pass an x402 facilitator configuration and the address from `findOrCreateDepositAddress('base')` or a plain string. Pass `metadata` to add or override Stripe `PaymentIntent` metadata for this method.
 
 ### defaultMethods
 
 Returns an SPT charge method plus each stablecoin method with a configured deposit address. Pass `{ exclude: ['spt'] }` or `{ exclude: ['tempo'] }` to omit a default.
 
-Call `.additional(config)` before awaiting asynchronous address resolution. The config accepts `base`, `solana`, and `tempo.session` entries. Stablecoin charge methods record successful payments in Stripe without replacing their existing `onPaymentSuccess` hooks. Tempo Session methods record settlement deltas that floor to at least one cent before calling their existing `onSessionSettlement` hooks.
+Call `.additional(config)` before awaiting asynchronous address resolution. The config accepts `base`, `solana`, and `tempo.session` entries. Stablecoin charge methods record successful payments in Stripe without replacing their existing payment-success handlers. Tempo Session methods record settlement deltas that floor to at least one cent before calling their existing `onSessionSettlement` hooks.
 
 Function resolvers run in parallel. If one network fails, `mppx` logs a warning, excludes that network's methods, and keeps the methods whose addresses resolved.
 
@@ -310,7 +310,7 @@ Creates an SPT charge method. `paymentMethodTypes` defaults to `['card', 'link']
 
 ### tempo.charge
 
-Creates a Tempo charge method for a Stripe deposit address. Currency and network derive from `livemode`. Pass `metadata` to add or override Stripe `PaymentIntent` metadata for this method.
+Creates a Tempo charge method for a Stripe deposit address. Both `tempo.charge` and `tempo.session` accept a Stripe deposit address as a plain string. Currency and network derive from `livemode`. Pass `metadata` to add or override Stripe `PaymentIntent` metadata for this method.
 
 ### tempo.session
 

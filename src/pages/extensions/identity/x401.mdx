@@ -1,0 +1,162 @@
+---
+title: "x401: require a verifiable credential"
+description: "Require a W3C Digital Credential bound to the MPP Challenge with x401, verified before the payment settles."
+imageDescription: "Require a human credential with every payment"
+---
+
+# x401 [Require a verifiable credential bound to the payment]
+
+[`@proof.com/x401-mpp`](https://github.com/proof/x401-mpp) adds [x401](https://x401.proof.com/spec/latest/) to a route:
+
+- The `402` carries a `PROOF-REQUEST`, with one OpenID4VP request for each payment Challenge.
+- The Challenge `id` is the OpenID4VP nonce.
+- The paid retry carries the presentation in `PROOF-RESPONSE`.
+- The server verifies the presentation before settlement.
+- Any wallet and credential issuer works: `request` and `verify` call your credential library.
+
+## Supported issuers
+
+- [**Proof**](#proof): Proof Verifiable Credentials, which the user presents from the Proof Cloud Wallet. Coding agents pay a route that requires a Proof Verifiable Credential with the [`use-machine-payment-protocol-with-x401`](https://api.proof.com/.well-known/agent-skills/use-machine-payment-protocol-with-x401/SKILL.md) skill.
+
+## Proof
+
+:::code-group
+```bash [npm]
+$ npm install @proof.com/x401-mpp @proof.com/proof-vc-server @proof.com/x401-node @proof.com/x401-agent @hono/node-server mppx viem
+```
+```bash [pnpm]
+$ pnpm add @proof.com/x401-mpp @proof.com/proof-vc-server @proof.com/x401-node @proof.com/x401-agent @hono/node-server mppx viem
+```
+```bash [bun]
+$ bun add @proof.com/x401-mpp @proof.com/proof-vc-server @proof.com/x401-node @proof.com/x401-agent @hono/node-server mppx viem
+```
+:::
+
+The server needs an [enrolled x401 Verifier](https://github.com/proof/proof-vc-common#enroll-an-x401-verifier) and these environment variables:
+
+| Variable | Value |
+|---|---|
+| `MPP_RECIPIENT` | The address that receives the payments |
+| `MPP_SECRET_KEY` | A random secret, from `openssl rand -hex 32` |
+| `PROOF_CLIENT_ID` | The URL of the Verifier's Client ID Metadata Document |
+| `PROOF_PRIVATE_JWK` | The Verifier's private key, as a JSON Web Key |
+
+```ts [server.ts]
+import { serve } from '@hono/node-server'
+import {
+  agentsTrustListUrl,
+  createClient,
+  createVerifier,
+  transactionData,
+  TX_DATA_TYPE,
+} from '@proof.com/proof-vc-server'
+import * as X401 from '@proof.com/x401-mpp'
+import { DC_API_PROTOCOL, verifier as x401 } from '@proof.com/x401-node'
+import { Mppx, tempo } from 'mppx/server'
+
+const amount = '0.01'
+const clientId = process.env.PROOF_CLIENT_ID!
+const privateKeyFactory = () => JSON.parse(process.env.PROOF_PRIVATE_JWK!)
+const recipient = process.env.MPP_RECIPIENT as `0x${string}`
+
+const proofClient = createClient({
+  clientId,
+  environment: 'sandbox',
+  privateKeyFactory,
+  useSecuredAuthorizationRequest: true,
+})
+const proofVerifier = createVerifier({ clientId, environment: 'sandbox', privateKeyFactory })
+
+const proof = X401.Server.paymentCheck({
+  async request({ challenge }) {
+    const request = await proofClient.signedDcApiRequest({
+      expectedOrigins: [agentsTrustListUrl('sandbox')],
+      nonce: challenge.id,
+      scope: 'urn:proof:params:scope:verifiable-credentials:basic',
+      transactionData: transactionData.mppPaymentChallenge({
+        amount,
+        challenge_id: challenge.id,
+        currency: 'USD',
+        intent: challenge.intent,
+        method: challenge.method,
+        realm: challenge.realm,
+        recipient,
+      }),
+    })
+    return { data: { request }, protocol: DC_API_PROTOCOL.SIGNED }
+  },
+  async verify({ challenge, proofResponse }) {
+    const { credential_result_uri } = x401.decodeResultArtifact(proofResponse)
+    if (!credential_result_uri?.startsWith('https://api.fairfax.proof.com/'))
+      return { error: 'invalid_response' }
+    const result = await fetch(credential_result_uri).then((response) => response.json())
+    const presentation = await proofVerifier.verifyVPToken({
+      aud: clientId,
+      encodedVPToken: result.data.vp_token,
+    })
+    const [credential] = presentation.proof_id_default ?? []
+    const nonce = credential?.getNonce()
+    const paid = credential?.getTransactionData(TX_DATA_TYPE.MPP_PAYMENT_CHALLENGE)
+    if (!credential || !nonce || paid?.challenge_id !== challenge.id)
+      return { error: 'invalid_nonce' }
+    return { nonce, value: credential.toJSON() }
+  },
+})
+
+const mppx = Mppx.create({ methods: [tempo.charge({ recipient, testnet: true })] })
+
+serve({
+  async fetch(request) {
+    const result = await mppx.charge({
+      amount,
+      expires: new Date(Date.now() + 15 * 60_000).toISOString(),
+      identity: { payment: proof },
+    })(request)
+    if (result.status === 402) return result.challenge
+    return result.withReceipt(Response.json({ holder: result.identity?.get(proof) }))
+  },
+  port: 3000,
+})
+```
+
+- `request` signs a request for the Proof Verifiable Credential, with the payment Challenge as transaction data.
+- `verify` reads the presentation from Proof and checks that it names the paid Challenge.
+- A missing, rejected or wrongly bound proof answers `401` with a `PROOF-RESULT`. The payment stays unsettled.
+- `expires` gives the user time to approve in their wallet.
+
+The client needs these environment variables:
+
+| Variable | Value |
+|---|---|
+| `MPPX_PRIVATE_KEY` | A funded Tempo testnet account |
+| `PROOF_ACCESS_TOKEN` | The user's Proof access token, from `npx @proof.com/x401-cli token --sandbox` |
+
+```ts [client.ts]
+import { awaitPresentation, createPresentation } from '@proof.com/x401-agent'
+import * as X401 from '@proof.com/x401-mpp'
+import { Mppx, tempo } from 'mppx/client'
+import { privateKeyToAccount } from 'viem/accounts'
+
+const proof = { accessToken: process.env.PROOF_ACCESS_TOKEN!, environment: 'sandbox' } as const
+const account = privateKeyToAccount(process.env.MPPX_PRIVATE_KEY as `0x${string}`)
+
+const mppx = Mppx.create({
+  identity: [
+    X401.Client.prover({
+      async present({ requirement }) {
+        const pending = await createPresentation(proof, requirement)
+        console.log('Approve in the Proof Cloud Wallet:', pending.approval_uri)
+        return awaitPresentation(proof, pending)
+      },
+      scope: ['http://localhost:3000'],
+    }),
+  ],
+  methods: [tempo({ account })],
+})
+
+const response = await mppx.fetch('http://localhost:3000/paid')
+console.log(response.status, await response.json())
+// @log: 200 { holder: { familyName: 'Sample', givenName: 'Alexander J', isOver18: true, … } }
+```
+
+Run `node server.ts`, then `node client.ts`. The prover presents the Proof Verifiable Credential before the client creates the payment Credential.

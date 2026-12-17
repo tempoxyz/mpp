@@ -1,3 +1,8 @@
+---
+description: "Read payment terms from an HTTP authentication challenge."
+imageDescription: "Turn HTTP payment terms into structured data"
+---
+
 # `Challenge.deserialize` [Deserialize a Challenge from a header]
 
 Deserializes a WWW-Authenticate header value to a Challenge.
@@ -7,7 +12,7 @@ Deserializes a WWW-Authenticate header value to a Challenge.
 ```ts twoslash
 import { Challenge } from 'mppx'
 
-const header = 'Payment id="abc123", realm="mpp.dev", method="tempo", intent="charge", request="eyJhbW91bnQiOi..."'
+const header = 'Payment id="abc123", realm="mpp.dev", method="tempo", intent="charge", request="eyJhbW91bnQiOiIxMDAwMCIsImN1cnJlbmN5IjoiMHgyMGMwMDAwMDAwMDAwMDAwMDAwMDAwMDA2YTM3REE1Qzk5Njg3NEJFIiwicmVjaXBpZW50IjoiMHhmMzlGZDZlNTFhYWQ4OEY2RjRjZTZhQjg4MjcyNzljZmZGYjkyMjY2In0"'
 const challenge = Challenge.deserialize(header)
 ```
 
@@ -19,7 +24,7 @@ Use a method definition to get type-safe access to method-specific request field
 import { Challenge } from 'mppx'
 import { Methods } from 'mppx/tempo'
 
-const header = 'Payment id="abc123", realm="mpp.dev", method="tempo", intent="charge", request="eyJhbW91bnQiOi..."'
+const header = 'Payment id="abc123", realm="mpp.dev", method="tempo", intent="charge", request="eyJhbW91bnQiOiIxMDAwMCIsImN1cnJlbmN5IjoiMHgyMGMwMDAwMDAwMDAwMDAwMDAwMDAwMDA2YTM3REE1Qzk5Njg3NEJFIiwicmVjaXBpZW50IjoiMHhmMzlGZDZlNTFhYWQ4OEY2RjRjZTZhQjg4MjcyNzljZmZGYjkyMjY2In0"'
 const challenge = Challenge.deserialize(header, { methods: [Methods.charge] })
 ```
 
@@ -29,7 +34,7 @@ const challenge = Challenge.deserialize(header, { methods: [Methods.charge] })
 type ReturnType = Challenge
 ```
 
-The deserialized Challenge object. Auth-param names are case-insensitive. Parameters must be comma-separated; unquoted values must be HTTP tokens, and method IDs contain only lowercase `a`–`z`. Backslashes in quoted values escape the next character literally. `mppx` decodes `request` from its base64url-encoded JCS string. The optional `header` value identifies the HTTP field for the Payment Credential. The `opaque` auth-param remains unchanged on `Challenge.opaque`; `Challenge.deserialize` doesn't expand it into `Challenge.meta`.
+The deserialized Challenge object. Auth-param names are case-insensitive. The `Payment` scheme and its auth-params are separated by spaces, not tabs. Quoted strings follow HTTP quoted-string grammar. Parameters must be comma-separated; unquoted values must be HTTP tokens, and method IDs contain only lowercase `a`–`z`. Backslashes in quoted values escape the next character literally. `mppx` decodes `request` from its unpadded base64url-encoded JCS string. The optional `header` value identifies the HTTP field for the Payment Credential. The `opaque` auth-param remains unchanged on `Challenge.opaque`; `Challenge.deserialize` doesn't expand it into `Challenge.meta`.
 
 ## Parameters
 

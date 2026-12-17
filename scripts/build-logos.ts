@@ -2,9 +2,10 @@
  * Builds small, static service logos for the services UI.
  *
  * Each service's logo comes from the first source that has it:
- *   1. a hand-curated `public/icons/<id>.svg`
- *   2. the logo.dev copy `scripts/sync-logos.ts` keeps in the public
- *      Vercel Blob store (`LOGO_BLOB_BASE_URL` overrides it)
+ *   1. a listing icon in `schemas/icons/<id>.png`
+ *   2. a hand-curated `public/icons/<id>.svg`
+ *   3. the logo.dev copy `scripts/sync-logos.ts` keeps in the public
+ *      public asset store (`MPP_ASSETS_ORIGIN` overrides it)
  *
  * and is rasterized to a 96x96 WebP at `public/services/logos/<id>.<hash>.webp`:
  * a few KB instead of the original's tens to hundreds. The content hash in the
@@ -20,6 +21,7 @@
 import { createHash } from "node:crypto";
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   rmSync,
@@ -39,10 +41,9 @@ const ICONS_DIR = join(ROOT, "public/icons");
 const OUT_DIR = join(ROOT, "public/services/logos");
 const INDEX = join(ROOT, "public/services/logos.json");
 
-/** Public Vercel Blob store that `scripts/sync-logos.ts` uploads to. */
-const LOGO_BLOB_BASE_URL =
-  process.env.LOGO_BLOB_BASE_URL ??
-  "https://wgfdjv2jfqz2dlpx.public.blob.vercel-storage.com";
+/** Public public asset store that `scripts/sync-logos.ts` uploads to. */
+const MPP_ASSETS_ORIGIN =
+  process.env.MPP_ASSETS_ORIGIN ?? "https://assets.mpp.dev";
 
 async function fetchBytes(url: string): Promise<Buffer | null> {
   const res = await fetch(url, {
@@ -52,13 +53,49 @@ async function fetchBytes(url: string): Promise<Buffer | null> {
   return Buffer.from(await res.arrayBuffer());
 }
 
+// Remove compressed metadata before both Sharp reads. The directory only
+// needs the pixels; even metadata() expands these chunks.
+function listingPng(data: Buffer, path: string): Buffer {
+  const signature = data.subarray(0, 8);
+  if (signature.toString("hex") !== "89504e470d0a1a0a")
+    throw new Error(`${path}: expected a PNG`);
+  const chunks = [signature];
+  for (let offset = 8; offset + 12 <= data.length; ) {
+    const end = offset + 12 + data.readUInt32BE(offset);
+    if (end > data.length) break;
+    const type = data.toString("latin1", offset + 4, offset + 8);
+    if (type !== "zTXt" && type !== "iTXt" && type !== "iCCP")
+      chunks.push(data.subarray(offset, end));
+    if (type === "IEND") return Buffer.concat(chunks);
+    offset = end;
+  }
+  throw new Error(`${path}: incomplete PNG`);
+}
+
+/** Read a listing icon without publishing the original file. */
+export async function listingIcon(path: string): Promise<Buffer> {
+  const file = lstatSync(path);
+  if (!file.isFile() || file.size > 256 * 1024)
+    throw new Error(`${path}: expected a regular PNG file up to 256 KiB`);
+  const source = listingPng(readFileSync(path), path);
+  const image = sharp(source, { limitInputPixels: 1024 ** 2 });
+  const { format, height, width } = await image.metadata();
+  if (format !== "png" || width !== height || width < LOGO_SIZE || width > 1024)
+    throw new Error(
+      `${path}: expected a square PNG, ${LOGO_SIZE}–1024 px per side`,
+    );
+  return source;
+}
+
 async function sourceFor(id: string): Promise<Buffer | null> {
+  const listing = join(ROOT, "schemas/icons", `${id}.png`);
+  if (existsSync(listing)) return listingIcon(listing);
   const curated = join(ICONS_DIR, `${id}.svg`);
   if (existsSync(curated)) return readFileSync(curated);
   // Same order as /api/icon: a synced logo, then sync's letter placeholder.
   for (const ext of ["png", "svg"]) {
     const bytes = await fetchBytes(
-      `${LOGO_BLOB_BASE_URL}/logos/${encodeURIComponent(id)}.${ext}`,
+      `${MPP_ASSETS_ORIGIN}/logos/${encodeURIComponent(id)}.${ext}`,
     );
     if (bytes) return bytes;
   }

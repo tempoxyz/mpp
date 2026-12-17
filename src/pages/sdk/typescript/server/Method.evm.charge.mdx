@@ -1,5 +1,7 @@
 ---
 title: "evm.charge server method"
+description: "Accept one-time payments from buyers on EVM networks."
+imageDescription: "Accept one-time EVM payments"
 ---
 
 # `Method.evm.charge` [One-time EVM payments]
@@ -95,7 +97,11 @@ const method = evm.charge({
 
 Token decimal places. Required for raw addresses; inferred from tokens and known assets when omitted.
 
-### onPaymentSuccess (optional)
+### onPaymentSuccess (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
+:::
 
 - **Type:** `Method.OnPaymentSuccessFn<typeof evm.Methods.charge>`
 

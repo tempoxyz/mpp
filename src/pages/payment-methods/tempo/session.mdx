@@ -1,5 +1,6 @@
 ---
-description: "Accept pay-as-you-go stablecoin payments with Sessions."
+title: "Sessions: pay-as-you-go API payments"
+description: "Bill per request or per token with Tempo sessions: buyers reserve funds once, then pay per request with near-zero fees."
 imageDescription: "Stream payments with low-cost sessions on Tempo"
 ---
 
@@ -164,7 +165,7 @@ console.log(txHashes)
 
 A payer can request a close on-chain without going through your server, for example when its client crashes or stops paying. After Tempo's 900-second close grace period ends, the payer can withdraw the whole deposit, including spend your server accepted but hasn't settled. An idle channel gets no requests your server could react to, so run close supervision on every server that accepts Sessions.
 
-Run [`tempo.session.superviseCloses`](/sdk/typescript/server/Method.tempo.session#temposessionsupervisecloses) on a schedule. Each run reads the on-chain reserve of the channels you pass it and answers every close request with a payee close that captures what the channel spent, refunding the rest to the payer.
+Run [`tempo.session.superviseCloses`](/sdk/typescript/server/Method.tempo.session#temposessionsupervisecloses) on a schedule. Each run reads the on-chain reserve of the channels you pass it and answers close requests with a payee close capped by recorded spend, signed authorization, and deposit, refunding the rest to the payer. It waits for earlier closes to confirm or expire before trying again.
 
 - **Schedule:** run it every minute, as Tempo's own services do. Every 5 minutes is fine while you have few open channels; keep the interval plus a run's duration well inside the 900-second grace period, and shorten it as open channels grow.
 - **Where:** a timer in your server process, or any cron (Cloudflare Workers cron triggers, Vercel Cron Jobs, a Kubernetes CronJob). It needs the same `store` and settlement `account` as `tempo.session()`.
@@ -195,13 +196,14 @@ const mppx = Mppx.create({
       account,
       chainId: 4217,
       currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-      onPaymentSuccess({ receipt }) { // [!code hl:start]
-        channelIds.add(receipt.reference as `0x${string}`)
-      }, // [!code hl:end]
       store,
     }),
   ],
 })
+
+mppx.on('payment.success', ({ receipt }) => { // [!code hl:start]
+  channelIds.add(receipt.reference as `0x${string}`)
+}) // [!code hl:end]
 
 async function supervise() {
   const result = await tempo.session.superviseCloses({ // [!code hl:start]
@@ -265,7 +267,7 @@ An opening Credential’s declared `source` must match the payer authenticated b
 - **Use a persistent store**: replace `Store.memory()` with a durable, atomic store so channel state survives restarts and scales across instances. See [`tempo.session`](/sdk/typescript/server/Method.tempo.session).
 - **Answer close requests**: run [`tempo.session.superviseCloses`](/sdk/typescript/server/Method.tempo.session#temposessionsupervisecloses) every minute (every 5 minutes with few open channels) so every buyer close request gets a payee close that captures spend and refunds the rest. It doesn't close idle channels nobody asked to close. See [Close supervision](/payment-methods/tempo/session#close-supervision).
 - **Settle streams on a schedule**: set `settlementSchedule` on `tempo.session()` so SSE and WebSocket charges settle without waiting for close.
-- **Monitor settlement failures**: use [`onSessionSettlementFailure`](/sdk/typescript/server/Method.tempo.session#onsessionsettlementfailure-optional) to alert on failures. Retryable failures leave the charge due for a later settlement.
+- **Monitor settlement failures**: listen for [`settlement.failed`](/extensions/payment-hooks#session-settlement-events) on your server `Mppx` instance to alert on failures. Retryable failures leave the charge due for a later settlement.
 - **Credit undelivered prepaid items**: with `sse: true` and `unitType: 'request'`, buyers pay before your handler runs. The charge atomically records the pending delivery, blocking automatic bounded closure until delivery or refund reconciliation completes. Set `sse: { autoCreditPrepaid: true, onRefundRequired }` to credit items lost to SSE failures, and persist refund jobs in `onRefundRequired`. See [automatic prepaid credits](/sdk/typescript/server/Method.tempo.session#automatic-prepaid-credits).
 - **Charge dynamic amounts**: pass a `bigint` in base units, such as `stream.charge(2_000n)`, to price one event differently from the route's tick cost.
 - **Use WebSocket for bidirectional streams**: serve with [`mppx.session.serveWebSocket()`](/sdk/typescript/server/Ws.serve) and connect with [`session.ws()`](/sdk/typescript/client/Method.tempo.session-manager#with-websocket-streaming) instead of `session.sse()`.

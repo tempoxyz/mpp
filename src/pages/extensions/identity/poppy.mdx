@@ -1,0 +1,52 @@
+---
+title: "Poppy: identify an agent and its user"
+description: "Verify a delegated Poppy Personal Agent Session to identify an agent, its pseudonymous user, and its session before payment."
+imageDescription: "Know the agent and the user behind it"
+---
+
+# Poppy [Identify an agent and its pseudonymous user]
+
+A Poppy Personal Agent Session identifies an agent, its pseudonymous user, and its session before the payment Challenge. [`Poppy.Server.verifier`](/sdk/typescript/server/Poppy.verifier) reads `Poppy-Session` and fetches metadata only for the HTTPS `client_id` URLs you allowlist.
+
+```ts twoslash [server.ts]
+import * as Poppy from 'mppx/extensions/identity/poppy'
+import { Mppx, tempo } from 'mppx/server'
+
+// [!code hl:start]
+const session = Poppy.Server.verifier({
+  audience: 'https://api.example.com',
+  clients: ['https://agent.example.com/agent.json'],
+})
+// [!code hl:end]
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+export const handler = mppx.charge({ amount: '0.01', identity: [session] })
+```
+
+[`Poppy.Client.delegate` and `prover`](/sdk/typescript/client/Poppy.prover) sign a delegation for a per-user ES256 key, then use that key to sign each request:
+
+```ts twoslash [client.ts]
+import * as Poppy from 'mppx/extensions/identity/poppy'
+
+declare const agentKey: { kid: string; privateKey: CryptoKey }
+declare const userKey: Poppy.DelegatedKey
+
+// [!code hl:start]
+const delegation = await Poppy.Client.delegate({
+  clientId: 'https://agent.example.com/agent.json',
+  key: agentKey,
+  publicKey: userKey.jwk,
+})
+const identity = Poppy.Client.prover({
+  audience: 'https://api.example.com',
+  clientId: 'https://agent.example.com/agent.json',
+  delegation: () => delegation,
+  key: userKey,
+  scope: ['https://api.example.com'],
+  userId: 'usr_Q7c1vK',
+})
+// [!code hl:end]
+```
+
+Pass `identity` in the MPP client's identity list. Publish the agent key through the metadata document's `jwks_uri` on the same HTTPS hostname. Keep each delegated key exclusive to one user, use an opaque per-company `userId`, and refresh delegations before expiry (one hour by default, at most 24 hours). `sessionId` defaults to one random ID per prover; set `agentId` when one user runs several agents.
+
+Each request and paid retry gets a fresh Session JWT bound to its method and URL. When `Authorization` carries a Bearer or DPoP access token, the Session also binds to that token. A Session does not grant account access: verify that token separately and check it was issued to the Session's `clientId`. Invalid Sessions return HTTP `400` with `invalid_session`, not `401`; the default accepted Session age is 60 seconds. Poppy doesn't claim or store Session nonces.

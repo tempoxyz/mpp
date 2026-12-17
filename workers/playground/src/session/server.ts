@@ -38,7 +38,7 @@ type Env = Story.Env & {
 
 /** OUSD on Tempo: what words are priced in. */
 const ousd = "0x20c0000000000000000000006a37DA5C996874BE";
-/** pathUSD on Moderato: pays the payee's settlement and close fees (OUSD can't pay fees). */
+/** pathUSD on Moderato: pays the payee's settlement and close fees. */
 const pathUsd = "0x20c0000000000000000000000000000000000000";
 
 let app: ReturnType<typeof createApp> | undefined;

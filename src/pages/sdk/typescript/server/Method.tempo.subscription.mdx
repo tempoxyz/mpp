@@ -1,3 +1,9 @@
+---
+title: "Method.tempo.subscription (server)"
+description: "Activate, reuse, and renew recurring Tempo payments."
+imageDescription: "Accept recurring Tempo payments"
+---
+
 # `Method.tempo.subscription` [Recurring stablecoin payments]
 
 Creates a Tempo subscription method for server-side activation, access reuse, and renewal.
@@ -9,6 +15,8 @@ Verification rejects secp256k1 signatures with a high `s` value, matching Tempo'
 Anonymous setup carries an authenticated encrypted key token in the Challenge. A successful payment retains the billing key; abandoned Challenges do not create pending key records. A new Challenge can activate an expired subscription for the same payer.
 
 Composed routes keep their configured dispatch terms across requests, including rejected Credentials. An identity-checked offer can't overlap an unchecked offer, even when one chain is unresolved and could match the other. See [`Mppx.compose`](/sdk/typescript/server/Mppx.compose#behavior).
+
+When reusing an active automatic subscription, the server checks the current authorization of the signing root key. A retired key or unavailable chain read fails verification.
 
 ## Usage
 
@@ -254,7 +262,7 @@ Application-defined identifier for reconciliation.
 
 Overrides the fee-sponsor limits used for subscription activation and renewal transactions.
 
-Sponsored transactions may carry a `keyAuthorization`, so the activation transaction can install the subscription access key. `maxGas` and `maxTotalFee` bound the sponsor's cost.
+Sponsored transactions may carry a `keyAuthorization`, so the activation transaction can install the subscription access key. `maxGas` and `maxTotalFee` bound the sponsor's cost. The default `maxGas` is `8_000_000n` with inline key authorization and `2_000_000n` otherwise.
 
 Sponsored activation and renewal transactions must have at least 15 seconds of remaining validity when signed and submitted.
 
@@ -277,7 +285,11 @@ Function that returns a viem client for the given Tempo chain ID.
 
 Callbacks that run after activation or renewal commits.
 
-### onPaymentSuccess (optional)
+### onPaymentSuccess (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
+:::
 
 - **Type:** `Method.OnPaymentSuccessFn<typeof tempo.Methods.subscription>`
 

@@ -1,0 +1,113 @@
+---
+description: "Create Stripe Shared Payment Tokens through a user's Link wallet."
+imageDescription: "Pay Stripe charges with Link approval"
+---
+
+# `Link.Client.spt` [Pay with a Link wallet]
+
+Creates an `spt` callback that requests Link approval and returns the approved Shared Payment Token.
+
+## Usage
+
+```ts
+import LinkSdk from '@stripe/link-sdk'
+import { Mppx, stripe } from 'mppx/client'
+import * as Link from 'mppx/extensions/identity/link'
+
+const link = new LinkSdk({ accessToken: process.env.LINK_ACCESS_TOKEN! })
+
+const client = Mppx.create({
+  maxPayment: [Link.maxPayment],
+  methods: [
+    // [!code hl:start]
+    stripe.charge({
+      spt: Link.Client.spt({
+        context: 'Purchase access to the requested API report from api.example.com for the task the user approved in this session.',
+        link,
+        onApproval: ({ approvalUrl }) => {
+          console.log(`Approve this purchase: ${approvalUrl}`)
+        },
+      }),
+    }),
+    // [!code hl:end]
+  ],
+})
+```
+
+The callback creates one spend request from the Challenge amount, currency, expiration, and Stripe Business Network profile. Retries of the same Challenge reuse that request. It polls until the user approves, declines, or the request expires.
+
+### Use an existing spend request
+
+Pass `spendRequestId` and `link` to reuse a request. Omit `context`, `create`, `paymentMethod` and `test`. Link doesn't request approval again. The callback polls pending requests and checks the token type, amount, currency and Business Network profile against the Challenge.
+
+If approval precedes token availability, the callback retries the token read up to seven times before the Challenge expires.
+
+## Return type
+
+```ts
+type ReturnType = (terms: StripeChargeTerms) => Promise<string>
+```
+
+## Parameters
+
+### context
+
+- **Type:** `string | ((terms: Terms) => MaybePromise<string>)`
+
+Describes what the user is buying and why. It must contain at least 100 characters and use facts your application checked, not untrusted Challenge text alone.
+
+### create (optional)
+
+- **Type:** `{ approve?: boolean; request_approval?: boolean; use_approval_policy?: boolean }`
+
+Set approval options for a new request. With `request_approval`, the callback uses the approval URL from creation when available.
+
+### link
+
+- **Type:** `LinkClient`
+
+Link SDK client created with `@stripe/link-sdk`.
+
+### onAction (optional)
+
+- **Type:** `(parameters: { actionUrl: string; message: string; spendRequestId: string }) => MaybePromise<void>`
+
+Handles an additional user step such as 3-D Secure. Defaults to sending the action URL through `onApproval`.
+
+### onApproval
+
+- **Type:** `(parameters: { approvalUrl: string; spendRequestId: string }) => MaybePromise<void>`
+
+Sends the Link approval URL to the user. Optional with `spendRequestId`.
+
+### paymentMethod (optional)
+
+- **Type:** `string`
+
+Link payment method to use. Defaults to the user's default payment method.
+
+### pollInterval (optional)
+
+- **Type:** `number`
+- **Default:** `2000`
+
+Milliseconds between approval-status checks.
+
+### spendRequestId (optional)
+
+- **Type:** `string`
+
+Identifies an [existing spend request](#use-an-existing-spend-request) instead of creating one.
+
+### test (optional)
+
+- **Type:** `boolean`
+
+Creates a test token without charging the payment method.
+
+### timeout (optional)
+
+- **Type:** `number`
+- **Default:** `1800000`
+
+Maximum milliseconds to wait for approval. The wait also ends when the Challenge expires.

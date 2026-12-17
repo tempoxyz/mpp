@@ -1,3 +1,8 @@
+---
+description: "Bridge WebSocket connections to metered Tempo Sessions."
+imageDescription: "Meter WebSocket usage with Sessions"
+---
+
 import { SigningAccountTabs } from '../../../../components/SigningAccountTabs'
 
 # `mppx.session.serveWebSocket` [WebSocket session payments]
@@ -49,7 +54,7 @@ await mppx.session.serveWebSocket({
 
 The helper shares the `Store` and `settlementSchedule` configured by `tempo.session()`. It applies the schedule after every committed WebSocket charge.
 
-Retryable scheduled settlement failures keep charged messages served and leave the charge due for a later settlement. Configure [`onSessionSettlementFailure`](/sdk/typescript/server/Method.tempo.session#onsessionsettlementfailure-optional) to observe failures. Reverts and configuration errors still fail the charge.
+Retryable scheduled settlement failures keep charged messages served and leave the charge due for a later settlement. Listen for [`settlement.failed`](/extensions/payment-hooks#session-settlement-events) to observe failures. Reverts and configuration errors still fail the charge.
 
 The helper checks the live reserve before charging and delivering each message. If the channel closes or verification fails, delivery stops. Await `stream.charge()` before billable work; it commits the charge before returning, even if later work fails or the connection closes.
 

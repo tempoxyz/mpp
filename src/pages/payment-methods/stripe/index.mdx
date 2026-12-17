@@ -345,10 +345,10 @@ const mppx = Mppx.create({
 
     // Create Stripe Elements for payment collection
     const elements = stripeJs.elements({
-      mode: 'payment',
+      allowedPaymentMethodTypes: paymentMethodTypes,
       amount: Number(challenge.request.amount),
       currency: challenge.request.currency as string,
-      paymentMethodTypes,
+      mode: 'payment',
       paymentMethodCreation: 'manual',
     })
 
@@ -443,6 +443,7 @@ The `test_helpers/shared_payment/granted_tokens` endpoint is for testing. In pro
 | `client` | `StripeJs` | Optional | Stripe.js instance from `@stripe/stripe-js` — forwarded to `createToken` for use with Elements |
 | `createToken` | `(params) => Promise<string>` | Required | Callback that returns an SPT: one you already hold, or one created through a server endpoint |
 | `externalId` | `string` | Optional | Client reference ID included in the Credential payload |
+| `livemode` | `boolean` | Optional | Expected SPT mode; a mismatch stops payment before token creation |
 | `paymentMethod` | `string` | Optional | Default Stripe payment method ID (overridden by `context.paymentMethod`) |
 
 #### `createToken` callback parameters
@@ -456,6 +457,7 @@ The `createToken` callback receives a single object with the following fields:
 | `client` | `StripeJs \| undefined` | Stripe.js instance, if provided to `stripe.charge()` |
 | `currency` | `string` | Three-letter ISO currency code |
 | `expiresAt` | `number` | SPT expiration as a Unix timestamp (seconds) |
+| `livemode` | `boolean \| undefined` | Mode advertised by the server, if present |
 | `metadata` | `Record<string, string>` | Optional metadata from the Challenge |
 | `networkId` | `string \| undefined` | Stripe Business Network profile ID |
 | `paymentMethod` | `string \| undefined` | Stripe payment method ID |
@@ -472,6 +474,7 @@ The Challenge request includes the base charge fields plus Stripe method details
 | `description` | `string` | Optional | Human-readable payment description |
 | `expires` | `string` | Optional | ISO 8601 expiration timestamp (defaults to 5 minutes) |
 | `externalId` | `string` | Optional | Merchant reference ID |
+| `methodDetails.livemode` | `boolean` | Optional | Whether the server expects a live-mode SPT. When present, clients can refuse a mode mismatch before creating the token |
 | `methodDetails.metadata` | `Record<string, string>` | Optional | Metadata forwarded to Stripe |
 | `methodDetails.networkId` | `string` | Required | Stripe Business Network profile ID |
 | `methodDetails.paymentMethodTypes` | `string[]` | Required | Allowed Stripe payment method types |

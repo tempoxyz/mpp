@@ -65,6 +65,22 @@ describe("MPP proxy catalog", () => {
     expect(JSON.stringify(result)).not.toContain("supportsCredits");
   });
 
+  it("keeps a listed service when the proxy starts serving its ID", () => {
+    const result = mergeMppProxyCatalog(staticCatalog, {
+      services: [
+        service("openai", "OpenAI", "100"),
+        service("external", "Proxy", "1"),
+      ],
+    });
+    const external = result.services.filter((entry) => entry.id === "external");
+    expect(external).toHaveLength(1);
+    expect(external[0]?.serviceUrl).toBe("https://external.example");
+    expect(result.services.map((entry) => entry.id)).toEqual([
+      "external",
+      "openai",
+    ]);
+  });
+
   it("fills gaps in the manifest's docs from the catalog entry", () => {
     const catalog: ServicesCatalog = {
       ...staticCatalog,
@@ -124,6 +140,75 @@ describe("MPP proxy catalog", () => {
     expect(() => mergeMppProxyCatalog(staticCatalog, { services: [] })).toThrow(
       "must contain services",
     );
+  });
+
+  it("drops malformed links, paths and amounts without dropping the service", () => {
+    const entry = service("openai", "OpenAI", "1.5");
+    const manifest = {
+      services: [
+        {
+          ...entry,
+          manifest: {
+            ...entry.manifest,
+            docs: {
+              apiReference: "https://platform.openai.com/docs",
+              homepage: "http://openai.com",
+            },
+            endpoints: [
+              ...entry.manifest.endpoints,
+              { method: "GET", path: "/\t/evil.example/x" },
+              { method: "GET", path: "//evil.example/x" },
+              { method: "GET ", path: "/padded-method" },
+            ],
+          },
+        },
+      ],
+    };
+    const openai = mergeMppProxyCatalog(staticCatalog, manifest).services.find(
+      (candidate) => candidate.id === "openai",
+    );
+    expect(openai?.docs).toEqual({
+      apiReference: "https://platform.openai.com/docs",
+    });
+    expect(openai?.endpoints).toEqual([
+      expect.objectContaining({
+        path: "/generate",
+        payment: expect.not.objectContaining({ amount: expect.anything() }),
+      }),
+    ]);
+  });
+
+  it("publishes only payment scales the site can format", () => {
+    const entry = service("openai", "OpenAI", "100");
+    const [route] = entry.manifest.endpoints;
+    const manifest = {
+      services: [
+        {
+          ...entry,
+          manifest: {
+            ...entry.manifest,
+            endpoints: [
+              { ...route, payment: { ...route!.payment, decimals: 1e9 } },
+              {
+                ...route,
+                path: "/stripe",
+                payment: { ...route!.payment, method: "stripe", decimals: 1e9 },
+              },
+            ],
+          },
+        },
+      ],
+    };
+    const openai = mergeMppProxyCatalog(staticCatalog, manifest).services.find(
+      (candidate) => candidate.id === "openai",
+    );
+    expect(openai?.endpoints.map((endpoint) => endpoint.payment)).toEqual([
+      expect.objectContaining({ amount: "100", decimals: 6 }),
+      expect.not.objectContaining({
+        amount: expect.anything(),
+        decimals: expect.anything(),
+      }),
+    ]);
   });
 
   it("rejects a service whose domain does not match its id", () => {

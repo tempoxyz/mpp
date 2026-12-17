@@ -25,14 +25,14 @@ describe("font preloads", () => {
       {
         as: "font",
         crossorigin: "anonymous",
-        href: "https://wgfdjv2jfqz2dlpx.public.blob.vercel-storage.com/fonts/VTCDuBois-Regular.woff2",
+        href: "https://assets.mpp.dev/fonts/VTCDuBois-Regular.woff2",
         rel: "preload",
         type: "font/woff2",
       },
       {
         as: "font",
         crossorigin: "anonymous",
-        href: "https://wgfdjv2jfqz2dlpx.public.blob.vercel-storage.com/fonts/VTCDuBois-Bold.woff2",
+        href: "https://assets.mpp.dev/fonts/VTCDuBois-Bold.woff2",
         rel: "preload",
         type: "font/woff2",
       },

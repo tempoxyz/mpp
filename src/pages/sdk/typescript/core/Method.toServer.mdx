@@ -1,3 +1,8 @@
+---
+description: "Teach sellers how to validate and finalize a payment method."
+imageDescription: "Add seller support for a payment method"
+---
+
 # `Method.toServer` [Extend a method with server payment handling]
 
 Extends a payment method with server-side validation and payment-finalization hooks.
@@ -77,7 +82,7 @@ A server-configured method that can be passed to `Mppx.create`.
 
 Implement `validate` and `broadcast` for new server methods. `mppx` runs `validate` before the terminal `broadcast` hook. `validate` is a non-mutating pre-check; `broadcast` must revalidate its state before it reserves, signs, broadcasts, or otherwise accepts payment.
 
-Use this split when a method calls a relay or needs to apply policy between a Credential check and payment acceptance. `verify` is the deprecated combined hook for older methods and cannot be combined with `broadcast`.
+Use this split when a method calls a relay or needs to apply policy between a Credential check and payment acceptance. `verify` is the deprecated combined hook for older methods and cannot be combined with `broadcast`. It's scheduled for removal in a later release; move existing methods to `validate` and `broadcast`.
 
 ## Parameters
 
@@ -111,11 +116,25 @@ Returns whether this method's configured offer is available when an HTTP handler
 
 Default request parameters merged into every Challenge issued for this method.
 
-#### onPaymentSuccess (optional)
+#### onPaymentSuccess (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
+:::
 
 - **Type:** `Method.OnPaymentSuccessFn<method>`
 
 Runs after this method completes successfully. The hook receives the optional associated `challenge`; the canonical, deeply immutable `request`; its `receipt`; the HTTP `input` when available; and an optional `requestInput` containing server-side method input before request-schema output transforms. Standalone Credential verification omits `requestInput` when no route options are supplied. `Mppx.create` scopes the hook to the method's name and intent, awaits it inline, and ignores thrown errors.
+
+#### rebuildChallengeOnFailure (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. No built-in method uses it.
+:::
+
+- **Type:** `boolean`
+
+Rebuilds a retry Challenge by calling `request` without a Credential after payment fails. If rebuilding fails or exceeds two seconds, `mppx` returns the original Challenge.
 
 #### request (optional)
 
@@ -123,11 +142,11 @@ Runs after this method completes successfully. The hook receives the optional as
 
 Transform function called before Challenge creation. Use to modify or enrich request parameters.
 
-#### respond (optional)
+#### respond (internal)
 
-- **Type:** `(parameters: { credential: Credential; input: Request; receipt: Receipt; request: request }) => Response | undefined`
+- **Type:** `Method.RespondFn<method>`
 
-Called after payment succeeds. Return a `Response` to short-circuit the handler (for example, for channel open/close management responses). Return `undefined` to let the server handler serve content via `withReceipt(response)`. HTTP-only—MCP transports do not invoke this hook.
+Internal to `mppx`'s built-in payment methods. Don't use it in your own methods: it may change or be removed in any release without notice.
 
 #### transport (optional)
 
@@ -145,4 +164,8 @@ Validates a Credential without settling, reserving, broadcasting, or otherwise c
 
 - **Type:** `(parameters: { credential: Credential; request: request }) => Promise<Receipt>`
 
-Legacy combined validation and settlement function. Use `validate` and `broadcast` for new methods.
+:::warning
+Deprecated. `verify` is scheduled for removal in a later release. Use `validate` and `broadcast` instead.
+:::
+
+Legacy combined validation and settlement function.

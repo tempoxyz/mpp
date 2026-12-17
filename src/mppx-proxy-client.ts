@@ -27,9 +27,7 @@ export function getProxyFetch(): typeof globalThis.fetch | null {
         getClient: () =>
           createClient({
             chain: tempoModerato,
-            transport: http(
-              import.meta.env.RPC_URL ?? "https://rpc.moderato.tempo.xyz",
-            ),
+            transport: http("https://rpc.moderato.tempo.xyz"),
           }),
       }),
     ],

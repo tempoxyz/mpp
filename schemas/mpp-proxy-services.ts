@@ -3,8 +3,8 @@ import type { EndpointDef, ServiceDef } from "./services.ts";
 /**
  * Catalog metadata for services the Tempo MPP proxy serves at
  * https://<id>.mpp.tempo.xyz. Their name, description, categories, payment
- * methods and endpoints come from the proxy's discovery manifest
- * (schemas/mpp-proxy.json, refreshed with `pnpm sync:mpp-proxy`); list a
+ * methods and endpoints come from the proxy's live discovery manifest
+ * (fetched by `pnpm generate:discovery` on every build); list a
  * proxy service here only to add what the manifest lacks. A manifest service
  * without an entry is still published, with defaults.
  */
@@ -52,7 +52,7 @@ export const mppProxyServices: MppProxyServiceDef[] = [
     id: "firecrawl",
     url: "https://api.firecrawl.dev",
     healthChecks: {
-      "POST /v1/search": {
+      "POST /v2/search": {
         body: { query: "Machine Payments Protocol", limit: 1 },
       },
     },

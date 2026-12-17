@@ -3,7 +3,7 @@ description: "Add payment-gated access to your API with mppx. Accept stablecoins
 imageDescription: "Charge for your API in a few lines of code"
 ---
 
-import { Cards } from 'vocs'
+import { Cards, Tab, Tabs } from 'vocs'
 import { ServerPrompt } from '../../components/QuickstartPrompt'
 import { ClientQuickstartCard, MppxCreateReferenceCard } from '../../components/cards'
 
@@ -15,6 +15,7 @@ This quickstart demonstrates how to plug MPP into any server framework to accept
 
 - [**Prompt mode**](#prompt-mode): paste a prompt into your coding agent and build in one prompt
 - [**Framework mode**](#framework-mode): use `mppx` middleware for Next.js, Hono, Elysia, or Express
+- [**Rust, Python, or Go**](#rust-python-or-go): run a complete server with the `mpp`, `pympp`, or `mpp-go` SDK
 - [**Manual mode**](#advanced-manual-mode): call `mppx/server` directly with the Fetch API
 
 ## Prompt mode
@@ -23,11 +24,11 @@ Paste this into your coding agent to set up a server with `mppx` in one prompt:
 
 <ServerPrompt />
 
-:::warning[Set `MPP_SECRET_KEY` before you start]
+:::warning[Set MPP_SECRET_KEY before you start]
 You generate `MPP_SECRET_KEY`; run `openssl rand -hex 32` to create one. `Mppx.create()` reads it by default. Store it in your platform secret manager, keep it server-side, and never log it. See [Security](/advanced/security).
 :::
 
-:::warning[Pass a shared `store` in production]
+:::warning[Pass a shared store in production]
 `tempo.charge()` throws at startup without a `store` when `NODE_ENV` is `production`, on multi-instance platforms such as Vercel, and on Cloudflare Workers. The store keeps replay protection consistent across instances. Pass a shared store such as [`Store.postgres`](/sdk/typescript/core/Store.postgres) or [`Store.durableObject`](/sdk/typescript/core/Store.durableObject), or `Store.memory()` for one long-lived process. The examples below run locally without one. See [`store`](/sdk/typescript/server/Method.tempo.charge#store-optional).
 :::
 
@@ -143,6 +144,75 @@ mppx.charge({
 Don't see your framework? `mppx` is designed to be framework-agnostic. See [Manual mode](#advanced-manual-mode) below.
 :::
 
+## Rust, Python, or Go
+
+Each tab is a complete server: `GET /resource` costs 0.1 OUSD on Tempo testnet. Every SDK reads `MPP_SECRET_KEY` from the environment, and `recipient` is the address that receives payments.
+
+<Tabs stateKey="sdk-language">
+<Tab title="Rust">
+
+```bash [test.sh]
+$ cargo new paid-api && cd paid-api
+$ cargo add mpp --features tempo,server,axum
+$ cargo add axum serde_json
+$ cargo add tokio --features full
+```
+
+```rust [src/main.rs]
+// [!include ~/snippets/quickstart/rust/server.rs]
+```
+
+`MppCharge<Price>` reads the `Mpp` from router state, and `WithReceipt` adds the `Payment-Receipt` header to the response. Run the server:
+
+```bash [test.sh]
+$ export MPP_SECRET_KEY=$(openssl rand -hex 32)
+$ cargo run
+```
+
+</Tab>
+<Tab title="Python">
+
+```bash [test.sh]
+$ pip install "pympp[tempo,fastapi]" uvicorn
+```
+
+```python [server.py]
+// [!include ~/snippets/quickstart/python/server.py]
+```
+
+`@pay` also works with Starlette, Django, and Flask. Run the server:
+
+```bash [test.sh]
+$ export MPP_SECRET_KEY=$(openssl rand -hex 32)
+$ uvicorn server:app --port 3000
+```
+
+</Tab>
+<Tab title="Go">
+
+Requires Go 1.26.12 or newer.
+
+```bash [test.sh]
+$ go mod init example.com/paid-api
+$ go get github.com/tempoxyz/mpp-go/pkg/tempo/server
+```
+
+```go [main.go]
+// [!include ~/snippets/quickstart/go/server.go]
+```
+
+The second argument to `server.New` is the realm. Run the server:
+
+```bash [test.sh]
+$ export MPP_SECRET_KEY=$(openssl rand -hex 32)
+$ go run .
+```
+
+</Tab>
+</Tabs>
+
+Request `http://localhost:3000/resource` to see the `402` Challenge, then pay it with the [client quickstart](/quickstart/client) or follow [Testing your server](#testing-your-server). See the [Rust](/sdk/rust), [Python](/sdk/python), and [Go](/sdk/go) SDK pages for more options.
+
 ## Advanced: manual mode
 
 If you prefer full control over the payment flow, use `mppx/server` directly with the Fetch API.
@@ -197,9 +267,10 @@ const response = await mppx.charge({
 
 If your framework doesn't support the **Fetch API** (for example, Express or Node.js), you're likely interfacing with the [Node.js Request Listener API](https://nodejs.org/api/http.html#httpcreateserveroptions-requestlistener).
 
-Use the `Mppx.toNodeListener` helper to transform the handler into a Node.js-compatible listener.
+Use the `Mppx.toNodeListener` helper to transform the handler into a Node.js-compatible listener. On `402` it writes the Challenge response; on `200` it sets the `Payment-Receipt` header and you write the body.
 
 ```ts twoslash
+import * as http from 'node:http'
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
@@ -211,20 +282,20 @@ const mppx = Mppx.create({
   secretKey: process.env.MPP_SECRET_KEY!,
 })
 
-type IncomingMessage = import('node:http').IncomingMessage
-type ServerResponse = import('node:http').ServerResponse
-// ---cut---
-export async function handler(req: IncomingMessage, res: ServerResponse) { 
-  const response = await Mppx.toNodeListener( // [!code ++]
-    mppx.charge({ amount: '0.1' })
-  )(req, res) // [!code ++]
+http.createServer(async (req, res) => {
+  // [!code hl:start]
+  const result = await Mppx.toNodeListener(
+    mppx.charge({ amount: '0.1' }),
+  )(req, res)
 
-  // Payment required: send 402 response with challenge 
-  if (response.status === 402) return response.challenge 
+  // Payment required: the listener already wrote the 402 Challenge
+  if (result.status === 402) return
+  // [!code hl:end]
 
-  // Payment verified: attach receipt and return resource 
-  return response.withReceipt(Response.json({ data: '...' })) 
-} 
+  // Payment verified: the listener set the Payment-Receipt header
+  res.setHeader('Content-Type', 'application/json')
+  res.end(JSON.stringify({ data: '...' }))
+}).listen(3000)
 ```
 
 
@@ -355,13 +426,25 @@ Register your service on [MPPScan](https://mppscan.com) or the [MPP Services dir
 
 ## Testing your server
 
-After your server is running, test it with the `mppx` CLI:
+Start with one paid route. Replace the URL with your endpoint, or try the [paid ping demo](https://mpp.dev/api/ping/paid):
+
+```bash [test.sh]
+$ npx mppx inspect https://mpp.dev/api/ping/paid --json
+```
+
+Look for `402`, the price and payment method you configured, and `"payment": "not attempted"`. If the inspector reports an error, follow its suggested fix and run the command again.
+
+On your own development server, [test invalid Credentials](/sdk/typescript/cli#inspect-command) without paying:
+
+```bash [test.sh]
+$ npx mppx inspect http://localhost:3000/resource --failures
+```
+
+For discovery and an end-to-end payment, run [`mppx validate`](/sdk/typescript/cli#validate-command) against your test server. On mainnet, validation can spend real funds.
 
 ```bash [test.sh]
 $ npx mppx validate <your-server>
 ```
-
-The command tests discovery, challenge formats, error handling, and the full payment flow. Address every noted issue so buyers can pay your server.
 
 You can also test each step individually:
 
@@ -373,6 +456,8 @@ $ npx mppx account fund --network testnet
 # Make a paid request
 $ npx mppx <your-server>/resource --network testnet
 ```
+
+To pay from your own key without Node.js, [fund a testnet wallet](/quickstart/client#fund-a-testnet-wallet) and run a [client example](/quickstart/client#rust-python-or-go).
 
 :::tip
 Use `curl -i <your-server>/resource` to inspect the server's `402` Challenge without paying. To validate the returned header, run `npx mppx sign --challenge '<WWW-Authenticate value>' --dry-run`.

@@ -23,7 +23,18 @@ type Page =
   | { path: '/blog/subscriptions'; render: 'static' }
   | { path: '/brand'; render: 'static' }
   | { path: '/extensions/discovery'; render: 'static' }
+  | { path: '/extensions/identity/agent-signatures'; render: 'static' }
+  | { path: '/extensions/identity/build-your-own'; render: 'static' }
+  | { path: '/extensions/identity/email-otp'; render: 'static' }
+  | { path: '/extensions/identity/erc-8004'; render: 'static' }
+  | { path: '/extensions/identity/how-it-works'; render: 'static' }
   | { path: '/extensions/identity'; render: 'static' }
+  | { path: '/extensions/identity/link'; render: 'static' }
+  | { path: '/extensions/identity/persona'; render: 'static' }
+  | { path: '/extensions/identity/poppy'; render: 'static' }
+  | { path: '/extensions/identity/tempo-id'; render: 'static' }
+  | { path: '/extensions/identity/world-id'; render: 'static' }
+  | { path: '/extensions/identity/x401'; render: 'static' }
   | { path: '/extensions'; render: 'static' }
   | { path: '/extensions/payment-hooks'; render: 'static' }
   | { path: '/extensions/refunds'; render: 'static' }
@@ -33,11 +44,13 @@ type Page =
   | { path: '/governance'; render: 'static' }
   | { path: '/guides/accept-card-payments'; render: 'static' }
   | { path: '/guides/building-with-an-llm'; render: 'static' }
+  | { path: '/guides'; render: 'static' }
   | { path: '/guides/managing-agent-spend'; render: 'static' }
   | { path: '/guides/monetize-mcp-server'; render: 'static' }
   | { path: '/guides/multiple-payment-methods'; render: 'static' }
   | { path: '/guides/one-time-payments'; render: 'static' }
   | { path: '/guides/pay-for-sessions'; render: 'static' }
+  | { path: '/guides/payer-identity'; render: 'static' }
   | { path: '/guides/payment-links'; render: 'static' }
   | { path: '/guides/private-payments'; render: 'static' }
   | { path: '/guides/proxy-existing-service'; render: 'static' }
@@ -91,7 +104,6 @@ type Page =
   | { path: '/sdk/ruby'; render: 'static' }
   | { path: '/sdk/rust'; render: 'static' }
   | { path: '/sdk/typescript/Html.init'; render: 'static' }
-  | { path: '/sdk/typescript/Method.from'; render: 'static' }
   | { path: '/sdk/typescript/cli'; render: 'static' }
   | { path: '/sdk/typescript/client/Attestation.prover'; render: 'static' }
   | { path: '/sdk/typescript/client/Budget.create'; render: 'static' }
@@ -107,6 +119,7 @@ type Page =
   | { path: '/sdk/typescript/client/Link.attestation'; render: 'static' }
   | { path: '/sdk/typescript/client/Link.claims'; render: 'static' }
   | { path: '/sdk/typescript/client/Link.claimsChallenge'; render: 'static' }
+  | { path: '/sdk/typescript/client/Link.spt'; render: 'static' }
   | { path: '/sdk/typescript/client/McpClient.wrap'; render: 'static' }
   | { path: '/sdk/typescript/client/Method.evm.charge'; render: 'static' }
   | { path: '/sdk/typescript/client/Method.evm'; render: 'static' }
@@ -144,6 +157,7 @@ type Page =
   | { path: '/sdk/typescript/core/Challenge.fromMethod'; render: 'static' }
   | { path: '/sdk/typescript/core/Challenge.fromResponse'; render: 'static' }
   | { path: '/sdk/typescript/core/Challenge.fromResponseList'; render: 'static' }
+  | { path: '/sdk/typescript/core/Challenge.isSamePayment'; render: 'static' }
   | { path: '/sdk/typescript/core/Challenge.meta'; render: 'static' }
   | { path: '/sdk/typescript/core/Challenge.serialize'; render: 'static' }
   | { path: '/sdk/typescript/core/Challenge.verify'; render: 'static' }
@@ -185,6 +199,7 @@ type Page =
   | { path: '/sdk/typescript/core/Store.d1'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.durableObject'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.postgres'; render: 'static' }
+  | { path: '/sdk/typescript/core/Store.put'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.releaseClaim'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.sql'; render: 'static' }
   | { path: '/sdk/typescript/core/Store.sqlite'; render: 'static' }

@@ -32,7 +32,7 @@ export const RULES: Record<string, Rule> = {
     paths: [
       "schemas/services.ts",
       "schemas/discovery.*",
-      "schemas/mpp-proxy.json",
+      "schemas/mpp-proxy-services.ts",
     ],
     tokens: ["[service]", "service directory", "add service"],
   },
@@ -58,7 +58,8 @@ export const RULES: Record<string, Rule> = {
       "package.json",
       "tsconfig.json",
       "vocs.config.*",
-      "vercel.json",
+      "wrangler*.jsonc",
+      "site-routes.ts",
       "vite.config.*",
       "vitest.config.*",
     ],

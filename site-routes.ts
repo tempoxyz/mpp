@@ -12,33 +12,6 @@ const OPENAPI_DISCOVERY_LINK_VALUE = [
   '</.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"',
 ].join(", ");
 
-const MPP_SERVICES_MCP_WORKER_ORIGIN =
-  process.env.MPP_SERVICES_MCP_WORKER_ORIGIN?.replace(/\/+$/, "");
-
-if (
-  !MPP_SERVICES_MCP_WORKER_ORIGIN &&
-  process.env.VERCEL_ENV === "production"
-) {
-  throw new Error(
-    "MPP_SERVICES_MCP_WORKER_ORIGIN is required for production Vercel builds",
-  );
-}
-
-const REWRITES = [
-  ...(MPP_SERVICES_MCP_WORKER_ORIGIN
-    ? [
-        rewriteRule(
-          "/mcp/services",
-          `${MPP_SERVICES_MCP_WORKER_ORIGIN}/mcp/services`,
-        ),
-        rewriteRule(
-          "/mcp/services/:path*",
-          `${MPP_SERVICES_MCP_WORKER_ORIGIN}/mcp/services`,
-        ),
-      ]
-    : []),
-];
-
 const CONTENT_NEGOTIATION_HEADERS = [header("Vary", "Accept, User-Agent")];
 
 const API_CATALOG_HEADERS = [
@@ -140,7 +113,6 @@ export const config = {
       header("Vary", "Accept-Encoding"),
     ]),
   ],
-  ...(REWRITES.length > 0 ? { rewrites: REWRITES } : {}),
   redirects: [
     {
       source: "/index",
@@ -161,14 +133,10 @@ export const config = {
   ],
 };
 
-function header(key, value) {
+function header(key: string, value: string) {
   return { key, value };
 }
 
-function headerRule(source, headers) {
+function headerRule(source: string, headers: { key: string; value: string }[]) {
   return { source, headers };
-}
-
-function rewriteRule(source, destination) {
-  return { source, destination };
 }

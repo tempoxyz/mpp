@@ -9,27 +9,26 @@ Creates, signs, and verifies x402 sign-in-with-x (SIWX) proofs through `mppx/x40
 
 ## Usage
 
-Pass `Siwx.wrapFetch` as the underlying fetch of your payment client. It tries a signed wallet proof before the outer client pays:
+Add `Siwx.prover` to the payment client's `identity` list to try a signed wallet proof before paying:
 
 ```ts twoslash [client.ts]
-import { Fetch, evm } from 'mppx/client'
+import { Mppx, evm } from 'mppx/client'
 import { Siwx } from 'mppx/x402'
 import { privateKeyToAccount } from 'viem/accounts'
 
 const account = privateKeyToAccount(
   '0x0123456789012345678901234567890123456789012345678901234567890123',
 )
-const fetch = Fetch.from({
-  // [!code hl:start]
-  fetch: Siwx.wrapFetch(globalThis.fetch, { account }),
-  // [!code hl:end]
+const mppx = Mppx.create({
+  identity: [Siwx.prover({ account, scope: ['https://api.example.com'] })], // [!code hl]
   methods: [evm.charge({
     account,
     currencies: [evm.assets.baseSepolia.USDC],
     maxAmount: '1.00',
   })],
+  polyfill: false,
 })
-console.log((await fetch('https://api.example.com/report')).status)
+console.log((await mppx.fetch('https://api.example.com/report')).status)
 // @log: 200
 ```
 
@@ -37,7 +36,7 @@ The server opts in with `evm.charge({ x402: { siwx } })`. See the [setup guide](
 
 ## Return type
 
-`wrapFetch` returns `typeof globalThis.fetch`. Lower-level helpers return the types listed below.
+`Siwx.prover` returns an `Identity.Prover`. It sends a proof for the unpaid retry only. If the server still returns `402`, the payment client handles the new Challenge without the SIWX header. Other configured provers run again on the resend.
 
 ## Parameters
 
@@ -45,13 +44,13 @@ The server opts in with `evm.charge({ x402: { siwx } })`. See the [setup guide](
 
 - **Type:** `Account` from viem
 
-Second argument's required `account` in `Siwx.wrapFetch(fetch, { account })`. Must expose `signMessage`; an account without it leaves the `402` untouched.
+Wallet account that signs the SIWX proof. It must expose `signMessage`; otherwise the prover leaves the `402` untouched.
 
-### fetch
+### scope
 
-- **Type:** `typeof globalThis.fetch`
+- **Type:** `readonly string[] | '*'`
 
-First argument to `wrapFetch`. No default: pass `globalThis.fetch` or your own implementation.
+Origins the prover can sign for. Prefer a list of trusted origins, such as `['https://api.example.com']`. The prover signs the first supported EIP-191 challenge on an EIP-155 chain only when its domain and URI origin match the request. It skips paid attempts and one-shot streamed uploads.
 
 ## Server options
 
@@ -68,7 +67,7 @@ Verifies EIP-1271 and EIP-6492 smart-wallet signatures. Its chain must match the
 
 - **Type:** `(parameters: { address: Address; chainId: number; request: Request }) => boolean | Promise<boolean>`
 
-Decides whether a verified wallet can access the resource without paying. Receives a request copy, which can read the body without consuming the handler's body. Returns `false` to continue to the normal payment Challenge. A successful grant yields a Receipt with the wallet's DID as its reference, but no funds move. A route can also configure `identity`: functions that verify caller proofs before access, or a payment-stage check that normally verifies who pays before settlement. Those checks must succeed too; on a SIWX grant the payment-stage check receives no payment Credential. See [identity checks](/extensions/identity#how-identity-checks-run).
+Decides whether a verified wallet can access the resource without paying. Receives a request copy, which can read the body without consuming the handler's body. Returns `false` to continue to the normal payment Challenge. A successful grant yields a Receipt with the wallet's DID as its reference, but no funds move. A route can also configure `identity`: functions that verify caller proofs before access, or a payment-stage check that normally verifies who pays before settlement. Those checks must succeed too; on a SIWX grant the payment-stage check receives no payment Credential. See [identity checks](/extensions/identity/how-it-works).
 
 ### origin
 
@@ -82,9 +81,13 @@ Fixed public origin, including scheme and optional port, such as `https://api.ex
 
 Required atomic nonce store. Use a shared backend across instances. When a route offers several payment methods with `Mppx.compose`, reuse the same store object across SIWX-enabled methods sharing one backend. Before `grant` runs, the integration atomically records the nonce as consumed (a claim); that claim is shared across those methods for this request. A reused proof never reaches `grant`. A proof remains spent even if every offer declines it; clients sign a fresh proof for another attempt.
 
+## Advanced options
+
+Use [`Siwx.wrapFetch`](#wrapfetch) if you need a standalone fetch wrapper instead of an identity prover. Use the prover when you also send single-use identity signatures: it recomputes them on the resend.
+
 ## Lower-level functions
 
-Use these when implementing your own exchange rather than `wrapFetch` or the EVM method's built-in SIWX hook.
+Use these when implementing your own exchange rather than `Siwx.prover` or the EVM method's built-in SIWX hook.
 
 ### claim
 

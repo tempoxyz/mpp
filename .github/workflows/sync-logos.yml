@@ -10,13 +10,15 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   sync:
     name: Sync
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Secure runner
         uses: tempoxyz/gh-actions/actions/secure-runner@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
@@ -24,14 +26,21 @@ jobs:
         with:
           persist-credentials: false
       - uses: tempoxyz/gh-actions/vendor/pnpm/action-setup@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - name: Generate discovery.json
         run: node scripts/generate-discovery.ts
-      - name: Sync logos to Vercel Blob
+      - name: Fetch a bucket-scoped upload token
+        id: cloudflare-sts
+        uses: tempoxyz/gh-actions/actions/cloudflare-sts@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
+        with:
+          account: prd
+          policy: sync-logos
+          ttl: 30m
+      - name: Sync logos to R2
         id: sync
         run: |
           OUTPUT=$(node scripts/sync-logos.ts 2>&1)
@@ -39,7 +48,8 @@ jobs:
           SUMMARY=$(echo "$OUTPUT" | tail -1)
           echo "summary=$SUMMARY" >> "$GITHUB_OUTPUT"
         env:
-          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ steps.cloudflare-sts.outputs.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.cloudflare-sts.outputs.account-id }}
           LOGODEV_PUBLIC_KEY: ${{ secrets.LOGODEV_PUBLIC_KEY }}
       - name: Post job summary
         if: always()

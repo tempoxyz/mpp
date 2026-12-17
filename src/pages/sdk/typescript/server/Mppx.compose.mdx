@@ -1,3 +1,8 @@
+---
+description: "Present multiple payment offers through one HTTP or MCP handler."
+imageDescription: "Offer multiple ways to pay"
+---
+
 # `Mppx.compose` [Present multiple payment options]
 
 Combines multiple method handlers into one HTTP or MCP handler that presents every payment offer to the client.
@@ -87,7 +92,7 @@ const paid = Mppx.compose(
 
 ## Behavior
 
-Configured methods retain their identity, currency defaults, and offer order through composition. Only the selected method's `onPaymentSuccess` hook runs. Request-derived data, including a rejected subscription Credential, never changes a configured handler's dispatch binding.
+Configured methods retain their identity, currency defaults, and offer order through composition. A `payment.success` handler receives the selected method's `context.method`. Request-derived data, including a rejected subscription Credential, never changes a configured handler's dispatch binding.
 
 - **Route identity:** each verifier runs at most once per request across offers. An offer's identity rejection is returned only when no offer issues a `402`, and payment check requirements merge into one `Identity-Required` header. See [Route identity](/sdk/typescript/server/Mppx.create#route-identity).
 - **Payment checks:** every offer with an identity payment check must use the same check, and an offer with one can't share payment terms with an offer without one. `compose` throws a `TypeError` otherwise, since a Credential could reach either offer. Overlapping terms include an unresolved chain on one offer that could match the explicit chain on another, regardless of offer order.

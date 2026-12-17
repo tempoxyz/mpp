@@ -22,6 +22,8 @@ Creates [Sessions](/payment-methods/tempo/session) server methods for voucher ve
 - For custom `tempo.Sse.serve()` adapters, verify live reserve state in `beforeCharge: () => Promise<void>`.
 :::
 
+When you supply `source` on a top-up or close Credential, it must name the channel payer. Use the payer's current signing authority for a close authorization.
+
 Insufficient balance on a mainnet MACH channel includes a Tempo Wallet `fundingUrl` in `InsufficientBalanceError` and its Problem Details. This applies to channel charges and SSE payment-required responses. See [funding errors](/sdk/typescript/core/Errors#mach-funding-errors).
 
 ## Usage
@@ -213,7 +215,7 @@ A remote fee payer service sponsors client-driven open and top-up transactions, 
 
 Override the local fee-sponsor policy used for sponsored open and top-up transactions and server-driven close transactions.
 
-Sponsored transactions may carry a `keyAuthorization`, so an access key can open a sponsored Session in the transaction that installs it. `maxGas` and `maxTotalFee` bound the sponsor's cost.
+Sponsored transactions may carry a `keyAuthorization`, so an access key can open a sponsored Session in the transaction that installs it. `maxGas` and `maxTotalFee` bound the sponsor's cost. The default `maxGas` is `8_000_000n` with inline key authorization and `2_000_000n` otherwise.
 
 Sponsorship preflight:
 
@@ -241,13 +243,21 @@ Function that returns a viem client for the given chain ID.
 
 Minimum voucher delta to accept as a numeric string. Rejects vouchers where the increment over the previous highest voucher is below this threshold.
 
-### onPaymentSuccess (optional)
+### onPaymentSuccess (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
+:::
 
 - **Type:** `Method.OnPaymentSuccessFn<typeof tempo.Methods.session>`
 
 Runs after this Sessions method returns a successful result. The hook receives the optional associated Challenge, canonical request, its Receipt, the HTTP input when available, and the resolved pre-transform `requestInput` when route options are available. Errors don't change payment handling.
 
-### onSessionSettlement (optional)
+### onSessionSettlement (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('settlement.success', handler)` (mppx 0.23.0 or later). See [Session settlement events](/extensions/payment-hooks#session-settlement-events).
+:::
 
 - **Type:** `OnSessionSettlement`
 
@@ -267,7 +277,11 @@ type OnSessionSettlement = (
 ) => void | Promise<void>
 ```
 
-### onSessionSettlementFailure (optional)
+### onSessionSettlementFailure (optional, deprecated)
+
+:::warning
+Deprecated and scheduled for removal in a later release. Use `mppx.on('settlement.failed', handler)` (mppx 0.23.0 or later). See [Session settlement events](/extensions/payment-hooks#session-settlement-events).
+:::
 
 - **Type:** `OnSessionSettlementFailure`
 
@@ -359,13 +373,14 @@ Server-owned automatic settlement cadence. Clients don't receive or control this
 - HTTP, SSE, and WebSocket charges remain served after transient transport/RPC failures, rate limits, receipt timeouts, or lease-claim failures. Settlement stays due.
 - Reverts and configuration errors fail the request.
 - Confirmed settlements with checkpoint failures keep the charged request successful and report through `onSessionSettlementFailure`.
-- Settlement records only the submitted voucher's spend and units. Charges accepted while it is pending remain due.
+- Settlement records only the submitted voucher's spend and units. Charges accepted while it is pending remain due. If a close request stops new charges, the server can run a follow-up settlement for spend that the first settlement didn't include.
 
 ### sponsorshipLimit (optional)
 
-- **Type:** `{ perDay?: number; store: Store.AtomicStore }`
+- **Type:** `false | { perDay?: number; store?: Store.AtomicStore }`
+- **Default:** `{ perDay: 10 }` when sponsorship is enabled
 
-Limit sponsored channel opens and top-ups separately per verified transaction signer and UTC day. The default limit is five of each. Transactions over the limit continue without sponsorship, so the payer needs its own fee balance.
+Count opens, top-ups, and closes that capture nothing new together for each verified payer per UTC day and chain, across all channels. Use the session's store by default or pass another atomic `store`. Set `perDay: 0` to sponsor none of these operations, or `false` to disable the limit. Over-limit opens and top-ups continue without sponsorship; an over-limit close that captures nothing new is rejected, so the payer must close on chain.
 
 ### sse (optional)
 
@@ -386,7 +401,7 @@ Request-priced automatic iterables charge once before their iterator is acquired
 
 - **Type:** `Store.AtomicStore`
 
-Atomic store backend for channel state. Session mutations must be linearizable across instances so voucher, top-up, spend, and close updates cannot race.
+Atomic store backend for channel state. The constructor rejects a store without atomic `update`, and direct `Session.Server.charge` and `Session.Server.credit` calls also require atomic updates.
 
 Without a `store`, the method throws at construction when `NODE_ENV` is `production`, on multi-instance platforms (Vercel, AWS Lambda, Netlify, Fly.io, Cloud Run, Render, Railway, Heroku, Deno Deploy), and on Cloudflare Workers. Elsewhere, such as local development and tests, it warns once and falls back to an in-memory store. Pass a shared store, or `store: Store.memory()` to keep state instance-local.
 
@@ -664,6 +679,8 @@ Persist `result.block` as `previousBlock` only when `result.complete` is true. R
 | `settlementLeaseOwner` (optional) | `string` | None | Existing lease owned by this caller; never copy another worker's owner. |
 | `settlementSchedule` (optional) | `ResolvedSettlementSchedule` | None | Automatic settlement thresholds in raw units. |
 | `store` | `Store.Store \| ChannelStore` | Required | Shared server channel state. |
+
+A payee close answering a payer's request captures at most recorded spend, signed authorization, and deposit. The channel stops accepting charges and credits while the close can still land, and supervision won't send another close during that time. A close that confirms below recorded spend is reported as `unrecovered`.
 
 `closeUnsettled` does not replace normal settlement when a retained voucher fits spend. It waits for outstanding prepaid delivery records, another caller's live lease, or a pending settlement. The Cloudflare queue enables it and supplies its own lease owner automatically.
 

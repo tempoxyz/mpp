@@ -43,7 +43,7 @@ Previously obtained attestations. Defaults to none.
 
 - **Type:** `typeof globalThis.fetch`
 
-Fetch used to call the issuer. Defaults to `globalThis.fetch`; issuer calls never trigger automatic payment or follow redirects. Each call times out after `10000` milliseconds.
+Fetch used to call the issuer. Defaults to `globalThis.fetch`; issuer calls never trigger automatic payment or follow redirects. Each call times out after `10000` milliseconds. If you supply a fetch wrapper, pass request options through so the underlying fetch still skips payment.
 
 ### issuers
 

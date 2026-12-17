@@ -4,6 +4,8 @@ import { ousd, pathusd, usdc, usdce } from "viem/tokens";
  * MPP Service Registry
  *
  * Edit this file to add or modify services.
+ * Optional directory logo: add schemas/icons/<id>.png in the same PR.
+ * Use a square PNG (96–1024 px per side, up to 256 KiB).
  * Generated artifacts (discovery.json, llms.txt, icons) are built
  * automatically during `pnpm dev` and `pnpm build`.
  */
@@ -110,6 +112,14 @@ export interface EndpointDef {
 export interface ServiceDef {
   id: string;
   name: string;
+  /**
+   * GitHub accounts that maintain this listing. A pull request whose author is
+   * an owner of every entry it edits or removes merges once its checks pass
+   * (`scripts/service-prs.ts`). Ownership is matched on the account's
+   * numeric `id` (`gh api users/<login> --jq .id`), which never changes
+   * hands; `login` is for readers.
+   */
+  owners?: { id: number; login: string }[];
   /** Upstream provider URL (e.g. "https://api.openai.com") */
   url: string;
   /** MPP service URL — where this service is accessed through the proxy (e.g. "https://openai.mpp.tempo.xyz") */
@@ -140,6 +150,7 @@ export const services: ServiceDef[] = [
   {
     id: "aisa",
     name: "AIsa MPP Data APIs",
+    owners: [{ id: 7401465, login: "liuhaonan00" }],
     url: "https://aisa.one",
     serviceUrl: "https://api.aisa.one",
     description:
@@ -1035,6 +1046,7 @@ export const services: ServiceDef[] = [
   {
     id: "livecheck",
     name: "Livecheck",
+    owners: [{ id: 265888467, login: "moyecj-snap" }],
     url: "https://livecheck.fly.dev",
     serviceUrl: "https://livecheck.fly.dev",
     description:
@@ -1084,6 +1096,7 @@ export const services: ServiceDef[] = [
   {
     id: "laso-finance",
     name: "Laso Finance",
+    owners: [{ id: 9557484, login: "huntermonk" }],
     url: "https://laso.finance",
     serviceUrl: "https://laso.finance",
     description:
@@ -1169,198 +1182,11 @@ export const services: ServiceDef[] = [
     ],
   },
 
-  // ── Apex DB ───────────────────────────────────────────────────────────
-  {
-    id: "apex-db",
-    name: "Apex DB",
-    url: "https://apex-db.org",
-    serviceUrl: "https://api.apex-db.org",
-    description:
-      "Search normalized vehicle variants, specifications, emissions, and source-linked provenance from public automotive datasets.",
-    icon: "https://apex-db.org/icon.svg",
-    categories: ["data", "search"],
-    integration: "third-party",
-    tags: [
-      "automotive",
-      "vehicles",
-      "emissions",
-      "specifications",
-      "provenance",
-    ],
-    status: "active",
-    docs: {
-      homepage: "https://apex-db.org",
-      llmsTxt: "https://apex-db.org/llms.txt",
-      apiReference: "https://api.apex-db.org/openapi.json",
-    },
-    provider: { name: "Apex DB", url: "https://apex-db.org" },
-    realm: "api.apex-db.org",
-    intent: "charge",
-    payments: [TEMPO_PAYMENT],
-    endpoints: [
-      {
-        route: "GET /v1/apex",
-        desc: "Search vehicle variants",
-        amount: "100000",
-        unitType: "request",
-      },
-      {
-        route: "GET /v1/apex/:id",
-        desc: "Get one vehicle variant",
-        amount: "25000",
-        unitType: "record",
-      },
-      {
-        route: "GET /v1/coverage",
-        desc: "Get the coverage matrix",
-        amount: "250000",
-        unitType: "request",
-      },
-    ],
-  },
-
-  // ── RxAtlas ───────────────────────────────────────────────────────────
-  {
-    id: "rxatlas",
-    name: "RxAtlas",
-    url: "https://rxatlas.dev",
-    serviceUrl: "https://api.rxatlas.dev",
-    description:
-      "Search normalized US drug products with source-linked FDA, DailyMed, RxNorm, NADAC, shortage, and enforcement enrichments.",
-    icon: "https://rxatlas.dev/icon.svg",
-    categories: ["data", "search"],
-    integration: "third-party",
-    tags: ["drugs", "ndc", "fda", "rxnorm", "pricing", "provenance"],
-    status: "active",
-    docs: {
-      homepage: "https://rxatlas.dev",
-      llmsTxt: "https://rxatlas.dev/llms.txt",
-      apiReference: "https://api.rxatlas.dev/openapi.json",
-    },
-    provider: { name: "RxAtlas", url: "https://rxatlas.dev" },
-    realm: "api.rxatlas.dev",
-    intent: "charge",
-    payments: [TEMPO_PAYMENT],
-    endpoints: [
-      {
-        route: "GET /v1/drugs",
-        desc: "Search drug products",
-        amount: "100000",
-        unitType: "request",
-      },
-      {
-        route: "GET /v1/drugs/:id",
-        desc: "Get one drug product",
-        amount: "25000",
-        unitType: "record",
-      },
-      {
-        route: "GET /v1/coverage",
-        desc: "Get the coverage matrix",
-        amount: "250000",
-        unitType: "request",
-      },
-    ],
-  },
-
-  // ── TrialBase DB ──────────────────────────────────────────────────────
-  {
-    id: "trialbase-db",
-    name: "TrialBase DB",
-    url: "https://trialbase-db.org",
-    serviceUrl: "https://api.trialbase-db.org",
-    description:
-      "Search normalized clinical trials from ClinicalTrials.gov, CTIS, EudraCT, and ISRCTN with registry identifiers and source-linked evidence.",
-    icon: "https://trialbase-db.org/icon.svg",
-    categories: ["data", "search"],
-    integration: "third-party",
-    tags: [
-      "clinical-trials",
-      "registries",
-      "healthcare",
-      "research",
-      "provenance",
-    ],
-    status: "active",
-    docs: {
-      homepage: "https://trialbase-db.org",
-      llmsTxt: "https://trialbase-db.org/llms.txt",
-      apiReference: "https://api.trialbase-db.org/openapi.json",
-    },
-    provider: { name: "TrialBase DB", url: "https://trialbase-db.org" },
-    realm: "api.trialbase-db.org",
-    intent: "charge",
-    payments: [TEMPO_PAYMENT],
-    endpoints: [
-      {
-        route: "GET /v1/trials",
-        desc: "Search clinical trials",
-        amount: "100000",
-        unitType: "request",
-      },
-      {
-        route: "GET /v1/trials/:id",
-        desc: "Get one clinical trial",
-        amount: "25000",
-        unitType: "record",
-      },
-      {
-        route: "GET /v1/coverage",
-        desc: "Get the coverage matrix",
-        amount: "250000",
-        unitType: "request",
-      },
-    ],
-  },
-
-  // ── RecallRadar ───────────────────────────────────────────────────────
-  {
-    id: "recallradar",
-    name: "RecallRadar",
-    url: "https://recallradar.dev",
-    serviceUrl: "https://api.recallradar.dev",
-    description:
-      "Search normalized consumer-product safety notices from six public authorities with recall classification, hazards, remedies, and provenance.",
-    icon: "https://recallradar.dev/icon.svg",
-    categories: ["data", "search"],
-    integration: "third-party",
-    tags: ["recalls", "product-safety", "compliance", "hazards", "provenance"],
-    status: "active",
-    docs: {
-      homepage: "https://recallradar.dev",
-      llmsTxt: "https://recallradar.dev/llms.txt",
-      apiReference: "https://api.recallradar.dev/openapi.json",
-    },
-    provider: { name: "RecallRadar", url: "https://recallradar.dev" },
-    realm: "api.recallradar.dev",
-    intent: "charge",
-    payments: [TEMPO_PAYMENT],
-    endpoints: [
-      {
-        route: "GET /v1/recalls",
-        desc: "Search safety notices",
-        amount: "100000",
-        unitType: "request",
-      },
-      {
-        route: "GET /v1/recalls/:id",
-        desc: "Get one safety notice",
-        amount: "25000",
-        unitType: "record",
-      },
-      {
-        route: "GET /v1/coverage",
-        desc: "Get the coverage matrix",
-        amount: "250000",
-        unitType: "request",
-      },
-    ],
-  },
-
   // ── agentfax ───────────────────────────────────────────────────────────
   {
     id: "agentfax",
     name: "agentfax",
+    owners: [{ id: 2288939, login: "stevekrouse" }],
     url: "https://agentfax.val.run",
     serviceUrl: "https://agentfax.val.run",
     description:
@@ -1659,6 +1485,86 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Mermail ─────────────────────────────────────────────────────────────
+  {
+    id: "mermail",
+    name: "Mermail",
+    url: "https://mermail.app",
+    serviceUrl: "https://console.mermail.app",
+    description:
+      "Hosted email inboxes for AI agents. Create an agent inbox, then send a transactional email, reply, or forward from that inbox. Pay per call on Tempo or Base. No API key.",
+    icon: "https://mermail.app/brand/apple-icon.png",
+    categories: ["ai", "social"],
+    integration: "first-party",
+    tags: [
+      "email",
+      "inbox",
+      "agent-inbox",
+      "transactional-email",
+      "send",
+      "reply",
+      "forward",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://docs.mermail.app/ai/agent-marketplace",
+      llmsTxt: "https://docs.mermail.app/llms.txt",
+      apiReference: "https://console.mermail.app/openapi.json",
+    },
+    provider: { name: "Mermail", url: "https://mermail.app" },
+    realm: "console.mermail.app",
+    intent: "charge",
+    payments: [
+      TEMPO_PAYMENT,
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      { method: "evm", currency: usdc(8453).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        healthCheck: { body: {} },
+        route: "POST /api/agent/v1/mailboxes",
+        desc: "Create a hosted agent inbox",
+        amount: "2000000",
+        unitType: "request",
+        docs: "https://docs.mermail.app/ai/agent-marketplace",
+      },
+      {
+        healthCheck: {
+          path: "/api/agent/v1/mailboxes/example/emails",
+          body: {},
+        },
+        route: "POST /api/agent/v1/mailboxes/:mailboxId/emails",
+        desc: "Send a transactional email from an agent inbox",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://docs.mermail.app/ai/agent-marketplace",
+      },
+      {
+        healthCheck: {
+          path: "/api/agent/v1/mailboxes/example/emails/example/reply",
+          body: {},
+        },
+        route: "POST /api/agent/v1/mailboxes/:mailboxId/emails/:emailId/reply",
+        desc: "Reply to an email from an agent inbox",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://docs.mermail.app/ai/agent-marketplace",
+      },
+      {
+        healthCheck: {
+          path: "/api/agent/v1/mailboxes/example/emails/example/forward",
+          body: {},
+        },
+        route:
+          "POST /api/agent/v1/mailboxes/:mailboxId/emails/:emailId/forward",
+        desc: "Forward an email from an agent inbox",
+        amount: "10000",
+        unitType: "request",
+        docs: "https://docs.mermail.app/ai/agent-marketplace",
+      },
+    ],
+  },
+
   // ── Allium ──────────────────────────────────────────────────────────────
   {
     id: "allium",
@@ -1789,6 +1695,115 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Architect Inference ────────────────────────────────────────────────
+  {
+    id: "architect-inference",
+    name: "Architect Inference",
+    owners: [{ id: 256901311, login: "loc-nguyen-architect" }],
+    url: "https://architect.co/inference",
+    serviceUrl: "https://router.inference.architect.co",
+    description:
+      "Auction exchange for LLM inference. One payment buys one call to any listed model over OpenAI Chat Completions, Anthropic Messages or OpenAI Responses, with no account, or buys credit and an API key.",
+    icon: "https://liquidinference.ai/favicon.svg",
+    categories: ["ai"],
+    integration: "first-party",
+    tags: [
+      "llm",
+      "inference",
+      "chat",
+      "openai-compatible",
+      "anthropic-compatible",
+      "auction",
+      "usdc",
+      "base",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://liquidinference.ai/docs/x402",
+      llmsTxt: "https://liquidinference.ai/llms.txt",
+      apiReference: "https://router.inference.architect.co/openapi.json",
+    },
+    provider: { name: "Architect", url: "https://architect.co" },
+    realm: "router.inference.architect.co",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: usdc(8453).address,
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            max_tokens: 64,
+            messages: [{ content: "Say hello.", role: "user" }],
+            model: "architect.auto",
+          },
+        },
+        route: "POST /x402/v1/chat/completions",
+        desc: "Chat completions (OpenAI-compatible), one call for one payment",
+        dynamic: true,
+        amountHint: "$0.001 or more, by model and output limit",
+        docs: "https://liquidinference.ai/docs/x402#pay-with-mpp",
+      },
+      {
+        healthCheck: {
+          body: {
+            max_tokens: 64,
+            messages: [{ content: "Say hello.", role: "user" }],
+            model: "architect.auto",
+          },
+        },
+        route: "POST /x402/v1/messages",
+        desc: "Messages (Anthropic-compatible), one call for one payment",
+        dynamic: true,
+        amountHint: "$0.001 or more, by model and output limit",
+        docs: "https://liquidinference.ai/docs/x402#pay-with-mpp",
+      },
+      {
+        healthCheck: {
+          body: {
+            input: "Say hello.",
+            max_output_tokens: 64,
+            model: "architect.auto",
+          },
+        },
+        route: "POST /x402/v1/responses",
+        desc: "Responses (OpenAI-compatible), one call for one payment",
+        dynamic: true,
+        amountHint: "$0.001 or more, by model and output limit",
+        docs: "https://liquidinference.ai/docs/x402#pay-with-mpp",
+      },
+      {
+        healthCheck: { body: { amount_nanos: 5000000000 } },
+        route: "POST /x402/v1/credit",
+        desc: "Buy credit and get an API key for the /v1 routes, or top up a workspace",
+        dynamic: true,
+        amountHint: "$1 to $100",
+        docs: "https://liquidinference.ai/docs/x402#buy-credit",
+      },
+      {
+        healthCheck: false,
+        route: "GET /x402/v1/credit/workspaces",
+        desc: "List the credit workspaces of a wallet (sign in with SIWX)",
+        docs: "https://liquidinference.ai/docs/x402#recover-the-key",
+      },
+      {
+        healthCheck: false,
+        route: "POST /x402/v1/credit/key",
+        desc: "Replace the API key of a credit workspace (sign in with SIWX)",
+        docs: "https://liquidinference.ai/docs/x402#recover-the-key",
+      },
+      {
+        route: "GET /v1/models",
+        desc: "List the models and their names, free",
+        docs: "https://liquidinference.ai/docs/x402#pay-per-call",
+      },
+    ],
+  },
+
   // ── Boundless ──────────────────────────────────────────────────────────
   {
     id: "boundless",
@@ -1905,6 +1920,7 @@ export const services: ServiceDef[] = [
   {
     id: "buildwithlocus",
     name: "Build With Locus",
+    owners: [{ id: 71576996, login: "wjorgensen" }],
     url: "https://mpp.buildwithlocus.com",
     serviceUrl: "https://mpp.buildwithlocus.com",
     description:
@@ -2102,6 +2118,7 @@ export const services: ServiceDef[] = [
   {
     id: "doma",
     name: "Doma",
+    owners: [{ id: 136583, login: "aoxborrow" }],
     url: "https://doma.xyz",
     serviceUrl: "https://mpp.doma.xyz",
     description:
@@ -2134,6 +2151,7 @@ export const services: ServiceDef[] = [
   {
     id: "dripstack",
     name: "DripStack",
+    owners: [{ id: 11398766, login: "0xCLARITY" }],
     url: "https://dripstack.xyz",
     serviceUrl: "https://dripstack.xyz",
     description: "MPP-enabled content retrieval from Substack publications.",
@@ -2245,10 +2263,61 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Glue ───────────────────────────────────────────────────────────────
+  {
+    id: "glue",
+    name: "Glue",
+    owners: [{ id: 115978760, login: "figtracer" }],
+    url: "https://glue.figtracer.com",
+    serviceUrl: "https://glue.figtracer.com",
+    description:
+      "Native gas for agent wallets. Pay on Tempo and receive native ETH on Base, Ethereum, Arbitrum, Optimism or Robinhood, or TRX on Tron, through Relay. Sepolia test ETH is also available.",
+    icon: "https://glue.figtracer.com/icon.png",
+    categories: ["blockchain"],
+    integration: "first-party",
+    tags: ["gas", "refuel", "bridge", "eth", "tron", "testnet"],
+    status: "active",
+    docs: {
+      homepage: "https://glue.figtracer.com",
+      llmsTxt: "https://glue.figtracer.com/llms.txt",
+      apiReference: "https://glue.figtracer.com/openapi.json",
+    },
+    provider: { name: "Glue", url: "https://glue.figtracer.com" },
+    realm: "glue.figtracer.com",
+    intent: "charge",
+    // Glue's offers accept these three TIP-20 tokens; the request body selects one.
+    payments: [
+      TEMPO_PAYMENT,
+      { method: "tempo", currency: pathusd(4217).address, decimals: 6 },
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        // An unpaid offer still creates an order, so the route is never probed.
+        healthCheck: false,
+        route: "POST /api/refuel",
+        desc: "Buy native gas on another chain",
+        dynamic: true,
+        amountHint: "Caller-chosen spend; route minimums start near $0.25",
+        unitType: "request",
+        docs: "https://glue.figtracer.com/llms.txt",
+      },
+      {
+        healthCheck: {
+          path: "/api/status?requestId=0x0000000000000000000000000000000000000000000000000000000000000001&chainId=8453&recipient=0x0000000000000000000000000000000000000001",
+        },
+        route: "GET /api/status",
+        desc: "Check destination delivery for an order",
+        docs: "https://glue.figtracer.com/llms.txt",
+      },
+    ],
+  },
+
   // ── GovLaws ────────────────────────────────────────────────────────────
   {
     id: "govlaws",
     name: "GovLaws",
+    owners: [{ id: 2403867, login: "itsaark" }],
     url: "https://govlaws.ai",
     serviceUrl: "https://govlaws.ai",
     description:
@@ -2296,6 +2365,7 @@ export const services: ServiceDef[] = [
   {
     id: "moltycash",
     name: "molty.cash",
+    owners: [{ id: 242259318, login: "0xsnackbaker" }],
     url: "https://api.molty.cash",
     serviceUrl: "https://api.molty.cash",
     description:
@@ -2717,6 +2787,7 @@ export const services: ServiceDef[] = [
   {
     id: "conduit",
     name: "Conduit",
+    owners: [{ id: 8116716, login: "mirshko" }],
     url: "https://mpp.conduit.xyz/",
     serviceUrl: "https://mpp.conduit.xyz",
     description:
@@ -2725,9 +2796,9 @@ export const services: ServiceDef[] = [
     integration: "first-party",
     tags: ["rpc", "json-rpc", "evm", "multichain"],
     docs: {
+      apiReference: "https://mpp.conduit.xyz/openapi.json",
       homepage: "https://docs.conduit.xyz/",
-      llmsTxt:
-        "https://github.com/conduitxyz/skills/blob/main/skills/conduit-rpc-gateway/SKILL.md",
+      llmsTxt: "https://mpp.conduit.xyz/llms.txt",
     },
     provider: { name: "Conduit", url: "https://mpp.conduit.xyz/" },
     realm: "conduit.xyz",
@@ -3238,6 +3309,7 @@ export const services: ServiceDef[] = [
   {
     id: "quicknode",
     name: "Quicknode",
+    owners: [{ id: 10537620, login: "Vittitow" }],
     url: "https://quicknode.com/",
     serviceUrl: "https://mpp.quicknode.com",
     description:
@@ -3284,6 +3356,7 @@ export const services: ServiceDef[] = [
   {
     id: "pinata",
     name: "Pinata IPFS",
+    owners: [{ id: 134521706, login: "PauloMadro" }],
     url: "https://pinata.cloud",
     serviceUrl: "https://mpp.pinata.cloud",
     description:
@@ -4438,6 +4511,7 @@ export const services: ServiceDef[] = [
   {
     id: "martin-estate",
     name: "Martin Estate Winery",
+    owners: [{ id: 7389451, login: "vvillait88" }],
     url: "https://www.martinestate.com",
     serviceUrl: "https://agents.martinestate.com",
     description:
@@ -4493,6 +4567,7 @@ export const services: ServiceDef[] = [
   {
     id: "sayer-and-stone",
     name: "Sayer & Stone",
+    owners: [{ id: 7389451, login: "vvillait88" }],
     url: "https://www.sayerandstone.com",
     serviceUrl: "https://agents.sayerandstone.com",
     description:
@@ -4548,6 +4623,7 @@ export const services: ServiceDef[] = [
   {
     id: "megapot",
     name: "Megapot",
+    owners: [{ id: 12266349, login: "rishabluthra" }],
     url: "https://megapot.io",
     serviceUrl: "https://megapot.mpp.paysponge.com",
     description:
@@ -4583,6 +4659,7 @@ export const services: ServiceDef[] = [
   {
     id: "locus",
     name: "Locus",
+    owners: [{ id: 71576996, login: "wjorgensen" }],
     url: "https://paywithlocus.com",
     serviceUrl: "https://locus-task.mpp.paywithlocus.com",
     description:
@@ -4641,6 +4718,7 @@ export const services: ServiceDef[] = [
   {
     id: "alphavantage",
     name: "Alpha Vantage",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://www.alphavantage.co",
     serviceUrl: "https://alphavantage.mpp.paywithlocus.com",
     description:
@@ -4829,6 +4907,7 @@ export const services: ServiceDef[] = [
   {
     id: "apollo",
     name: "Apollo",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://www.apollo.io",
     serviceUrl: "https://apollo.mpp.paywithlocus.com",
     description:
@@ -4901,6 +4980,7 @@ export const services: ServiceDef[] = [
   {
     id: "autoexchange",
     name: "Auto.exchange",
+    owners: [{ id: 4299055, login: "j-s" }],
     url: "https://auto.exchange",
     serviceUrl: "https://api.auto.exchange",
     description:
@@ -4953,6 +5033,7 @@ export const services: ServiceDef[] = [
   {
     id: "billboard",
     name: "Billboard",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://x.com/MPPBillboard",
     serviceUrl: "https://billboard.mpp.paywithlocus.com",
     description:
@@ -4988,6 +5069,7 @@ export const services: ServiceDef[] = [
   {
     id: "brave",
     name: "Brave Search",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://brave.com/search",
     serviceUrl: "https://brave.mpp.paywithlocus.com",
     description:
@@ -5241,6 +5323,7 @@ export const services: ServiceDef[] = [
   {
     id: "coingecko",
     name: "CoinGecko",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://www.coingecko.com",
     serviceUrl: "https://coingecko.mpp.paywithlocus.com",
     description:
@@ -5356,6 +5439,7 @@ export const services: ServiceDef[] = [
   {
     id: "deepgram",
     name: "Deepgram",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://deepgram.com",
     serviceUrl: "https://deepgram.mpp.paywithlocus.com",
     description:
@@ -5406,6 +5490,7 @@ export const services: ServiceDef[] = [
   {
     id: "deepl",
     name: "DeepL",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://www.deepl.com",
     serviceUrl: "https://deepl.mpp.paywithlocus.com",
     description:
@@ -5449,6 +5534,7 @@ export const services: ServiceDef[] = [
   {
     id: "deepseek",
     name: "DeepSeek",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://deepseek.com",
     serviceUrl: "https://deepseek.mpp.paywithlocus.com",
     description:
@@ -5570,6 +5656,7 @@ export const services: ServiceDef[] = [
   {
     id: "diffbot-kg",
     name: "Diffbot KG",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://www.diffbot.com",
     serviceUrl: "https://diffbot-kg.mpp.paywithlocus.com",
     description:
@@ -5606,6 +5693,7 @@ export const services: ServiceDef[] = [
   {
     id: "diffbot-nl",
     name: "Diffbot NL",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://www.diffbot.com",
     serviceUrl: "https://diffbot-nl.mpp.paywithlocus.com",
     description:
@@ -5711,6 +5799,7 @@ export const services: ServiceDef[] = [
   {
     id: "grok",
     name: "Grok",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://x.ai",
     serviceUrl: "https://grok.mpp.paywithlocus.com",
     description:
@@ -5777,6 +5866,7 @@ export const services: ServiceDef[] = [
   {
     id: "groq",
     name: "Groq",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://groq.com",
     serviceUrl: "https://groq.mpp.paywithlocus.com",
     description:
@@ -5887,6 +5977,7 @@ export const services: ServiceDef[] = [
   {
     id: "ipinfo",
     name: "IPinfo",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://ipinfo.io",
     serviceUrl: "https://ipinfo.mpp.paywithlocus.com",
     description:
@@ -6088,6 +6179,7 @@ export const services: ServiceDef[] = [
   {
     id: "mistral",
     name: "Mistral AI",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://mistral.ai",
     serviceUrl: "https://mistral.mpp.paywithlocus.com",
     description:
@@ -6387,6 +6479,7 @@ export const services: ServiceDef[] = [
   {
     id: "screenshotone",
     name: "ScreenshotOne",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://screenshotone.com",
     serviceUrl: "https://screenshotone.mpp.paywithlocus.com",
     description:
@@ -6625,6 +6718,7 @@ export const services: ServiceDef[] = [
   {
     id: "tako",
     name: "Tako",
+    owners: [{ id: 7033685, login: "robertabbott" }],
     url: "https://tako.com",
     serviceUrl: "https://tako.com",
     description:
@@ -6712,6 +6806,7 @@ export const services: ServiceDef[] = [
   {
     id: "tavily",
     name: "Tavily",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://tavily.com",
     serviceUrl: "https://tavily.mpp.paywithlocus.com",
     description:
@@ -6757,10 +6852,115 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Telnyx ────────────────────────────────────────────────────────────
+  {
+    id: "telnyx-ai-audio",
+    name: "Telnyx",
+    owners: [{ id: 211950534, login: "aisling404" }],
+    url: "https://telnyx.com",
+    serviceUrl: "https://x402.telnyx.com",
+    description:
+      "Pay-per-request Telnyx AI and audio with no account or API key: OpenAI-compatible chat completions on open models (Kimi, GLM, DeepSeek, Qwen, Llama, gpt-oss, MiniMax, Gemma), text-to-speech and speech-to-text. One charge per request at Telnyx list rates, no markup.",
+    icon: "https://telnyx.com/favicon.ico",
+    categories: ["ai", "media"],
+    integration: "first-party",
+    tags: [
+      "llm",
+      "inference",
+      "chat",
+      "openai-compatible",
+      "open-models",
+      "text-to-speech",
+      "speech-to-text",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://x402.telnyx.com",
+      apiReference: "https://x402.telnyx.com/openapi.json",
+    },
+    provider: { name: "Telnyx", url: "https://telnyx.com" },
+    realm: "x402.telnyx.com",
+    intent: "charge",
+    // Every paid route offers Tempo charge in USDC.e or OUSD, and MPP charge
+    // in USDC on Base (method evm), at the same request-sized price.
+    payments: [
+      TEMPO_PAYMENT,
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      { method: "evm", currency: usdc(8453).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            max_tokens: 64,
+            messages: [{ content: "Say hello.", role: "user" }],
+            model: "meta-llama/Llama-3.3-70B-Instruct",
+          },
+        },
+        route: "POST /v1/chat/completions",
+        desc: "Chat completions (OpenAI-compatible); the model field selects one of the open models listed by GET /v1/models",
+        dynamic: true,
+        amountHint:
+          "$0.002 to $0.152 per call, quoted from the model, input and max_tokens",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+      {
+        healthCheck: {
+          path: "/v1/chat/completions/_t/llama-3.3-70b",
+          body: {
+            max_tokens: 64,
+            messages: [{ content: "Say hello.", role: "user" }],
+            model: "meta-llama/Llama-3.3-70B-Instruct",
+          },
+        },
+        route: "POST /v1/chat/completions/_t/:tier",
+        desc: "Chat completions on one model per path (tier paths listed by GET /v1/models)",
+        dynamic: true,
+        amountHint:
+          "$0.002 to $0.152 per call, quoted from the model, input and max_tokens",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+      {
+        healthCheck: {
+          body: {
+            input: "Hello from the Telnyx x402 gateway.",
+            model: "tts-1",
+            voice: "alloy",
+          },
+        },
+        route: "POST /v1/audio/speech",
+        desc: "Text-to-speech (OpenAI-compatible), up to 3,000 characters, returns mp3",
+        amount: "18000",
+        unitType: "request",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+      {
+        // Multipart upload: a JSON probe is not a valid request.
+        healthCheck: false,
+        route: "POST /v1/audio/transcriptions",
+        desc: "Speech-to-text (OpenAI-compatible, Whisper large-v3-turbo), wav or mp3 up to 5 minutes",
+        amount: "15000",
+        unitType: "request",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+      {
+        route: "GET /v1/models",
+        desc: "List the models with their prices, limits and tier paths, free",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+      {
+        route: "GET /v1/audio/voices",
+        desc: "List the text-to-speech voices, free",
+        docs: "https://x402.telnyx.com/openapi.json",
+      },
+    ],
+  },
+
   // ── Wolfram|Alpha ────────────────────────────────────────────────────
   {
     id: "wolframalpha",
     name: "Wolfram|Alpha",
+    owners: [{ id: 92142700, login: "cdermott7" }],
     url: "https://www.wolframalpha.com",
     serviceUrl: "https://wolframalpha.mpp.paywithlocus.com",
     description:
@@ -6838,6 +7038,7 @@ export const services: ServiceDef[] = [
   {
     id: "papercut",
     name: "Papercut",
+    owners: [{ id: 4237189, login: "rahuldotiyer" }],
     url: "https://papercut.lol",
     serviceUrl: "https://papercut.lol",
     description:
@@ -6871,6 +7072,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-fantastic-jobs",
     name: "Fantastic Jobs",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://data.fantastic.jobs",
     serviceUrl: "https://mpp.orthogonal.com/fantastic-jobs",
     description:
@@ -6903,6 +7105,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-sixtyfour",
     name: "Sixtyfour API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.sixtyfour.ai",
     serviceUrl: "https://mpp.orthogonal.com/sixtyfour",
     description:
@@ -6946,6 +7149,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-fiber",
     name: "Fiber AI API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.fiber.ai",
     serviceUrl: "https://mpp.orthogonal.com/fiber",
     description:
@@ -7431,6 +7635,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-openmart",
     name: "Openmart",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.openmart.ai",
     serviceUrl: "https://mpp.orthogonal.com/openmart",
     description:
@@ -7476,6 +7681,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-edges",
     name: "Edges",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.edges.run/v1",
     serviceUrl: "https://mpp.orthogonal.com/edges",
     description:
@@ -7753,6 +7959,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-captaindata",
     name: "CaptainData",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.captaindata.com/v1",
     serviceUrl: "https://mpp.orthogonal.com/captaindata",
     description:
@@ -7818,6 +8025,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-baseten",
     name: "Baseten Model APIs",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://inference.baseten.co",
     serviceUrl: "https://mpp.orthogonal.com/baseten",
     description:
@@ -7846,6 +8054,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-seltz",
     name: "Seltz",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.seltz.ai",
     serviceUrl: "https://mpp.orthogonal.com/seltz",
     description:
@@ -7875,6 +8084,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-scrapegraphai",
     name: "ScrapeGraphAI",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://v2-api.scrapegraphai.com",
     serviceUrl: "https://mpp.orthogonal.com/scrapegraphai",
     description:
@@ -7923,6 +8133,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-openfunnel",
     name: "OpenFunnel",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.openfunnel.dev",
     serviceUrl: "https://mpp.orthogonal.com/openfunnel",
     description:
@@ -7989,6 +8200,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-contactout",
     name: "ContactOut",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.contactout.com",
     serviceUrl: "https://mpp.orthogonal.com/contactout",
     description:
@@ -8041,6 +8253,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-tavily",
     name: "Tavily API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.tavily.com",
     serviceUrl: "https://mpp.orthogonal.com/tavily",
     description:
@@ -8090,6 +8303,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-serper-scrape",
     name: "Serper Scrape",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://scrape.serper.dev",
     serviceUrl: "https://mpp.orthogonal.com/serper-scrape",
     description:
@@ -8116,6 +8330,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-peopledatalabs",
     name: "People Data Labs",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.peopledatalabs.com",
     serviceUrl: "https://mpp.orthogonal.com/peopledatalabs",
     description:
@@ -8173,6 +8388,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-olostep",
     name: "Olostep API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.olostep.com",
     serviceUrl: "https://mpp.orthogonal.com/olostep",
     description:
@@ -8221,6 +8437,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-riveter",
     name: "Riveter API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.riveterhq.com",
     serviceUrl: "https://mpp.orthogonal.com/riveter",
     description:
@@ -8251,6 +8468,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-happenstance",
     name: "Happenstance",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.happenstance.ai",
     serviceUrl: "https://mpp.orthogonal.com/happenstance",
     description:
@@ -8277,6 +8495,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-apollo",
     name: "Apollo API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.apollo.io",
     serviceUrl: "https://mpp.orthogonal.com/apollo",
     description:
@@ -8346,6 +8565,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-context-dev",
     name: "Context.dev",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.context.dev/v1",
     serviceUrl: "https://mpp.orthogonal.com/context-dev",
     description:
@@ -8502,6 +8722,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-precip",
     name: "Precip AI - Hyperlocal Weather Data API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.precip.ai",
     serviceUrl: "https://mpp.orthogonal.com/precip",
     description:
@@ -8608,6 +8829,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-nyne",
     name: "Nyne.ai",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.nyne.ai",
     serviceUrl: "https://mpp.orthogonal.com/nyne",
     description:
@@ -8711,6 +8933,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-company-enrich",
     name: "Company Enrich",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.companyenrich.com",
     serviceUrl: "https://mpp.orthogonal.com/company-enrich",
     description:
@@ -8808,6 +9031,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-fundable",
     name: "Fundable",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://tryfundable.ai/api/v1",
     serviceUrl: "https://mpp.orthogonal.com/fundable",
     description:
@@ -8889,6 +9113,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-didit",
     name: "Didit API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://verification.didit.me",
     serviceUrl: "https://mpp.orthogonal.com/didit",
     description:
@@ -8933,6 +9158,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-influencers-club",
     name: "Influencers Club",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api-dashboard.influencers.club",
     serviceUrl: "https://mpp.orthogonal.com/influencers-club",
     description:
@@ -9010,6 +9236,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-bytemine",
     name: "Bytemine",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://bvjmtgaxijpyasjtaqiv.supabase.co/functions/v1/api-gateway",
     serviceUrl: "https://mpp.orthogonal.com/bytemine",
     description:
@@ -9164,6 +9391,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-brand-dev",
     name: "Brand.dev API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.brand.dev",
     serviceUrl: "https://mpp.orthogonal.com/brand-dev",
     description:
@@ -9263,6 +9491,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-notte",
     name: "Notte",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.notte.cc",
     serviceUrl: "https://mpp.orthogonal.com/notte",
     description:
@@ -9335,6 +9564,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-coresignal",
     name: "Coresignal",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.coresignal.com/cdapi",
     serviceUrl: "https://mpp.orthogonal.com/coresignal",
     description:
@@ -9482,6 +9712,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-linkup",
     name: "Linkup API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.linkup.so/v1",
     serviceUrl: "https://mpp.orthogonal.com/linkup",
     description:
@@ -9524,6 +9755,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-scrapecreators",
     name: "Scrape Creators",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.scrapecreators.com",
     serviceUrl: "https://mpp.orthogonal.com/scrapecreators",
     description:
@@ -10189,6 +10421,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-tako",
     name: "Tako via Orthogonal",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://trytako.com/api",
     serviceUrl: "https://mpp.orthogonal.com/tako",
     description:
@@ -10245,6 +10478,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-andi",
     name: "Andi Search API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://search-api.andisearch.com/api",
     serviceUrl: "https://mpp.orthogonal.com/andi",
     description: "AI Search for the Next Generation",
@@ -10274,6 +10508,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-voygr",
     name: "Voygr",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://dev.voygr.tech",
     serviceUrl: "https://mpp.orthogonal.com/voygr",
     description:
@@ -10300,6 +10535,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-ocean-io",
     name: "Ocean.io",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.ocean.io",
     serviceUrl: "https://mpp.orthogonal.com/ocean-io",
     description:
@@ -10353,6 +10589,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-tomba",
     name: "Tomba API",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.tomba.io",
     serviceUrl: "https://mpp.orthogonal.com/tomba",
     description: "Email finding and verification API",
@@ -10492,6 +10729,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-crustdata",
     name: "Crustdata",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.crustdata.com",
     serviceUrl: "https://mpp.orthogonal.com/crustdata",
     description:
@@ -10538,6 +10776,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-agentmail",
     name: "AgentMail via Orthogonal",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.agentmail.to",
     serviceUrl: "https://mpp.orthogonal.com/agentmail",
     description:
@@ -10594,6 +10833,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-predictleads",
     name: "PredictLeads",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://predictleads.com/api",
     serviceUrl: "https://mpp.orthogonal.com/predictleads",
     description:
@@ -10753,6 +10993,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-serper",
     name: "Serper",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://google.serper.dev",
     serviceUrl: "https://mpp.orthogonal.com/serper",
     description:
@@ -10846,6 +11087,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-aviato",
     name: "Aviato",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://data.api.aviato.co",
     serviceUrl: "https://mpp.orthogonal.com/aviato",
     description:
@@ -11010,6 +11252,7 @@ export const services: ServiceDef[] = [
   {
     id: "tempvpn",
     name: "TempVPN",
+    owners: [{ id: 57886661, login: "protocolwhisper" }],
     url: "https://registry.tempvpn.xyz",
     serviceUrl: "https://registry.tempvpn.xyz",
     description:
@@ -11070,6 +11313,7 @@ export const services: ServiceDef[] = [
   {
     id: "orth-agentphone",
     name: "AgentPhone",
+    owners: [{ id: 24515185, login: "ChristianPickettCode" }],
     url: "https://api.agentphone.ai",
     serviceUrl: "https://mpp.orthogonal.com/agentphone",
     description:
@@ -11210,6 +11454,7 @@ export const services: ServiceDef[] = [
   {
     id: "kernel",
     name: "KERNEL",
+    owners: [{ id: 43387599, login: "masnwilliams" }],
     url: "https://www.kernel.sh",
     serviceUrl: "https://api.onkernel.com",
     description:
@@ -11241,6 +11486,7 @@ export const services: ServiceDef[] = [
   {
     id: "apify",
     name: "Apify",
+    owners: [{ id: 29043708, login: "MQ37" }],
     url: "https://apify.com",
     serviceUrl: "https://agi.apify.com",
     description:

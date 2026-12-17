@@ -142,7 +142,7 @@ Approves a payment after `maxPayment` and before funding and signing. Pass `Budg
 
 - **Type:** `ClientEventDispatcher<methods>`
 
-Advanced shared event dispatcher. `challenge.received` handlers run before `onChallenge`; the first non-empty Credential string skips `onChallenge`.
+Advanced shared event dispatcher. Returning a Credential from a `challenge.received` handler is deprecated and scheduled for removal in a later release; use `onChallenge`. Until then, a handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
 
 ### fetch (optional)
 
@@ -173,13 +173,20 @@ Array of payment methods to use for `402` responses.
 
 - **Type:** `(challenge, helpers) => Promise<string | false | undefined>`
 
-Called after a `402` Challenge is selected and before the wrapper retries the request.
+Called after a `402` Challenge is selected and before the wrapper retries the request. Return a Credential string to send it, `false` to decline payment and return the `402`, or `undefined` to pay with the default flow.
 
 ### orderChallenges (optional)
 
 - **Type:** `(challenges: readonly Challenge[]) => readonly Challenge[]`
 
 Filters or reorders supported Challenges before Credential creation.
+
+### requireHttps (optional)
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+Refuses to send a Payment Credential to a non-HTTPS, non-loopback origin.
 
 ### tokens (optional)
 

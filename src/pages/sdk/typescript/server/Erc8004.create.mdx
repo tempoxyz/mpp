@@ -26,6 +26,8 @@ const agents = Erc8004.Server.create({
 
 Use a registry deployed on the configured chain. Pass `identity: [agents.verifier]` to require a signed request before a payment Challenge. Pass `identity: { payment: agents.paymentCheck }` to accept an eligible payment itself as proof; pair with [`Erc8004.Client.prover`](/sdk/typescript/client/Erc8004.prover).
 
+The verifier accepts a root-key signature only while that key can sign for the wallet. Configurable wallets can use ERC-1271. A failed configuration lookup for a recovered EOA signature returns `unavailable`.
+
 ## Return type
 
 `Erc8004.Server.Erc8004` contains `verifier: Identity.Verifier<Erc8004.Agent>` and `paymentCheck: Identity.PaymentCheck<Erc8004.Agent>`. `Erc8004.Agent` contains `agentId: bigint`, global `id: string`, and checksummed `wallet: Address` from `getAgentWallet`.

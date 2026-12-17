@@ -1,6 +1,5 @@
 "use client";
 
-import { SpeedInsights } from "@vercel/speed-insights/react";
 import {
   useCallback,
   useEffect,
@@ -9,11 +8,15 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useConfig, useRouter } from "vocs";
 import lockupDarkRaw from "../assets/lockup-dark.svg?raw";
 import lockupLightRaw from "../assets/lockup-light.svg?raw";
 import logoDarkRaw from "../assets/logo-dark.svg?raw";
 import logoLightRaw from "../assets/logo-light.svg?raw";
+import { DocsHeader } from "../components/marketing/DocsSubheader.js";
+import { StructuredData } from "../components/StructuredData.js";
 import { type LottieAnimation, loadLottiePlayer } from "../lib/lottie.js";
+import { breadcrumbData } from "../lib/structured-data.js";
 import { injectShikiColors } from "../shiki-style-to-class.js";
 
 if (typeof window !== "undefined") {
@@ -229,10 +232,19 @@ function MobileNav() {
       </div>
       <div data-marketing-mobile-menu-links="">
         <a href="/overview" onClick={closeMenu}>
-          Docs
+          Get started
+        </a>
+        <a href="/guides" onClick={closeMenu}>
+          Guides
+        </a>
+        <a href="/protocol" onClick={closeMenu}>
+          Concepts
+        </a>
+        <a href="/payment-methods" onClick={closeMenu}>
+          Payment methods
         </a>
         <a href="/sdk" onClick={closeMenu}>
-          SDKs
+          Reference
         </a>
         <a href="/services" onClick={closeMenu}>
           Services
@@ -545,12 +557,17 @@ function LogoMenu({
   );
 }
 
+/** The site logo: the Vocs logo, or the shared header's logo on docs pages. */
+const logoSelector = "[data-v-logo], [data-docs-header] header a[href='/']";
+const logoLinkSelector =
+  "[data-v-logo] a, [data-docs-header] header a[href='/']";
+
 function LogoContextMenu() {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      const logo = (e.target as HTMLElement).closest("[data-v-logo]");
+      const logo = (e.target as HTMLElement).closest(logoSelector);
       if (!logo) return;
       e.preventDefault();
       setPos({ x: e.clientX, y: e.clientY });
@@ -597,7 +614,7 @@ function useLogoFullReload() {
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement).closest?.(
-        "[data-v-logo] a",
+        logoLinkSelector,
       ) as HTMLAnchorElement | null;
       if (!anchor) return;
       if (window.location.pathname === "/") return;
@@ -912,6 +929,9 @@ export default function Layout(
   useWebMcpTools();
 
   const ahrefsKey = import.meta.env.VITE_AHREFS_VERIFICATION;
+  const { baseUrl, sidebar } = useConfig();
+  const { path } = useRouter();
+  const breadcrumbs = breadcrumbData(sidebar, path, baseUrl);
 
   return (
     <>
@@ -941,10 +961,11 @@ export default function Layout(
         title="MPP Blog"
         type="application/rss+xml"
       />
+      {breadcrumbs && <StructuredData data={breadcrumbs} />}
+      <DocsHeader />
       <MobileNavPortal />
       <LogoContextMenu />
       {props.children}
-      <SpeedInsights route={props.path} />
     </>
   );
 }

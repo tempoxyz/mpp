@@ -1,3 +1,8 @@
+---
+description: "Add automatic payment handling to an MCP SDK client."
+imageDescription: "Connect MCP clients to paid tools"
+---
+
 import { Tab, Tabs } from 'vocs'
 
 import { SigningAccountTabs } from '../../../../components/SigningAccountTabs'
@@ -12,6 +17,8 @@ import { SigningAccountTabs } from '../../../../components/SigningAccountTabs'
 Wraps an MCP SDK client with automatic payment handling. When a tool call returns a `-32042` payment-required or `-32043` verification-failed error with Challenges, the wrapper creates a Credential and retries the call. It makes at most three payment attempts for one tool call.
 
 The wrapper retains control of approval and payment retries even when its HTTP transport uses a global mppx fetch polyfill. The polyfill doesn't pay ahead of the wrapper's approval hook.
+
+If a caller-supplied Tempo Credential already broadcast the payment, the wrapper can throw `PaymentOutcomeUnknownError` rather than pay another Challenge. Reconcile the transaction before repeating the tool call.
 
 ## Usage
 
@@ -140,11 +147,27 @@ Caps each charge in a trusted reference currency or asset atomic units.
 
 Array of payment methods to use when handling payment Challenges. The wrapper matches Challenges from the server against installed methods by name and intent.
 
-### config.onPaymentRequired (optional)
+### config.onChallenge (optional)
+
+- **Type:** `(challenge: Challenge, helpers: { createCredential: (context?) => Promise<string> }) => Promise<string | undefined | false>`
+
+Called before paying a Challenge, as on [`Mppx.create`](/sdk/typescript/client/Mppx.create). Return a Credential to send it, `undefined` to pay with the method's default Credential, or `false` to decline: nothing is paid and the call throws. A per-call `onChallenge` in `callTool`'s third argument overrides it; `null` skips the configured hook.
+
+```ts
+McpClient.wrap(client, {
+  methods: [tempo({ account })],
+  async onChallenge(challenge) {
+    if (challenge.intent !== 'charge') return false
+    return undefined
+  },
+})
+```
+
+### config.onPaymentRequired (optional, deprecated)
 
 - **Type:** `(challenge: Challenge) => boolean | Promise<boolean>`
 
-Approval hook called before signing. Return `false` to refuse payment. A per-call `onPaymentRequired` in the third argument overrides it; `null` bypasses the configured hook.
+Deprecated: use `onChallenge`, returning `false` to decline. Still works and will be removed in a later release. Return `false` to refuse payment. A per-call `onPaymentRequired` overrides it; `null` bypasses the configured hook.
 
 ### config.orderChallenges (optional)
 
@@ -157,6 +180,13 @@ Filters or sorts supported Challenges before approval and Credential creation.
 - **Type:** `AcceptPayment.Config<methods>`
 
 Client payment-method preferences used during selection.
+
+### config.requireHttps (optional)
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+Requires HTTPS for remote MCP servers and refuses unknown origins or redirects before sending a Payment Credential. Stdio, in-memory, and loopback transports remain allowed.
 
 ### config.tokens (optional)
 

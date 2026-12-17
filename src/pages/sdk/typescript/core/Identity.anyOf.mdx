@@ -36,7 +36,7 @@ export async function handler(request: Request) {
 }
 ```
 
-A plain list such as `identity: [customer, email]` requires both. See [Combine verifiers](/extensions/identity#combine-verifiers).
+A plain list such as `identity: [customer, email]` requires both. See [Combine verifiers](/extensions/identity/how-it-works#combine-verifiers).
 
 ## Behavior
 
@@ -55,7 +55,7 @@ Members' `Identity-Attestation-Required` values become one inner list of alterna
 Identity-Attestation-Required: (email;issuer="https://a.example" email;issuer="https://b.example")
 ```
 
-The client's attestation prover meets the group with the first alternative that succeeds, in listed order. If a member requires several attestations at once, the values are sent as they are, so the client asks for more than the route needs, never less. See [Use attestations](/extensions/identity#other-attestation-types).
+The client's attestation prover meets the group with the first alternative that succeeds, in listed order. If a member requires several attestations at once, the values are sent as they are, so the client asks for more than the route needs, never less. See [Use attestations](/extensions/identity/how-it-works#attestations).
 
 ## Return type
 

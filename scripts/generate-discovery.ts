@@ -1,7 +1,7 @@
 /**
  * Generates the service catalog, schemas, and llms.txt from schemas/services.ts
- * and the MPP proxy manifest snapshot (schemas/mpp-proxy.json), and publishes
- * the agent skills in skills/ under /.well-known/agent-skills/.
+ * and the MPP proxy's live discovery manifest (saved to schemas/mpp-proxy.json),
+ * and publishes the agent skills in skills/ under /.well-known/agent-skills/.
  *
  * Usage: node scripts/generate-discovery.ts
  */
@@ -27,6 +27,7 @@ import {
   services,
 } from "../schemas/services.ts";
 import {
+  fetchMppProxyManifest,
   mergeMppProxyCatalog,
   type ServicesCatalog,
   withMppProxyMetadata,
@@ -257,9 +258,28 @@ export function buildService(svc: ServiceDef): Record<string, unknown> {
   return entry;
 }
 
-/** Reads the checked-in MPP proxy manifest (refresh with `pnpm sync:mpp-proxy`). */
+/** Reads the MPP proxy manifest the last `pnpm generate:discovery` fetched. */
 export function readMppProxySnapshot(): unknown {
   return JSON.parse(readFileSync(MPP_PROXY_SNAPSHOT, "utf8"));
+}
+
+/**
+ * Fetches the MPP proxy's live manifest. Offline or during a proxy blip, falls back to the copy
+ * the last successful run saved, so a local `pnpm dev` keeps working; a fresh checkout fails.
+ */
+export async function readLiveMppProxyManifest(): Promise<unknown> {
+  try {
+    const manifest = await fetchMppProxyManifest();
+    writeJson(MPP_PROXY_SNAPSHOT, manifest);
+    return manifest;
+  } catch (error) {
+    if (!existsSync(MPP_PROXY_SNAPSHOT)) throw error;
+    console.warn(
+      `Could not fetch the MPP proxy manifest; using ${MPP_PROXY_SNAPSHOT} from the last run`,
+      error,
+    );
+    return readMppProxySnapshot();
+  }
 }
 
 function isMppProxyUrl(url: string): boolean {
@@ -280,7 +300,7 @@ export function buildCatalog(
   for (const svc of svcs) {
     if (isMppProxyUrl(svc.serviceUrl)) {
       throw new Error(
-        `Service "${svc.id}" is served by the MPP proxy: list its metadata in mppProxyServices; endpoints come from schemas/mpp-proxy.json`,
+        `Service "${svc.id}" is served by the MPP proxy: list its metadata in mppProxyServices; endpoints come from the proxy's discovery manifest`,
       );
     }
   }
@@ -294,9 +314,11 @@ export function buildCatalog(
   const ids = new Set(svcs.map((svc) => svc.id));
   const seenProxyIds = new Set<string>();
   for (const meta of proxyMetadata) {
+    // The proxy owns its service list: a service it stops serving drops out of the catalog
+    // instead of failing every build until its metadata here is removed.
     if (!manifestIds.has(meta.id)) {
-      throw new Error(
-        `mppProxyServices lists "${meta.id}", which schemas/mpp-proxy.json does not serve`,
+      console.warn(
+        `mppProxyServices lists "${meta.id}", which the MPP proxy's discovery manifest does not serve`,
       );
     }
     if (seenProxyIds.has(meta.id)) {
@@ -304,10 +326,11 @@ export function buildCatalog(
     }
     seenProxyIds.add(meta.id);
   }
+  // mergeMppProxyCatalog keeps the services.ts entry, here and in /api/services.
   for (const id of manifestIds) {
     if (ids.has(id)) {
-      throw new Error(
-        `Service ID "${id}" is used by both services.ts and the MPP proxy`,
+      console.warn(
+        `Service ID "${id}" is used by both services.ts and the MPP proxy; keeping the services.ts entry`,
       );
     }
   }
@@ -433,13 +456,13 @@ function buildLlmsTxt(allBuilt: Record<string, unknown>[]): string {
   return lines.join("\n");
 }
 
-function generate(): void {
+async function generate(): Promise<void> {
   validateServices(services);
 
   const allBuilt = buildCatalog(
     services,
     mppProxyServices,
-    readMppProxySnapshot(),
+    await readLiveMppProxyManifest(),
   );
 
   // Full registry (checked in, used by API)
@@ -491,4 +514,5 @@ function generate(): void {
   console.log(`  ${paidEps} paid, ${dynamicEps} dynamic, ${freeEps} free`);
 }
 
-generate();
+// Tests and the service health check import this module; only a direct run generates.
+if (process.argv[1] === import.meta.filename) await generate();

@@ -1,0 +1,46 @@
+name: Service PRs
+
+# Closes stale service listings and merges owners' edits to their own
+# listings. See scripts/service-prs.ts. Runs on a schedule, not
+# pull_request_target: it reads pull requests' files through the API as data
+# and never checks out or runs their code.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: service-prs
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    name: Triage service PRs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Approves fork pull requests' CI runs for owners' edits.
+      actions: write
+      contents: read
+      id-token: write
+      pull-requests: read
+    steps:
+      - name: Secure runner
+        uses: tempoxyz/gh-actions/actions/secure-runner@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup-pnpm
+      # Comments on, closes and merges pull requests through
+      # .github/sts/service-prs.sts.yaml.
+      - name: Fetch GitHub token via STS
+        id: sts
+        uses: tempoxyz/gh-actions/actions/github-sts@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
+        with:
+          policy: service-prs
+      - run: node scripts/service-prs.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          WRITE_TOKEN: ${{ steps.sts.outputs.token }}
