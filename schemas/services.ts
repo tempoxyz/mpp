@@ -11524,6 +11524,151 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Sovereign Oracle ─────────────────────────────────────────────────
+  {
+    id: "sovereign-oracle",
+    name: "Sovereign Oracle",
+    owners: [{ id: 64472529, login: "ari322" }],
+    url: "https://x402.master-painting.com",
+    serviceUrl: "https://x402.master-painting.com",
+    description:
+      "Ed25519-attested DeFi, ERC-8183 escrow evaluation, perp funding arbitrage, and x402/MPP routing oracle. Includes live cross-DEX funding arbitrage (Hyperliquid, dYdX v4, Paradex, Lighter), ERC-8183 deliverable verification, Base ERC-20 rug/LP forensics, multi-seller x402/MPP auditing, isolated Python sandbox, attested web extraction, and verifiable entropy.",
+    categories: ["blockchain", "data", "compute", "web"],
+    integration: "first-party",
+    tags: [
+      "erc-8183",
+      "evaluator",
+      "escrow",
+      "funding-arbitrage",
+      "hyperliquid",
+      "rug-forensics",
+      "base",
+      "ed25519",
+      "x402",
+      "mcp",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://x402.master-painting.com",
+      llmsTxt: "https://x402.master-painting.com/llms.txt",
+      apiReference: "https://x402.master-painting.com/openapi.json",
+    },
+    provider: {
+      name: "Sovereign Protocol Lab",
+      url: "https://x402.master-painting.com",
+    },
+    realm: "x402.master-painting.com",
+    intent: "charge",
+    payments: [
+      TEMPO_PAYMENT,
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      { method: "tempo", currency: pathusd(4217).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: {
+            min_net_apr_pct: 25,
+            min_volume_usd: 500000,
+            dex_only: true,
+            max_results: 5,
+          },
+        },
+        route: "POST /v1/alpha/funding-arbitrage",
+        desc: "Live multi-venue delta-neutral perp funding arbitrage oracle across Hyperliquid, dYdX v4, Paradex, and Lighter with exact fees, mark basis, breakeven hours, and Ed25519 receipt.",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            job_id: "health_erc8183",
+            deliverable_type: "json_payload",
+            deliverable: { status: "ok" },
+            required_keys: ["status"],
+          },
+        },
+        route: "POST /v1/erc8183/evaluate-deliverable",
+        desc: "Independent ERC-8183 and Virtuals ACP escrow deliverable evaluator verifying Python sandbox assertions, JSON schemas, live URLs, or Base token claims with Ed25519 APPROVE/REJECT receipts.",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            token_address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          },
+        },
+        route: "POST /v1/base/rug-liquidity-forensics",
+        desc: "Deep Base ERC-20 rug, honeypot, and LP-lock forensics cross-verifying Honeypot.is buy/sell simulation, GoPlus taxes/owner privileges, DexScreener depth, and Base RPC bytecode.",
+        amount: "35000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            urls: ["https://x402.master-painting.com/v1/entropy"],
+            method: "POST",
+          },
+        },
+        route: "POST /v1/x402/seller-arbitrage-audit",
+        desc: "Multi-seller x402 and MPP routing oracle benchmarking up to 5 endpoints in parallel for 402 compliance, live pricing, latency, Bazaar schema, and Sybil payTo clustering.",
+        amount: "25000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            token_address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          },
+        },
+        route: "POST /v1/base/token-verdict",
+        desc: "Base Mainnet ERC-20 risk verdict combining RPC bytecode scan and DexScreener liquidity with Ed25519 receipt.",
+        amount: "15000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: { code: "print(2 + 2)", timeout_sec: 3 },
+        },
+        route: "POST /v1/verify-code",
+        desc: "Isolated deterministic Python 3 sandbox verification returning stdout, exit code, SHA-256, and Ed25519 receipt.",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: {
+            target_url: "https://x402.master-painting.com/v1/entropy",
+            method: "POST",
+          },
+        },
+        route: "POST /v1/preflight/verify",
+        desc: "Pre-flight x402 and ERC-8004 trust firewall validating 402 compliance, pricing, and discovery metadata.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: { num_bytes: 32 },
+        },
+        route: "POST /v1/entropy",
+        desc: "Verifiable 256-bit cryptographic entropy beacon with SHA-256 hash chain and Ed25519-signed receipt.",
+        amount: "5000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: { url: "https://example.com", max_chars: 2000 },
+        },
+        route: "POST /v1/web/extract",
+        desc: "SSRF-hardened web text and metadata extractor with SHA-256 content-digest and Ed25519 receipt.",
+        amount: "3000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
