@@ -11524,6 +11524,46 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Primitive Systems ────────────────────────────────────────────────
+  {
+    id: "primitive-systems",
+    name: "Primitive Systems",
+    url: "https://primitivesystems.dev",
+    serviceUrl: "https://primitivesystems.dev",
+    description:
+      "Run bounded TypeScript background jobs outside a web request, retry failed attempts and verify private results. US business owners can approve a one-time compute refill.",
+    categories: ["compute"],
+    integration: "first-party",
+    tags: ["typescript", "nextjs", "background-jobs", "csv", "retries"],
+    docs: {
+      homepage: "https://primitivesystems.dev/docs/machine-payments",
+      llmsTxt: "https://primitivesystems.dev/llms.txt",
+      apiReference: "https://primitivesystems.dev/openapi.json",
+    },
+    provider: {
+      name: "Primitive Systems",
+      url: "https://primitivesystems.dev",
+    },
+    realm: "primitivesystems.dev",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        route: "GET /mpp/credits",
+        desc: "Check availability without a credential or read the status of an approved purchase with X-Primitive-Quote",
+        docs: "https://primitivesystems.dev/docs/machine-payments",
+      },
+      {
+        route: "POST /mpp/credits",
+        desc: "Refill 50,000 compute seconds. The owner must approve the total in Billing before an empty POST with X-Primitive-Quote returns the Stripe Challenge.",
+        dynamic: true,
+        amountHint: "$5.00 plus applicable US sales tax",
+        unitType: "refill",
+        docs: "https://primitivesystems.dev/docs/machine-payments",
+      },
+    ],
+  },
 ];
 
 export {
