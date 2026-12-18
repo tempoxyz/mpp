@@ -11524,6 +11524,234 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── RadhikaChain Console API ─────────────────────────────────────────
+  {
+    id: "radhikachain",
+    name: "RadhikaChain Console API",
+    owners: [{ id: 206802681, login: "deliciosoradha" }],
+    url: "https://radhikachain.xyz",
+    serviceUrl: "https://radhikachain.xyz",
+    description:
+      "Non-custodial AI agent intent verification, Arc EVM contract security auditing, multi-provider cost-routed LLM inference, A2A JSON-RPC skill execution, and live 5-region XDP/eBPF & Bitcoin mainnet telemetry.",
+    categories: ["blockchain", "ai", "data"],
+    integration: "first-party",
+    tags: [
+      "arc",
+      "intent-verification",
+      "evm",
+      "a2a",
+      "xdp-telemetry",
+      "bitcoin",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://radhikachain.xyz",
+      llmsTxt: "https://radhikachain.xyz/llms.txt",
+      apiReference: "https://radhikachain.xyz/openapi.json",
+    },
+    provider: {
+      name: "RadhikaChain",
+      url: "https://radhikachain.xyz",
+    },
+    realm: "radhikachain.xyz",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "GET /api/echo",
+        desc: "Echo endpoint for verifying Tempo MPP charges and receipts",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /api/telemetry/xdp/preview",
+        desc: "Free sanitized XDP/eBPF cluster telemetry and JA3 fingerprint preview",
+      },
+      {
+        route: "GET /api/telemetry/xdp",
+        desc: "Live 5-region XDP/eBPF cluster packet drop telemetry and JA3/JA3S fingerprints",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /api/telemetry/btc/preview",
+        desc: "Free Bitcoin mainnet node sync, WSS RPC discovery, and BTC/USD oracle preview",
+      },
+      {
+        route: "GET /api/telemetry/btc",
+        desc: "Live Bitcoin mainnet header, mempool snapshot, WebSocket RPC, and BTC/USD oracle",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /api/mpp/audit",
+        desc: "On-chain Safe settlement and Arc contract configuration audit snapshot",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "POST /api/mpp/audit",
+        desc: "Run an on-chain security and Safe settlement audit snapshot",
+        amount: "10000",
+        unitType: "request",
+        healthCheck: {
+          body: {},
+        },
+      },
+      {
+        route: "POST /api/mpp/intent-verify",
+        desc: "Verify and simulate an EIP-191 agent payment intent against Arc RPC",
+        amount: "10000",
+        unitType: "request",
+        healthCheck: {
+          body: { intent: { nonce: "1" } },
+        },
+      },
+      {
+        route: "POST /api/mpp/nonce-sweep",
+        desc: "Batch replay-registry status sweep across candidate intent nonces",
+        amount: "10000",
+        unitType: "request",
+        healthCheck: {
+          body: { nonces: [1] },
+        },
+      },
+      {
+        route: "POST /api/router/chat",
+        desc: "Cost-routed multi-provider agent LLM inference gateway",
+        amount: "10000",
+        unitType: "request",
+        healthCheck: {
+          body: { messages: [{ role: "user", content: "hi" }] },
+        },
+      },
+      {
+        route: "POST /api/a2a",
+        desc: "A2A v0.3 JSON-RPC paid agent skill execution gateway",
+        amount: "10000",
+        unitType: "request",
+        healthCheck: {
+          body: {
+            jsonrpc: "2.0",
+            id: 1,
+            method: "message/send",
+            params: {
+              message: {
+                role: "user",
+                parts: [{ kind: "text", text: "mpp.audit" }],
+              },
+            },
+          },
+        },
+      },
+    ],
+  },
+
+  // ── RadhikaChain Defense & Chain Data ────────────────────────────────
+  {
+    id: "radhikachain-pay",
+    name: "RadhikaChain Defense & Chain Data",
+    owners: [{ id: 206802681, login: "deliciosoradha" }],
+    url: "https://radhikachain.xyz",
+    serviceUrl: "https://pay.radhikachain.xyz",
+    description:
+      "Pay-per-call live edge XDP/eBPF attacker feeds, pending and confirmed perimeter threat intelligence, Bitcoin mainnet mempool and node telemetry, free sanitized samples, and bundled intelligence feeds.",
+    categories: ["data", "blockchain"],
+    integration: "first-party",
+    tags: ["threat-intel", "xdp-ebpf", "bitcoin", "mempool", "chain-health"],
+    status: "active",
+    docs: {
+      homepage: "https://pay.radhikachain.xyz",
+      llmsTxt: "https://pay.radhikachain.xyz/llms.txt",
+      apiReference: "https://pay.radhikachain.xyz/openapi.json",
+    },
+    provider: {
+      name: "RadhikaChain",
+      url: "https://radhikachain.xyz",
+    },
+    realm: "pay.radhikachain.xyz",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "GET /recursos/muestra/signals",
+        desc: "Free sanitized sample of live chain and defense signals",
+      },
+      {
+        route: "GET /recursos/muestra/amenazas/vivas",
+        desc: "Free sanitized sample of live XDP attacker telemetry",
+      },
+      {
+        route: "GET /recursos/muestra/xdp/live",
+        desc: "Free sanitized sample of edge XDP/eBPF packet metrics",
+      },
+      {
+        route: "GET /recursos/muestra/btc/live",
+        desc: "Free sanitized sample of live Bitcoin node telemetry",
+      },
+      {
+        route: "GET /recursos/signals",
+        desc: "Live aggregated chain, BTC oracle, and perimeter telemetry signals",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /recursos/amenazas/vivas",
+        desc: "Live XDP/eBPF attacker source IPs, ports, TCP flags, and OS fingerprints",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /recursos/attacks/pending",
+        desc: "Pending perimeter attack classifications awaiting confirmation",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /recursos/attacks/confirmed",
+        desc: "Confirmed perimeter attack events with on-chain proof hashes",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /recursos/xdp/live",
+        desc: "Live multi-region XDP/eBPF packet drop counters and JA3 fingerprints",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /recursos/btc/live",
+        desc: "Live Bitcoin mainnet block header, mempool, and node telemetry feed",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /recursos/mempool",
+        desc: "Live Bitcoin Core mempool size, fee estimates, and unconfirmed transactions",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /recursos/chain/health",
+        desc: "Radhika infrastructure and Arc RPC health status telemetry",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /recursos/paquete/defensa",
+        desc: "Bundled defense intelligence combining live threats, attacks, and XDP telemetry",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        route: "GET /recursos/paquete/mercado",
+        desc: "Bundled Bitcoin, mempool, chain health, and signal intelligence payload",
+        amount: "50000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
