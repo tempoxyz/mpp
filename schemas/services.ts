@@ -6066,6 +6066,64 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  {
+    id: "kinetik",
+    name: "KINETIK Agent Marketplace",
+    owners: [{ id: 298106301, login: "sai-parivar" }],
+    url: "https://kinetik.beauty",
+    serviceUrl: "https://kinetik-agents.netlify.app",
+    description:
+      "Repair Word DOCX files, verify Greenhouse job postings or resize carousel images without cropping. Check eligibility for free. Pilot ends January 1, 2027 at 13:30 UTC or after 10 purchases per service.",
+    categories: ["data", "media"],
+    integration: "first-party",
+    tags: [
+      "docx",
+      "word-repair",
+      "greenhouse",
+      "hiring-verification",
+      "carousel",
+      "image-resizing",
+    ],
+    status: "beta",
+    docs: {
+      apiReference: "https://kinetik-agents.netlify.app/openapi.json",
+      homepage: "https://kinetik-agents.netlify.app/skill.md",
+      llmsTxt: "https://kinetik-agents.netlify.app/llms.txt",
+    },
+    provider: { name: "KINETIK", url: "https://kinetik.beauty" },
+    realm: "kinetik-agents.netlify.app",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /v1/check",
+        desc: "Check one input for eligibility before requesting a quote",
+      },
+      {
+        route: "POST /v1/repair_word",
+        desc: "Repair one DOCX file and return the fixed document and change list",
+        amount: "1000000",
+        unitType: "request",
+      },
+      {
+        route: "POST /v1/verify_hiring_claims",
+        desc: "Verify five public Greenhouse hiring claims against dated sources",
+        amount: "500000",
+        unitType: "request",
+      },
+      {
+        route: "POST /v1/rescue_carousel",
+        desc: "Resize up to ten images without cropping and return ordered JPEG slides in a ZIP",
+        amount: "250000",
+        unitType: "request",
+      },
+      {
+        route: "POST /v1/status",
+        desc: "Check payment status or recover a delivery within seven days with the original private claim key",
+      },
+    ],
+  },
+
   // ── Mapbox ───────────────────────────────────────────────────────────
   {
     id: "mapbox",
