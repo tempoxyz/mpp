@@ -11552,10 +11552,10 @@ export const services: ServiceDef[] = [
           body: { prompt: "What is 17 + 25? Answer with the number only." },
         },
         route: "POST /v1/answers",
-        desc: "One verified answer to a prompt. Optional task_class (default, arith, string, trace). A job that runs past the wait limit returns 202 with a poll_url.",
+        desc: "One verified answer to a prompt, at market price. The 402 names an escrow (the most the job can cost at the providers' current bids); you are charged what the job actually cost and the rest is refunded to the paying address automatically. Optional task_class (default, arith, string, trace). A job that runs past the wait limit returns 202 with a poll_url.",
         dynamic: true,
         amountHint:
-          "$0.078127 per answer at current provider quotes; the 402 challenge states the price",
+          "Market price: about $0.002 when the two low-cost models agree, more when a larger model decides; the 402 escrows the worst case (about $0.024 at current bids) and refunds the rest automatically",
         unitType: "request",
       },
       {
@@ -11566,7 +11566,7 @@ export const services: ServiceDef[] = [
       {
         healthCheck: false,
         route: "GET /v1/payments/:payment_id",
-        desc: "Free. What an MPP payment bought, and any refund owed or sent",
+        desc: "Free. What an MPP payment bought, what it cost, and the refund of the rest with its transaction hash",
       },
       {
         route: "GET /v1/info",
