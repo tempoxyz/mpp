@@ -4705,6 +4705,72 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Tickerz ──────────────────────────────────────────────────────────
+  {
+    id: "tickerz",
+    name: "Tickerz",
+    owners: [{ id: 163672792, login: "skirberg" }],
+    url: "https://tickerz.com",
+    serviceUrl: "https://tickerz.com",
+    description:
+      "Measurement infrastructure for people, agents and markets. Paid reads of the Tickerz record: unusual trading score history for one asset, the whole Terminal at a past moment, every receipt with its Bitcoin proof, and the Reality Gym's forecasting questions with their answers. Every index, signed report and Terminal read is free with no key.",
+    categories: ["data", "blockchain"],
+    integration: "first-party",
+    tags: [
+      "market-data",
+      "crypto",
+      "equities",
+      "indexes",
+      "oracle",
+      "forecasting",
+      "receipts",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://tickerz.com/docs",
+      llmsTxt: "https://tickerz.com/llms.txt",
+      apiReference: "https://tickerz.com/openapi.json",
+    },
+    provider: { name: "Tickerz", url: "https://tickerz.com" },
+    realm: "tickerz.com",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "GET /api/v1/history/:symbol",
+        desc: "Full history for one asset",
+        amount: "20000",
+        unitType: "request",
+        healthCheck: { path: "/api/v1/history/BTC" },
+      },
+      {
+        route: "GET /api/v1/board/at",
+        desc: "The whole board at one moment",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /api/v1/receipts/full",
+        desc: "Every receipt with its proof",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        route: "GET /api/v1/gym",
+        desc: "The Reality Gym: forecasting questions with their answers",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        route: "GET /api/v1/pass/pro",
+        desc: "Tickerz Pro key, paid in USDC",
+        dynamic: true,
+        amountHint: "$49 for 30 days or $490 for 365 days",
+        healthCheck: false,
+      },
+    ],
+  },
+
   // =========================================================================
   // Locus — Pay-per-use API proxy (paywithlocus.com)
   //
