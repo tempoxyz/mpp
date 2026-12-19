@@ -11524,6 +11524,62 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── UK Company Check ────────────────────────────────────────────────
+  {
+    id: "uk-company-check",
+    name: "UK Company Check",
+    owners: [{ id: 350951147, login: "orchestero" }],
+    url: "https://ukcompany.orchestero.com",
+    serviceUrl: "https://ukcompany.orchestero.com",
+    description:
+      "UK company data from the official Companies House API: company profile, SIC codes, filing deadlines, officers, persons with significant control, filings, charges and factual risk flags. Plus EU VAT number checks in VIES.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: [
+      "companies-house",
+      "uk",
+      "company-data",
+      "kyb",
+      "officers",
+      "psc",
+      "vat",
+      "vies",
+      "business-verification",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://ukcompany.orchestero.com/",
+      llmsTxt: "https://ukcompany.orchestero.com/llms.txt",
+      apiReference: "https://ukcompany.orchestero.com/openapi.json",
+    },
+    provider: { name: "Orchestero", url: "https://ukcompany.orchestero.com" },
+    realm: "ukcompany.orchestero.com",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "GET /v1/company/:number",
+        desc: "Full UK company record (profile, SIC, accounts, officers, PSC, optional filings/charges, risk flags)",
+        amount: "10000",
+        unitType: "request",
+        healthCheck: { path: "/v1/company/00445790" },
+      },
+      {
+        route: "GET /v1/search",
+        desc: "Search UK companies by name (up to 20 hits)",
+        amount: "10000",
+        unitType: "request",
+        healthCheck: { path: "/v1/search?q=tesco" },
+      },
+      {
+        route: "GET /v1/vat/:vatNumber",
+        desc: "EU VAT number check in VIES (GB numbers rejected without charge)",
+        amount: "10000",
+        unitType: "request",
+        healthCheck: { path: "/v1/vat/IE6388047V" },
+      },
+    ],
+  },
 ];
 
 export {
