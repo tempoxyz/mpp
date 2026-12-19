@@ -11524,6 +11524,63 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Sipi (Sipiteno Ltd) ─────────────────────────────────────────────────
+  {
+    id: "sipiteno",
+    name: "Sipi",
+    url: "https://sipiteno.com",
+    serviceUrl: "https://sipiteno.com",
+    description:
+      "Pre-payment verdicts and pre-checks for AI agents spending money: gas sanity, trade execution and position sizing verdicts, token safety facts, and a 630-route paid x402 catalog. Pay per verdict, no signup, no API key.",
+    categories: ["data", "blockchain"],
+    integration: "third-party",
+    tags: [
+      "x402",
+      "verdicts",
+      "gas",
+      "trading",
+      "position-sizing",
+      "risk-checks",
+      "pre-payment",
+      "trading-signals",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://sipiteno.com",
+      apiReference: "https://sipiteno.com/openapi.json",
+    },
+    provider: { name: "Sipiteno Ltd", url: "https://sipiteno.com" },
+    realm: "sipiteno.com",
+    intent: "charge",
+    payments: [{ method: "evm", currency: usdc(8453).address, decimals: 6 }],
+    endpoints: [
+      {
+        route: "GET /api/x402/x402-gas-verdict",
+        desc: "Pre-trade gas verdict: sanity-checks the network gas cost an agent is about to pay before it sends a transaction",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        route: "GET /api/x402/x402-trade-verdict",
+        desc: "Trade execution verdict: liquidity depth, price impact and execution risk for a token swap in one paid check",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        route: "GET /api/x402/x402-position-sizing",
+        desc: "Position sizing verdict: budget-capped position size with funding APR and leverage checks for a trade",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        route: "GET /api/x402/rtl-fix",
+        desc: "Text repair endpoint: fixes broken right-to-left text and mojibake in scraped content",
+        amount: "2000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
