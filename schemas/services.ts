@@ -146,6 +146,36 @@ export interface ServiceDef {
 
 // prettier-ignore
 export const services: ServiceDef[] = [
+  {
+    id: "one-white-pixel",
+    name: "One White Pixel",
+    url: "https://lightyourpixel.com",
+    serviceUrl: "https://lightyourpixel.com",
+    description: "Purchase one pixel and an editable page on a shared canvas for US$2 once. Publication and public challenge enrollment are optional.",
+    icon: "https://lightyourpixel.com/icons/pixel-192.png",
+    categories: ["ai", "media", "social"],
+    integration: "first-party",
+    tags: ["pixel-art", "publishing", "thank-you", "agents"],
+    docs: {
+      homepage: "https://lightyourpixel.com",
+      llmsTxt: "https://lightyourpixel.com/llms.txt",
+      apiReference: "https://lightyourpixel.com/for-agents",
+    },
+    provider: { name: "Great Western Partners Corporation", url: "https://lightyourpixel.com/about" },
+    realm: "lightyourpixel.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /api/mpp",
+        desc: "One pixel with an editable page for the life of the site. Use GET /api/mpp for a private reference, reuse it in Idempotency-Key and verify the quote before any buyer-approved payment.",
+        amount: "200",
+        unitType: "request",
+        docs: "https://lightyourpixel.com/for-agents#direct",
+      },
+    ],
+  },
+
   // AIsa: fixed-price read-only operations from the public OpenAPI catalog.
   {
     id: "aisa",
