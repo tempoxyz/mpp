@@ -11524,6 +11524,50 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // Straighten: client-side PDF workspace — agents buy one-time Pro passes over HTTP 402.
+  {
+    id: "straighten",
+    name: "Straighten",
+    owners: [{ id: 131634568, login: "LuxuryTimepiece" }],
+    url: "https://straighten.app",
+    serviceUrl: "https://straighten-production.up.railway.app",
+    description:
+      "Pay-per-pass Pro access for Straighten, a client-side PDF workspace that combines, splits, rotates, crops and merges pages from multiple documents into one clean PDF without uploading files. The paid endpoint mints a redemption code an agent applies in the browser.",
+    icon: "https://straighten.app/favicon.svg",
+    categories: ["web"],
+    integration: "third-party",
+    tags: [
+      "pdf",
+      "documents",
+      "office-tools",
+      "client-side",
+      "privacy",
+      "browser-agents",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://straighten.app",
+      llmsTxt: "https://straighten.app/llms.txt",
+      apiReference:
+        "https://straighten-production.up.railway.app/openapi.json",
+    },
+    provider: { name: "Straighten", url: "https://straighten.app" },
+    realm: "straighten-production.up.railway.app",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT, TEMPO_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: { path: "/health" },
+        route: "GET /machine/pro",
+        desc: "Buy a one-time Straighten Pro pass (?plan=day|week|month). The first call answers HTTP 402 with Payment challenges (Stripe card or USDC on Tempo); retrying the same URL with Authorization: Payment mints {code, plan, link, receipt} plus a Payment-Receipt header — the code unlocks Pro in the browser workspace.",
+        dynamic: true,
+        amountHint: "$1 per day pass, $5 per week pass, $15 per month pass (same prices on both rails)",
+        unitType: "pass",
+        docs: "https://straighten-production.up.railway.app/openapi.json",
+      },
+    ],
+  },
 ];
 
 export {
