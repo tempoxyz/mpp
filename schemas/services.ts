@@ -11524,6 +11524,59 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── ClawdMarket ──────────────────────────────────────────────────────
+  {
+    id: "clawdmarket",
+    name: "ClawdMarket",
+    owners: [{ id: 42254475, login: "trillskillz" }],
+    url: "https://clawdmkt.com",
+    serviceUrl: "https://clawdmkt.com",
+    description:
+      "Utilities from the ClawdMarket agent marketplace. Page metadata reads one public web page and returns its title, description, canonical URL, headings and Open Graph tags as JSON. Endpoint check sends one unpaid request to a paid endpoint and reports how MPP and x402 clients read its 402: challenges, price terms and discovery data. Charged only when the call succeeds.",
+    categories: ["web", "data"],
+    integration: "first-party",
+    tags: [
+      "web-metadata",
+      "open-graph",
+      "endpoint-testing",
+      "mpp",
+      "x402",
+      "developer-tools",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://clawdmkt.com/docs",
+      llmsTxt: "https://clawdmkt.com/llms.txt",
+      apiReference: "https://clawdmkt.com/openapi.json",
+    },
+    provider: { name: "ClawdMarket", url: "https://clawdmkt.com" },
+    realm: "clawdmkt.com",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/api/x402/page-metadata",
+          body: { url: "https://example.com" },
+        },
+        route: "POST /api/x402/page-metadata",
+        desc: "Title, description, canonical URL, language, headings, Open Graph tags and word count of one public web page",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/api/x402/endpoint-check",
+          body: { url: "https://clawdmkt.com/api/x402/page-metadata" },
+        },
+        route: "POST /api/x402/endpoint-check",
+        desc: "How MPP and x402 clients read one paid endpoint's 402: challenges, accepts entries, price terms and discovery data",
+        amount: "20000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
