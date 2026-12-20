@@ -11524,6 +11524,50 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── Van Born Labs ────────────────────────────────────────────────────
+  {
+    id: "vanbornlabs",
+    name: "Van Born Labs",
+    owners: [{ id: 264476617, login: "arkaduush-code" }],
+    url: "https://vanbornlabs.com",
+    serviceUrl: "https://vanbornlabs.com",
+    description:
+      "Prepaid API credit packs ($5, $10 default, $25, $50, $100 USD) unlocking live US public-record verification (FMCSA USDOT carrier safety vetting, IRS 501(c)(3) nonprofit EIN checks, FDA drug shortage monitoring) plus 1,065+ live developer, crypto, and compliance endpoints.",
+    categories: ["data", "web"],
+    integration: "first-party",
+    tags: [
+      "public-records",
+      "fmcsa",
+      "irs",
+      "fda",
+      "verification",
+      "compliance",
+      "prepaid-credits",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://vanbornlabs.com/developers/",
+      llmsTxt: "https://vanbornlabs.com/llms.txt",
+      apiReference: "https://vanbornlabs.com/api/mpp/v1/openapi.json",
+    },
+    provider: { name: "Van Born Labs", url: "https://vanbornlabs.com" },
+    realm: "vanbornlabs.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/api/mpp/v1/credits/purchase",
+          body: { pack: "builder" },
+        },
+        route: "POST /api/mpp/v1/credits/purchase",
+        desc: "Purchase a prepaid vblc_ API credit pack ($5 starter, $10 builder default, $25 growth, $50 pro, or $100 scale) usable across 1,065+ live Van Born Labs endpoints.",
+        dynamic: true,
+        amountHint: "$5, $10 (default), $25, $50, or $100",
+        unitType: "pack",
+      },
+    ],
+  },
 ];
 
 export {
