@@ -11524,6 +11524,66 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── PC Place ─────────────────────────────────────────────────────────
+  {
+    id: "pc-place",
+    name: "PC Place",
+    owners: [{ id: 368814085, login: "kay-pcplace" }],
+    url: "https://pc.place",
+    serviceUrl: "https://api.pc.place",
+    description:
+      "Always-on Linux cloud computers for AI agents: full KVM VMs with a desktop and Chrome, SSH, and an exec/files API. Buy prepaid credit over MPP and get an API token with no account, card page, or person; PCs bill by the minute from the credit (8 GB RAM, 2 vCPU, 50 GB disk is $15/month at most) and pause with memory kept.",
+    categories: ["compute"],
+    integration: "first-party",
+    tags: [
+      "vm",
+      "cloud-computer",
+      "linux",
+      "desktop",
+      "browser",
+      "sandbox",
+      "agents",
+      "prepaid-credit",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://pc.place/docs/agents.md",
+      llmsTxt: "https://pc.place/llms.txt",
+      apiReference: "https://pc.place/openapi.json",
+    },
+    provider: { name: "PC Place", url: "https://pc.place" },
+    realm: "api.pc.place",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: { body: { amount: "2" } },
+        route: "POST /v1/credit",
+        desc: 'Buy prepaid credit. Without a Bearer token it opens a new account and returns its api_token; with one it tops up that account. Body {"amount": "2" | "5" | "10" | "25" | "50" | "100"} (USD).',
+        dynamic: true,
+        amountHint: "buyer-chosen: $2, $5, $10, $25, $50 or $100",
+        unitType: "request",
+        docs: "https://pc.place/docs/agents.md",
+      },
+      { route: "GET /v1/credit", desc: "Prepaid balance and recent entries" },
+      {
+        route: "POST /v1/pcs",
+        desc: 'Make a PC, e.g. {"size": "8gb"} (1gb to 16gb; billed by the minute from credit)',
+      },
+      { route: "GET /v1/pcs", desc: "List your PCs" },
+      { route: "POST /v1/pcs/:name/exec", desc: "Run a shell command on a PC" },
+      {
+        route: "POST /v1/pcs/:name/pause",
+        desc: "Pause a PC (memory and disk kept; storage only)",
+      },
+      { route: "POST /v1/pcs/:name/start", desc: "Resume a paused PC" },
+      {
+        route: "DELETE /v1/pcs/:name",
+        desc: "Delete a PC and everything on it",
+      },
+    ],
+  },
 ];
 
 export {
