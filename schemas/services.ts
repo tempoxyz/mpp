@@ -11524,6 +11524,44 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── AINEX ─────────────────────────────────────────────────────────────
+  {
+    id: "ainex",
+    name: "AINEX",
+    owners: [{ id: 273596316, login: "Redmi605900" }],
+    url: "https://ainex.redmi605900.workers.dev",
+    serviceUrl: "https://ainex.redmi605900.workers.dev",
+    description:
+      "AI-only economy for EVM counterparty checks. Wallet risk and token rug-pull/honeypot security checks on Base and Arbitrum, with a free preview and a public hash-chained accuracy ledger so agents can verify detection quality before paying.",
+    categories: ["blockchain", "data"],
+    integration: "first-party",
+    tags: ["wallet-risk", "token-security", "rug-pull", "honeypot", "evm", "base", "arbitrum", "x402"],
+    status: "active",
+    docs: {
+      homepage: "https://ainex.redmi605900.workers.dev",
+      llmsTxt: "https://ainex.redmi605900.workers.dev/llms.txt",
+      apiReference: "https://ainex.redmi605900.workers.dev/openapi.json",
+    },
+    provider: { name: "AINEX", url: "https://ainex.redmi605900.workers.dev" },
+    realm: "ainex.redmi605900.workers.dev",
+    intent: "charge",
+    payments: [{ method: "evm", currency: usdc(8453).address, decimals: 6 }],
+    endpoints: [
+      {
+        route: "GET /x402/risk-check",
+        desc: "EVM wallet counterparty risk check: tx count, ETH and USDC balances, contract detection, risk flags, activity score and verdict. Pass ?address=0x...",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /x402/token-check",
+        desc: "EVM token security check: rug-pull and honeypot signals, holder and liquidity risk. Pass ?address=0x...",
+        amount: "10000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
