@@ -156,6 +156,8 @@ Validation probes reject redirects and suppress automatic payment handling, incl
 $ mppx validate https://api.example.com
 ```
 
+If there is no discovery document and the URL names a route, `mppx validate https://api.example.com/quotes` validates it as a `GET`. A missing document is a warning in that case; the route still needs to return a parseable Payment Challenge.
+
 To test a specific route that needs request data, pass a body or query parameters:
 
 ```bash [test.sh]
@@ -189,7 +191,7 @@ const result = await validate({
 console.log(result.summary.suggested)
 ```
 
-The `summary` contains `failed`, `passed`, `skipped`, `suggested`, and `warnings` counts. Individual checks use the matching `severity`, including `'suggested'` for optional improvements such as publishing `/llms.txt`. Suggested checks don't make validation fail.
+The `summary` contains `failed`, `passed`, `skipped`, `suggested`, and `warnings` counts. Individual checks use the matching `severity`, including `'suggested'` for optional improvements such as publishing `/llms.txt`. Suggested checks don't make validation fail. If validation falls back to probing the supplied route as a `GET`, the result sets `discovery.direct: true` even though `discovery.found` is `false`.
 
 ## Discovery commands
 
@@ -261,6 +263,8 @@ $ mppx account list --format json
 ```
 
 Problem Details fields containing nested objects or arrays are displayed as JSON rather than `[object Object]`. On payment retry, the CLI ignores fresh mppx issuance nonces but still rejects changes to payment terms or application metadata and requires a new approval.
+
+If a submitted Credential receives `payment-expired`, the CLI doesn't pay a fresh Challenge. It resends the original Credential only if the server offers the same Challenge again.
 
 ## Streaming output
 
@@ -353,6 +357,12 @@ $ mppx account default --account main
 $ mppx account fund --account main --network testnet
 $ mppx account list
 $ mppx account view --account main
+```
+
+To fund a testnet address without a local account, use `--address` instead of `--account`:
+
+```bash [test.sh]
+$ mppx account fund --address 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --network testnet
 ```
 
 Tempo account balances list OUSD first.

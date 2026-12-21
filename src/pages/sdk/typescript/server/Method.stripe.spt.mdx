@@ -7,7 +7,9 @@ imageDescription: "Accept Stripe Shared Payment Tokens"
 
 Creates the Stripe `charge` method for one-time payments with Shared Payment Tokens (SPTs).
 
-A replayed or still-processing PaymentIntent returns an `invalid-challenge` Problem Detail. Reconcile the original payment before starting another one.
+If Stripe confirms it didn't charge, the server returns a `402` with a [`stripe.*` problem code](/sdk/typescript/core/Errors#stripechargeerror). If the outcome is unknown, the server returns `500`, not a new offer. When it includes `Retry-After`, retry the same request with the same Credential after that delay. Don't create a new payment while the first outcome is unknown; reconcile with Stripe if the server doesn't offer a retry.
+
+A resent Credential can recover a successful PaymentIntent and pay for the request once. This is payment recovery, not a guarantee that the API can replay the original response.
 
 ## Usage
 
@@ -191,6 +193,12 @@ Allowed Stripe payment method types, such as `['card', 'link']`.
 - **Type:** `string`
 
 Stripe secret API key. Provide either `client` or `secretKey`.
+
+### store (optional)
+
+- **Type:** `Store.AtomicStore`
+
+Defaults to an in-memory store for this method instance. Pass a shared atomic store so any replica can recover a pending payment. Recovery survives SDK upgrades that share the store. Records stop counting one minute after the Challenge expires. Configure store expiration for pending records that aren't retried.
 
 ## Request parameters
 

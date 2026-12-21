@@ -45,6 +45,39 @@ Use `settle` when you want to settle Credentials yourself. Custom settlers remai
 
 Use lowercase `evm.assets` and `evm.chains` for known asset and chain metadata. Uppercase aliases remain available for compatibility, but new code should use the lowercase namespaces.
 
+### Settle after the handler
+
+Set `settle: 'after-handler'` on a single HTTP EVM charge route backed by an x402 facilitator, including Stripe's Base rail. The server checks the Credential first, then settles only for a handler response below `400`. Pass the real response to `withReceipt()`: it returns a Promise, attaches the Receipt after settlement, and returns a `402` instead of the handler response if settlement fails.
+
+```ts twoslash [server.ts]
+import { Mppx, evm } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [
+    evm.charge({
+      currency: evm.assets.baseSepolia.USDC,
+      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+      x402: { facilitator: 'https://x402.org/facilitator' },
+    }),
+  ],
+})
+
+const charge = mppx.charge({
+  amount: '0.01',
+  settle: 'after-handler', // [!code hl]
+})
+
+export async function handler(request: Request) {
+  const result = await charge(request)
+  if (result.status === 402) return result.challenge
+  return await result.withReceipt(Response.json({ data: 'report' })) // [!code hl]
+}
+```
+
+Set `x402.maxTimeoutSeconds` to at least `120` (the default is `300`). The authorization must have at least `60` seconds left when accepted. Keep handler work within that window, and make side effects idempotent across server instances.
+
+Use direct HTTP handlers or the Hono or Next.js adapters. Custom settlement, Express, Elysia, `Mppx.toNodeListener`, and composed or multi-method routes don't support deferred settlement.
+
 ## Return type
 
 Returns a single `Method.Server`. Register it with `Mppx.create`, then call the configured `mppx.evm.charge` handler to process requests.
@@ -129,14 +162,16 @@ x402 compatibility options. Pass `facilitator` to verify and settle x402 exact p
 
 Non-`2xx` facilitator responses throw [`FacilitatorResponseError`](/sdk/typescript/core/Errors#facilitatorresponseerror), except valid failed verification or settlement results. Successful settlement extensions are preserved in the Receipt.
 
+Before offering x402, `mppx` checks whether the facilitator lists x402 v2 `exact` support for the selected network in `GET /supported`. If not, it logs the mismatch and keeps the other offers. An unavailable or unreadable capability response (including a five-second timeout) doesn't block an offer. Methods with custom settlement or SIWX skip the check. Capability results are shared across offers on the same facilitator. A missing network or failed check is cached for one minute.
+
 `siwx` enables x402 sign-in-with-x for wallets your application already permits to access the resource. Provide a shared atomic `store` and a `grant` callback; each proof is single-use. A valid approved proof returns a Receipt without charging; declined or missing proofs continue to the payment flow. See [`Siwx.ServerOptions`](/sdk/typescript/x402/Siwx#server-options) and the [setup guide](/guides/use-mpp-with-x402#recognize-a-wallet-before-charging).
 
 `routeBinding` controls scoped-route interoperability:
 
-- **`'required'`** (default)—Require every x402 Credential for a scoped route to include the `mppx` extension and route-bound nonce. Use this when scope, opaque values, or metadata must be cryptographically bound.
-- **`'resource'`**—Accept standard x402 Credentials by comparing the echoed resource URL and payment requirements. Credentials with the `mppx` extension retain full route-bound nonce verification.
+- **`'resource'`** (default)—Accept standard x402 Credentials, including on scoped `Proxy` routes. This compares the echoed resource URL and payment terms; these fields aren't part of the x402 authorization signature.
+- **`'required'`**—Require the `mppx` binding extension on scoped routes. Use this mode or native MPP when you need signed scope, opaque values, or metadata.
 
-Both modes verify any Challenge body digest against the request. Standard x402 Credentials can pay scoped `Proxy` routes only when you set `routeBinding: 'resource'`.
+Both modes verify a Challenge body digest and validate the binding extension when a buyer supplies it.
 
 ## Request parameters
 
@@ -157,3 +192,9 @@ Human-readable description of the payment request.
 - **Type:** `string`
 
 External correlation ID for the payment request.
+
+### settle (optional)
+
+- **Type:** `'after-handler' | 'before-handler'`
+
+Defaults to `'before-handler'`. This route option controls *when* settlement runs, not *who* settles. See [Settle after the handler](#settle-after-the-handler).

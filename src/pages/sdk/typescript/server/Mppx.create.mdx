@@ -164,8 +164,8 @@ payment.on('challenge.created', ({ challenge, request }) => {
   console.log('challenge created:', challenge.id, request.amount)
 })
 
-payment.on('payment.failed', ({ challenge, error }) => {
-  console.error('payment failed:', challenge.id, error.name)
+payment.on('payment.failed', ({ challenge, error, stage }) => {
+  console.error('payment failed:', challenge.id, error.code, stage)
 })
 
 payment.on('payment.success', ({ payer, receipt, request, requestInput }) => {
@@ -187,6 +187,10 @@ The returned object includes intent functions (for example, `charge`), `broadcas
 Payment-success hooks receive the canonical `request` included in the Challenge and an optional `requestInput`. `requestInput` contains the resolved server-side method input before request-schema output transforms, including fields intentionally omitted from the Challenge. Both values are immutable snapshots. Standalone Credential verification omits `requestInput` when you don't pass route options.
 
 The optional `payer` is the identity established by method validation. Tempo and EVM charges report the recovered payer address; other methods may omit it. Use this verified value when associating a successful payment with an account. `payment.failed` handlers receive `InternalPaymentError.cause` for unexpected server failures; the cause isn't sent to clients.
+
+The optional `stage` on `payment.failed` names the verification step, such as `simulateTempoTransaction` or `sendRawTransaction`. Treat it as a diagnostic label and use [error codes](/sdk/typescript/core/Errors#read-stable-error-codes) for branching. Use [`settlement.success` and `settlement.failed`](/extensions/payment-hooks#session-settlement-events) to observe Session settlement separately from request payment.
+
+When composing methods for a body-bearing request, native MPP Challenges are kept if the x402 offers can't share a body digest. The first x402 offer is returned in that case.
 
 ### Challenge issuance
 

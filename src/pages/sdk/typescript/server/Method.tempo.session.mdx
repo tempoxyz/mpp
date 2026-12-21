@@ -372,7 +372,7 @@ Server-owned automatic settlement cadence. Clients don't receive or control this
 
 - HTTP, SSE, and WebSocket charges remain served after transient transport/RPC failures, rate limits, receipt timeouts, or lease-claim failures. Settlement stays due.
 - Reverts and configuration errors fail the request.
-- Confirmed settlements with checkpoint failures keep the charged request successful and report through `onSessionSettlementFailure`.
+- Confirmed settlements with checkpoint failures keep the charged request successful and emit `settlement.failed`.
 - Settlement records only the submitted voucher's spend and units. Charges accepted while it is pending remain due. If a close request stops new charges, the server can run a follow-up settlement for spend that the first settlement didn't include.
 
 ### sponsorshipLimit (optional)
@@ -380,7 +380,11 @@ Server-owned automatic settlement cadence. Clients don't receive or control this
 - **Type:** `false | { perDay?: number; store?: Store.AtomicStore }`
 - **Default:** `{ perDay: 10 }` when sponsorship is enabled
 
-Count opens, top-ups, and closes that capture nothing new together for each verified payer per UTC day and chain, across all channels. Use the session's store by default or pass another atomic `store`. Set `perDay: 0` to sponsor none of these operations, or `false` to disable the limit. Over-limit opens and top-ups continue without sponsorship; an over-limit close that captures nothing new is rejected, so the payer must close on chain.
+Count opens, top-ups, and closes that capture nothing new together for each verified payer per UTC day and chain, across all channels. The allowance defaults to `10`. Use the session's store by default or pass another atomic `store`. Set `perDay: 0` to sponsor none of these operations, or `false` to disable the limit. Over-limit opens and top-ups continue without sponsorship; an over-limit close that captures nothing new is rejected, so the payer must close on chain.
+
+Import `Session` from `mppx/tempo` and use `Session.Server.SponsorshipLimit.verifiedPayer(serializedTransaction, options?)` to resolve the verified payer before checking a sponsorship quota. It returns the payer address or `null` if the payer can't be established. For a configurable account, pass its trusted on-chain `configCommitment` in `options`.
+
+For custom sponsorship, the namespace also exposes `assertParameters` and `resolve` to configure a limit, `limitFeePayer` to apply it to an open or top-up, and `reserve` and `release` for quota accounting. Pass `transactionId(serializedTransaction)` to `reserve` to count a retried transaction only once. Release a reservation only when the transaction didn't land.
 
 ### sse (optional)
 

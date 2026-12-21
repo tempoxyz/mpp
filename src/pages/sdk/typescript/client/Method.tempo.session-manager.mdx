@@ -654,6 +654,14 @@ Viem client instance. Shorthand for `getClient: () => client`.
 
 Base context for every Credential. Must match the Sessions context schema; manager-generated operation fields take precedence.
 
+Set [`credentialContext.validBefore`](/sdk/typescript/client/Method.tempo.session#credential-context) to bound when an automatic channel open can land.
+
+### currencies (optional)
+
+- **Type:** `readonly Currency[]`
+
+Allowlist of TIP-20 addresses or viem tokens. Token definitions must match the manager's `decimals`. The manager selects a matching offer rather than the first one, including on WebSocket open, voucher retry, top-up, and close. It uses the active channel's currency when reusing a channel.
+
 ### decimals (optional)
 
 - **Type:** `number`

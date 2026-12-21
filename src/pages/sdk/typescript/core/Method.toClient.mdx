@@ -91,3 +91,13 @@ Function that creates a serialized Credential string from a Challenge.
 The base payment method definition (created with `Method.from`).
 
 ### options
+
+- **Type:** `Method.toClient.Options<method, context>`
+
+Object containing the Credential creation function and optional hooks above.
+
+### rejectionReason (optional)
+
+- **Type:** `Method.RejectionReasonFn`
+
+Receives `{ challenge, context? }` and returns a short explanation or `undefined`. Use it to explain why your method doesn't accept an offer. The client includes available reasons, such as a disallowed currency or an amount over its limit, when none of the offered Challenges match.

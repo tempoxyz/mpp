@@ -395,6 +395,8 @@ const raw = await mppx.rawFetch('https://api.example.com/ws-auth') // [!code foc
 </Tab>
 </Tabs>
 
+If a submitted Credential receives `payment-expired`, automatic payment handling doesn't pay a fresh Challenge. It resends the original Credential only if the server offers the same Challenge again; otherwise it returns the response. When no configured method matches, the error lists any available [offer rejection reasons](/sdk/typescript/core/Method.toClient#rejectionreason-optional).
+
 ## Payment hooks
 
 Payment hooks are for logging, monitoring, tracing, and request-local context. Each registration returns an unsubscribe function.

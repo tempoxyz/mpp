@@ -68,7 +68,7 @@ Register server event handlers on the object returned by `Mppx.create` from `mpp
 |---|---|
 | `challenge.created` | The server issues a payment Challenge |
 | `payment.success` | The server verifies payment and creates a Receipt |
-| `payment.failed` | A submitted Credential or standalone verification fails |
+| `payment.failed` | A submitted Credential or standalone verification fails; `stage` can name the failed step |
 | `settlement.success` | A session settlement or close transaction confirms on-chain |
 | `settlement.failed` | A scheduled settlement or close transaction fails |
 | `*` | Any server payment event fires |
@@ -151,7 +151,7 @@ Register client event handlers on the object returned by `Mppx.create` from `mpp
 | `payment.failed` | Challenge parsing, Credential creation, or retry handling fails |
 | `*` | Any client payment event fires |
 
-Subscribe with `mppx.on(event, handler)`. Client events are observers: thrown errors are ignored and do not change payment handling. To decide how to pay, use the `onChallenge` option of `Mppx.create`. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release. Until then, a `challenge.received` handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
+Subscribe with `mppx.on(event, handler)`. Client events are observers: thrown errors are ignored and do not change payment handling. To decide how to pay, use the `onChallenge` option of `Mppx.create`. Returning a Credential from `challenge.received` still works but is deprecated. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release. Until then, a `challenge.received` handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
 
 ```ts twoslash [client.ts]
 import { Mppx, tempo } from 'mppx/client'

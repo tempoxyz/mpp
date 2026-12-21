@@ -86,8 +86,7 @@ Route values use the current `EndpointMap` shape:
 
 A route without a valid handler or explicit `free: true` fails closed.
 
-- For EVM methods using [x402](/sdk/typescript/server/Method.evm.charge#x402-optional), scoped routes require the `mppx` route-binding extension by default to prevent cross-route payment reuse.
-- Set [`x402.routeBinding: 'resource'`](/sdk/typescript/server/Method.evm.charge#x402-optional) only when standard x402 clients require resource URL binding.
+- Scoped EVM routes using [x402](/sdk/typescript/server/Method.evm.charge#x402-optional) accept standard x402 clients by default. Use native MPP or `x402.routeBinding: 'required'` when you need signed route metadata.
 
 ### Multiple services
 
@@ -350,9 +349,39 @@ The proxy serves an OpenAPI document and an `llms.txt` overview. Both routes inc
 
 The proxy generates both responses when `Proxy.create` runs and caches the OpenAPI response for five minutes. Other paths, including former `/discover*` routes, return `404` unless they match a configured service.
 
-Routes match decoded path segments. A trailing slash doesn't change the selected route, but the proxy keeps it when forwarding the request. Invalid encoded paths return `404`.
+Routes match decoded path segments. A trailing slash on either the request or configured pattern doesn't change the selected route, but the proxy keeps it when forwarding the request. Invalid or multiply encoded paths return `404`.
 
 The proxy returns upstream redirects rather than following them. It rewrites redirects within the upstream base URL to the proxy mount, preserves cross-origin redirect locations, and removes a same-origin location that can't be served under the mount.
+
+### Per-route discovery metadata
+
+Use an endpoint object to add metadata without changing which requests the route serves or how it charges.
+
+```ts twoslash [routes.ts]
+import type { Service } from 'mppx/proxy'
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+declare const quoteHandler: ReturnType<typeof mppx.charge>
+
+const routes: Service.EndpointMap = {
+  'GET /health': { free: true, hidden: true },
+  'GET /quotes': {
+    // [!code hl:start]
+    offers: [{ intent: 'charge', method: 'tempo' }],
+    parameters: [{ in: 'query', name: 'symbol', schema: { type: 'string' } }],
+    pay: quoteHandler,
+    // [!code hl:end]
+    summary: 'Get a quote',
+  },
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `hidden` (optional) | `boolean` | Excludes the route from `/openapi.json`. The route still serves requests. |
+| `offers` (optional) | `readonly Discovery.PaymentOffer[]` | Overrides the discovered offers for a paid route. Omit `amount` for request-dependent pricing. The handler's actual `402` Challenge remains authoritative. |
+| `parameters` (optional) | `readonly Record<string, unknown>[]` | OpenAPI parameter objects. |
 
 ## Parameters
 
@@ -509,7 +538,7 @@ Map of `"METHOD /pattern"` keys to endpoint definitions. Each value is one of:
 
 - **`IntentHandler`** — Payment required. The handler issues a `402` Challenge or verifies payment.
 - **`{ pay: IntentHandler, options: EndpointOptions }`** — Payment required with per-endpoint config overrides passed to `rewriteRequest` via `ctx`.
-- **`true`** — Free passthrough. No payment required; `rewriteRequest` is still applied.
+- **`true` or `{ free: true }`** — Free passthrough. No payment required; `rewriteRequest` is still applied. Use the object form to attach [discovery metadata](#per-route-discovery-metadata).
 
 ### title (optional)
 

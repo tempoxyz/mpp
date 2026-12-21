@@ -87,6 +87,8 @@ const result = await mcp.callTool(
 )
 ```
 
+If an already submitted Credential receives `payment-expired`, the wrapper doesn't buy a new Challenge. It reuses the original Credential only when the server offers its Challenge again.
+
 ## Return type
 
 `McpClient.wrap` returns an object that spreads the original client and overrides `callTool` with a payment-aware version.
@@ -153,13 +155,22 @@ Array of payment methods to use when handling payment Challenges. The wrapper ma
 
 Called before paying a Challenge, as on [`Mppx.create`](/sdk/typescript/client/Mppx.create). Return a Credential to send it, `undefined` to pay with the method's default Credential, or `false` to decline: nothing is paid and the call throws. A per-call `onChallenge` in `callTool`'s third argument overrides it; `null` skips the configured hook.
 
-```ts
+```ts twoslash [client.ts]
+import type { Client } from '@modelcontextprotocol/sdk/client'
+import { McpClient, tempo } from 'mppx/mcp-sdk/client'
+import type { Account } from 'viem'
+
+declare const account: Account
+declare const client: Client
+
 McpClient.wrap(client, {
-  methods: [tempo({ account })],
+  methods: [tempo.charge({ account })],
+  // [!code hl:start]
   async onChallenge(challenge) {
     if (challenge.intent !== 'charge') return false
     return undefined
   },
+  // [!code hl:end]
 })
 ```
 
