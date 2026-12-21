@@ -11524,6 +11524,38 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Fly.io ───────────────────────────────────────────────────────────
+  {
+    id: "fly-io",
+    name: "Fly.io",
+    owners: [{ id: 3254549, login: "alexleventer" }],
+    url: "https://fly.io",
+    serviceUrl: "https://fly.io",
+    description:
+      "Buy Fly.io credits to run apps, Machines, Sprites, and Managed Postgres. Requires a Fly API token.",
+    categories: ["compute"],
+    integration: "first-party",
+    tags: ["hosting", "deploy", "vms", "sandboxes", "postgres"],
+    status: "active",
+    docs: {
+      homepage: "https://docs.fly.io",
+      apiReference: "https://fly.io/api/v1/mpp/openapi.json",
+    },
+    provider: { name: "Fly.io", url: "https://fly.io" },
+    realm: "fly.io",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT, TEMPO_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: { body: { org_slug: "personal", amount: "5" } },
+        route: "POST /api/v1/mpp/credits",
+        desc: "Buy credits for a Fly.io org",
+        dynamic: true,
+        amountHint: "$5, $10, $25, $50, or $100",
+      },
+    ],
+  },
 ];
 
 export {
