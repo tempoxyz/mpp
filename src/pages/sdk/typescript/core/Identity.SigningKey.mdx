@@ -10,7 +10,7 @@ Defines the local or remote key used by TAP, Web Bot Auth, and attestation issue
 ## Usage
 
 ```ts twoslash
-import type { Signer } from 'mppx/extensions/identity'
+import type { Signer } from 'mppx/extensions/identity/http-signature'
 import * as Attestation from 'mppx/extensions/identity/attestation'
 
 declare const publicKey: CryptoKey // Ed25519, with verify usage
@@ -60,7 +60,7 @@ Sign the complete `payload`, not a digest. Return raw signature bytes: `64` byte
 - `WebBotAuth.Client.prover`: replace the private key with a pair or `Signer`, and remove `keyId`. The prover derives the RFC 7638 SHA-256 thumbprint from `publicKey`.
 - `Attestation.sign`: pass a pair or `Signer` as `options.key`. `options.keyId` remains optional and defaults to the public-key thumbprint.
 
-`SignatureAlgorithm` is `'ed25519' | 'rsa-pss-sha512'`. `Algorithms.ed25519` and `Algorithms.rsaPssSha512` export those values. `Headers.signature` is `'Signature'`; `Headers.signatureInput` is `'Signature-Input'` (all from `mppx/extensions/identity`).
+`SignatureAlgorithm` is `'ed25519' | 'ecdsa-p256-sha256' | 'ecdsa-p384-sha384' | 'rsa-pss-sha512'`. `Algorithms.ed25519`, `Algorithms.ecdsaP256Sha256`, `Algorithms.ecdsaP384Sha384`, and `Algorithms.rsaPssSha512` export those values. `Headers.signature` is `'Signature'`; `Headers.signatureInput` is `'Signature-Input'`. Import these types and constants from `mppx/extensions/identity/http-signature`; their exports from `mppx/extensions/identity` are deprecated.
 
 `SigningContext` contains `{ created: number; nonce: string }`, shared by signatures on one HTTP attempt; `created` is Unix seconds and `nonce` is random base64url. `KeyResolver` accepts `{ algorithm: SignatureAlgorithm; keyId: string; request: Request }` and returns a public `CryptoKey` or `undefined`, synchronously or asynchronously.
 

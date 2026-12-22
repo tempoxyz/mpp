@@ -23,7 +23,7 @@ Each client prover signs the initial request and every automatic MPP retry to th
 Web Bot Auth, TAP, and attestation issuers accept a local `CryptoKeyPair` or a remote [`Signer`](/sdk/typescript/core/Identity.SigningKey). A signer exposes a verification-capable public key and `sign({ payload })`; its private key stays in your KMS, HSM, or wallet service.
 
 ```ts twoslash [signer.ts]
-import type { Signer } from 'mppx/extensions/identity'
+import type { Signer } from 'mppx/extensions/identity/http-signature'
 
 declare const publicKey: CryptoKey
 declare function signWithKms(payload: Uint8Array): Promise<Uint8Array>

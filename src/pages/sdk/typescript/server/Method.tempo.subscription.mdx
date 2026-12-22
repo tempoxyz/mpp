@@ -262,7 +262,7 @@ Application-defined identifier for reconciliation.
 
 Overrides the fee-sponsor limits used for subscription activation and renewal transactions.
 
-Sponsored transactions may carry a `keyAuthorization`, so the activation transaction can install the subscription access key. `maxGas` and `maxTotalFee` bound the sponsor's cost. The default `maxGas` is `8_000_000n` with inline key authorization and `2_000_000n` otherwise.
+Sponsored transactions may carry a `keyAuthorization`, so the activation transaction can install the subscription access key. `maxGas` and `maxTotalFee` bound the sponsor's cost. The default `maxGas` is `15_000_000n` with inline key authorization and `2_000_000n` otherwise. Unless you set `maxGas`, inline key authorization also raises the default `maxTotalFee` from `50_000_000_000_000_000n` to `375_000_000_000_000_000n`.
 
 Sponsored activation and renewal transactions must have at least 15 seconds of remaining validity when signed and submitted.
 

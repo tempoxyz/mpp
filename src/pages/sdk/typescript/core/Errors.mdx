@@ -25,7 +25,7 @@ client.on('payment.failed', ({ error }) => {
 })
 ```
 
-`PaymentOutcomeUnknownError` is emitted when a paid retry returns `5xx` or throws, or when a `402` carries a `Payment-Receipt` for a charge. It can also be thrown when a broadcast or unreadable Payment Credential leaves the outcome uncertain. It retains the Challenge and serialized Credential; `transactionHash` is available for push and unsponsored Tempo charges when the final hash can be derived. A thrown retry is still thrown to the caller, with its original error available as `cause` on the event error.
+`PaymentOutcomeUnknownError` is emitted when a paid retry returns `5xx` or throws, or when a `402` carries a `Payment-Receipt` for a charge. It can also be thrown when a broadcast or unreadable Payment Credential leaves the outcome uncertain, or when the server doesn't acknowledge an automatic Tempo session open and the client would send another Credential. It retains the Challenge and serialized Credential; `transactionHash` is available for push and unsponsored Tempo charges when the final hash can be derived. A thrown retry is still thrown to the caller, with its original error available as `cause` on the event error.
 
 `CredentialReplayedError` extends `VerificationFailedError`. Replayed Credentials receive `402` with an `invalid-challenge` Problem Detail and a fresh Challenge. Stripe uses the same error when its PaymentIntent idempotency result indicates a replay or an in-progress payment. Reconcile the original attempt before paying another Challenge.
 
@@ -35,7 +35,7 @@ client.on('payment.failed', ({ error }) => {
 
 Codes are lowercase snake case. A payment problem takes its code from its Problem Details type: `verification-failed` becomes `verification_failed`, and `session/insufficient-balance` becomes `session.insufficient_balance`. Errors specific to a payment method start with its name, such as `tempo.simulation_failed` or `stripe.card_declined`.
 
-`PaymentError.toProblemDetails()` sends the code as the optional `code` extension member of the RFC 9457 response. The extension is specific to `mppx`, so other SDKs may omit it, and responses from servers before 0.23.1 don't carry it. Clients should not rely on it across SDKs: the Problem Details `type` remains the protocol-level identifier. `VerificationFailedError.reason` is available separately from the formatted message. Requests with multiple Payment Credentials return the more specific `multiple_credentials` code.
+`PaymentError.toProblemDetails()` sends the code as the optional `code` extension member of the RFC 9457 response. The extension is specific to `mppx`, so other SDKs may omit it, and responses from servers before 0.23.1 don't carry it. Don't rely on it across SDKs: the Problem Details `type` remains the protocol-level identifier. `VerificationFailedError.reason` is available separately from the formatted message. Requests with multiple Payment Credentials return the more specific `multiple_credentials` code.
 
 ```ts twoslash [server.ts]
 import { Errors } from 'mppx'

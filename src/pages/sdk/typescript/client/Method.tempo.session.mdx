@@ -110,7 +110,7 @@ For MACH channels without `autoSwap`, opens and manual top-ups check the deposit
 
 ## Automatic open retries
 
-`Fetch.from` and `Mppx.create` keep automatic opens provisional until the server accepts the response or acknowledges the open with a matching Receipt or snapshot. Rejected or unacknowledged opens retry on the next paid request. Opens sharing a payment scope and channel store are serialized.
+`Fetch.from` and `Mppx.create` keep automatic opens provisional until the server accepts the response or acknowledges the open with a matching Receipt or snapshot. Rejected or unacknowledged opens retry on the next paid request. If the server doesn't acknowledge an open and the client would send another Credential in its place—for a different Challenge, with another context, or from `onChallenge`—the client throws `PaymentOutcomeUnknownError` with the open Credential instead of signing a second open. Reconcile the channel before you retry. Opens sharing a payment scope and channel store are serialized.
 
 Direct Credential creation and `tempo.session.manager()` keep explicit lifecycle ownership.
 
