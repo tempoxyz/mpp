@@ -9,6 +9,7 @@ import {
   serviceIconUrl,
   withLogos,
 } from "../data/registry";
+import { shellQuote } from "../lib/shell-quote";
 import { AgentSetupPrompt } from "./AgentSetupPrompt";
 import { Button } from "./marketing/Button";
 import { CopyBadge } from "./marketing/CopyBadge";
@@ -184,7 +185,7 @@ export function buildTryCommands(service: Service, endpoint: Endpoint): string {
   return [
     "curl -fsSL https://tempo.xyz/install | bash",
     "tempo wallet login",
-    `tempo request \\\n    ${endpointUrl(service, endpoint)}${requestArguments}`,
+    `tempo request \\\n    ${shellQuote(endpointUrl(service, endpoint))}${requestArguments}`,
   ].join("\n");
 }
 

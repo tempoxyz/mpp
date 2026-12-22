@@ -39,3 +39,19 @@ export async function checkServices(
     ),
   );
 }
+
+/** The services in `head` that are new or differ from `base`, ignoring their owners. */
+export function changedServices(
+  base: ServiceDef[],
+  head: ServiceDef[],
+): ServiceDef[] {
+  // Owners don't change what a listing serves.
+  const content = (service: ServiceDef) =>
+    JSON.stringify({ ...service, owners: undefined });
+  const previous = new Map(
+    base.map((service) => [service.id, content(service)]),
+  );
+  return head.filter(
+    (service) => previous.get(service.id) !== content(service),
+  );
+}

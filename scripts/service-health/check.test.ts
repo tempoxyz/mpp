@@ -1,7 +1,7 @@
 import { Challenge } from "mppx";
 import { describe, expect, it, vi } from "vitest";
 import { type ServiceDef, services } from "../../schemas/services.ts";
-import { checkServices, type HealthCheck } from "./check.ts";
+import { changedServices, checkServices, type HealthCheck } from "./check.ts";
 import {
   checkMpp,
   checkUrls,
@@ -617,5 +617,30 @@ describe("pipeline harness", () => {
     await expect(checkServices([service], [broken])).rejects.toThrow(
       "Invalid configuration",
     );
+  });
+});
+
+describe("changedServices", () => {
+  const other = { ...service, id: "other" };
+
+  it("returns added and edited services", () => {
+    const edited = { ...service, serviceUrl: "https://new.example.com" };
+    const added = { ...service, id: "added" };
+    expect(changedServices([service, other], [edited, other, added])).toEqual([
+      edited,
+      added,
+    ]);
+  });
+
+  it("returns a service whose ID changed", () => {
+    const renamed = { ...service, id: "renamed" };
+    expect(changedServices([service, other], [renamed, other])).toEqual([
+      renamed,
+    ]);
+  });
+
+  it("ignores removed services and changes to owners", () => {
+    const owned = { ...service, owners: [{ id: 583231, login: "octocat" }] };
+    expect(changedServices([service, other], [owned])).toEqual([]);
   });
 });

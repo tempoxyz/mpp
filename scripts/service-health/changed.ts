@@ -4,10 +4,11 @@
  *
  * Usage: node scripts/service-health/changed.ts <base services.ts>
  */
-import { appendFileSync, readFileSync } from "node:fs";
-import { services } from "../../schemas/services.ts";
-import { diffServices } from "../service-diff.ts";
-import { checkServices } from "./check.ts";
+import { appendFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { type ServiceDef, services } from "../../schemas/services.ts";
+import { changedServices, checkServices } from "./check.ts";
 import { checkMpp, checkUrls } from "./checks.ts";
 import { renderReport } from "./report.ts";
 
@@ -16,20 +17,14 @@ if (!basePath)
   throw new Error(
     "Usage: node scripts/service-health/changed.ts <base services.ts>",
   );
-const diff = diffServices(
-  readFileSync(basePath, "utf8"),
-  readFileSync(new URL("../../schemas/services.ts", import.meta.url), "utf8"),
-  // Owners don't change what a listing serves.
-  ["owners"],
-);
-const ids = new Set([...diff.added, ...diff.changed]);
-if (ids.size === 0) {
+const base = (await import(pathToFileURL(resolve(basePath)).href)) as {
+  services: ServiceDef[];
+};
+const changed = changedServices(base.services, services);
+if (changed.length === 0) {
   console.log("No added or edited services to check.");
 } else {
-  const results = await checkServices(
-    services.filter((service) => ids.has(service.id)),
-    [checkUrls, checkMpp],
-  );
+  const results = await checkServices(changed, [checkUrls, checkMpp]);
   const runUrl = process.env.GITHUB_RUN_ID
     ? `https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
     : "Local run";

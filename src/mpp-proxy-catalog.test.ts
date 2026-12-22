@@ -65,7 +65,7 @@ describe("MPP proxy catalog", () => {
     expect(JSON.stringify(result)).not.toContain("supportsCredits");
   });
 
-  it("keeps a listed service when the proxy starts serving its ID", () => {
+  it("publishes the proxy's service when a listing uses its ID", () => {
     const result = mergeMppProxyCatalog(staticCatalog, {
       services: [
         service("openai", "OpenAI", "100"),
@@ -74,10 +74,14 @@ describe("MPP proxy catalog", () => {
     });
     const external = result.services.filter((entry) => entry.id === "external");
     expect(external).toHaveLength(1);
-    expect(external[0]?.serviceUrl).toBe("https://external.example");
+    expect(external[0]).toMatchObject({
+      name: "Proxy",
+      serviceUrl: "https://external.mpp.tempo.xyz",
+      url: "https://external.mpp.tempo.xyz",
+    });
     expect(result.services.map((entry) => entry.id)).toEqual([
-      "external",
       "openai",
+      "external",
     ]);
   });
 
