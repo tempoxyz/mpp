@@ -11556,6 +11556,45 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Ludo.ai ──────────────────────────────────────────────────────────
+  {
+    id: "ludo",
+    name: "Ludo.ai",
+    owners: [{ id: 1619310, login: "miguelduarte42" }],
+    url: "https://ludo.ai",
+    serviceUrl: "https://api.ludo.ai",
+    description:
+      "Buy Ludo.ai credits to generate game assets: sprites and spritesheet animations, images, 3D models, video, sound effects, music, and voices. Requires an API key from a Pro or Studio account.",
+    categories: ["ai", "media"],
+    integration: "first-party",
+    tags: ["game-assets", "sprites", "animation", "3d", "audio", "credits"],
+    status: "active",
+    docs: {
+      homepage: "https://ludo.ai/developers/api",
+      llmsTxt: "https://ludo.ai/llms.txt",
+      apiReference: "https://api.ludo.ai/openapi.json",
+    },
+    provider: { name: "Ludo.ai", url: "https://ludo.ai" },
+    realm: "api.ludo.ai",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        // Needs an API key: an unauthenticated probe gets 403, not 402.
+        healthCheck: false,
+        route: "POST /api/assets/topup/pay",
+        desc: "Buy credits for the Ludo.ai account the API key belongs to",
+        dynamic: true,
+        amountHint: "$7.50 – $510 for 250 to 17,000 credits, depending on plan",
+      },
+      {
+        healthCheck: false,
+        route: "GET /api/assets/topup/quote",
+        desc: "Get the price of a number of credits on the account's plan",
+      },
+    ],
+  },
 ];
 
 export {
