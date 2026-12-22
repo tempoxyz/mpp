@@ -2223,6 +2223,52 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  {
+    id: "erudio",
+    name: "Erudio Health",
+    owners: [{ id: 1017880, login: "audvin" }],
+    url: "https://www.erudio.com",
+    serviceUrl: "https://www.erudio.com",
+    description:
+      "Find and buy reports on public clinician commentary about clinical trials. Each report links findings to the original sources for Medical Affairs teams and their agents.",
+    categories: ["data", "search"],
+    integration: "first-party",
+    tags: ["clinical-trials", "medical-affairs", "oncology", "research"],
+    docs: {
+      homepage: "https://www.erudio.com/agents",
+      llmsTxt: "https://www.erudio.com/llms.txt",
+      apiReference: "https://www.erudio.com/openapi.json",
+    },
+    provider: { name: "Erudio Health Inc.", url: "https://www.erudio.com" },
+    realm: "www.erudio.com",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT, STRIPE_PAYMENT],
+    endpoints: [
+      {
+        route: "GET /catalog.json",
+        desc: "Browse reports by trial, drug or indication and check edition prices.",
+        docs: "https://www.erudio.com/agents",
+      },
+      {
+        route: "POST /api/orders",
+        desc: "Create an order with the report, product, buyer email and organization. Review the quoted price and use the returned pay_url.",
+        healthCheck: false,
+      },
+      {
+        route: "POST /api/orders/:token/pay",
+        desc: "Request payment options at the order’s pay_url, then pay once for the selected report or update plan.",
+        dynamic: true,
+        amountHint: "Quoted in USD per order. Paid report editions start at $750.",
+        healthCheck: false,
+      },
+      {
+        route: "GET /api/orders/:token",
+        desc: "Check the private status_url for order status and the license key after payment.",
+        healthCheck: false,
+      },
+    ],
+  },
+
   // ── Exa ────────────────────────────────────────────────────────────────
   {
     id: "exa",
