@@ -336,7 +336,7 @@ Override the local fee-sponsor policy used when the server co-signs Tempo charge
 
 Sponsored transactions may carry a `keyAuthorization`, so an access key can pay a sponsored charge in the transaction that installs it. `maxGas` and `maxTotalFee` bound the sponsor's cost.
 
-`mppx` resolves the remaining defaults per chain automatically. On mainnet (`4217`), the defaults are `maxFeePerGas: 100_000_000_000n`, `maxGas: 2_000_000n` (`8_000_000n` with inline `keyAuthorization`), `maxPriorityFeePerGas: 10_000_000_000n`, `maxTotalFee: 50_000_000_000_000_000n`, and `maxValidityWindowSeconds: 900`. On Moderato (`42431`), `maxPriorityFeePerGas` increases to `50_000_000_000n` and the other limits stay the same.
+`mppx` resolves the remaining defaults per chain automatically. On mainnet (`4217`), the defaults are `maxFeePerGas: 100_000_000_000n`, `maxGas: 2_000_000n` (`15_000_000n` with inline `keyAuthorization`), `maxPriorityFeePerGas: 10_000_000_000n`, `maxTotalFee: 50_000_000_000_000_000n` (`375_000_000_000_000_000n` with inline `keyAuthorization` unless you set `maxGas`), and `maxValidityWindowSeconds: 900`. On Moderato (`42431`), `maxPriorityFeePerGas` increases to `50_000_000_000n` and the other limits stay the same.
 
 The deprecated `maxInFlightReservations` and `maxInFlightTotalFee` properties still work here. Configure them with `sponsorBudget` instead.
 
@@ -428,7 +428,7 @@ Defaults to `true`. Set `false` with `waitForConfirmation: true` to skip simulat
 - **Type:** `{ maxInFlightReservations?: number; maxInFlightTotalFee?: bigint; store?: Store.AtomicStore } | false`
 - **Default:** `{}`
 
-Limits aggregate declared fee exposure for sponsored transactions. `maxInFlightReservations` defaults to `100`, and `maxInFlightTotalFee` defaults to ten times `feePayerPolicy.maxTotalFee`. Both values must be greater than zero.
+Limits aggregate declared fee exposure for sponsored transactions. `maxInFlightReservations` defaults to `100`, and `maxInFlightTotalFee` defaults to ten times the largest fee one sponsored transaction can declare under `feePayerPolicy` (`maxTotalFee`, bounded by `maxGas * maxFeePerGas`, using the inline `keyAuthorization` defaults). With the default policy, that's `3_750_000_000_000_000_000n`. Both values must be greater than zero.
 
 The `store` defaults to the charge method's `store` and must be shared by every process using the sponsor. Budget keys don't use `storeKeyPrefix`, so every tenant and process sees the sponsor-wide capacity.
 

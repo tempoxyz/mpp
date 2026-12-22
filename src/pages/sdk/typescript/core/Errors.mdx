@@ -25,13 +25,17 @@ client.on('payment.failed', ({ error }) => {
 })
 ```
 
-`PaymentOutcomeUnknownError` is emitted when a paid retry returns `5xx` or throws, or when a `402` carries a `Payment-Receipt` for a charge. It can also be thrown when a broadcast or unreadable Payment Credential leaves the outcome uncertain. It retains the Challenge and serialized Credential; `transactionHash` is available for push and unsponsored Tempo charges when the final hash can be derived. A thrown retry is still thrown to the caller, with its original error available as `cause` on the event error.
+`PaymentOutcomeUnknownError` is emitted when a paid retry returns `5xx` or throws, or when a `402` carries a `Payment-Receipt` for a charge. It can also be thrown when a broadcast or unreadable Payment Credential leaves the outcome uncertain, or when the server doesn't acknowledge an automatic Tempo session open and the client would send another Credential. It retains the Challenge and serialized Credential; `transactionHash` is available for push and unsponsored Tempo charges when the final hash can be derived. A thrown retry is still thrown to the caller, with its original error available as `cause` on the event error.
 
 `CredentialReplayedError` extends `VerificationFailedError`. Replayed Credentials receive `402` with an `invalid-challenge` Problem Detail and a fresh Challenge. Stripe uses the same error when its PaymentIntent idempotency result indicates a replay or an in-progress payment. Reconcile the original attempt before paying another Challenge.
 
 ### Read stable error codes
 
-Use `Errors.code(error)` to read the first `MppxError` code in an error or its `cause` chain. Use `Errors.find(error, ErrorClass)` to get the first matching instance, or `undefined`. Match on the code rather than the message. For HTTP clients, `PaymentError.toProblemDetails()` includes the code as an RFC 9457 extension, such as `verification_failed` or `session.insufficient_balance`. `VerificationFailedError.reason` is available separately from the formatted message. Requests with multiple Payment Credentials return the more specific `multiple_credentials` code.
+`MppxError` is the abstract base class of every error `mppx` throws with a stable `code`, including `PaymentError`. Use `Errors.code(error)` to read the first `MppxError` code in an error or its `cause` chain. Use `Errors.find(error, ErrorClass)` to get the first matching instance, or `undefined`. Match on the code rather than the message, which can change in any release.
+
+Codes are lowercase snake case. A payment problem takes its code from its Problem Details type: `verification-failed` becomes `verification_failed`, and `session/insufficient-balance` becomes `session.insufficient_balance`. Errors specific to a payment method start with its name, such as `tempo.simulation_failed` or `stripe.card_declined`.
+
+`PaymentError.toProblemDetails()` sends the code as the optional `code` extension member of the RFC 9457 response. The extension is specific to `mppx`, so other SDKs may omit it, and responses from servers before 0.23.1 don't carry it. Don't rely on it across SDKs: the Problem Details `type` remains the protocol-level identifier. `VerificationFailedError.reason` is available separately from the formatted message. Requests with multiple Payment Credentials return the more specific `multiple_credentials` code.
 
 ```ts twoslash [server.ts]
 import { Errors } from 'mppx'
@@ -46,13 +50,73 @@ export function observe(error: unknown) {
 }
 ```
 
+### Error codes
+
+| Error class | Code | HTTP status |
+| --- | --- | --- |
+| `AmountExceedsDepositError` | `session.amount_exceeds_deposit` | `402` |
+| `BadRequestError` | `bad_request` | `400` |
+| `ChannelClosedError` | `session.channel_finalized` | `410` |
+| `ChannelNotFoundError` | `session.channel_not_found` | `410` |
+| `CredentialReplayedError` | `credential_replayed` | `402` |
+| `DeltaTooSmallError` | `session.delta_too_small` | `402` |
+| `InsufficientBalanceError` | `session.insufficient_balance` | `402` |
+| `InternalPaymentError` | `internal_payment_error` | `500` |
+| `InvalidChallengeError` | `invalid_challenge` | `402` |
+| `InvalidPayloadError` | `invalid_payload` | `402` |
+| `InvalidSignatureError` | `session.invalid_signature` | `402` |
+| `MalformedCredentialError` | `malformed_credential` | `402` |
+| `MultipleCredentialsError` | `multiple_credentials` | `400` |
+| `PaymentActionRequiredError` | `payment_action_required` | `402` |
+| `PaymentExpiredError` | `payment_expired` | `402` |
+| `PaymentInsufficientError` | `payment_insufficient` | `402` |
+| `PaymentMethodUnsupportedError` | `method_unsupported` | `400` |
+| `PaymentRequiredError` | `payment_required` | `402` |
+| `SignerMismatchError` | `session.signer_mismatch` | `402` |
+| `VerificationFailedError` | `verification_failed` | `402` |
+| `PaymentOutcomeUnknownError` | `payment_outcome_unknown` | — |
+| `StripeChargeError` | `stripe.*` | `402` or `500` |
+
+Errors that aren't Problem Details have a fixed code and no HTTP status: `BroadcastOutcomeUnknownError` (`broadcast_outcome_unknown`), `ConfigurableVouchersUnsupportedError` (`tempo.configurable_vouchers_unsupported`), `FacilitatorResponseError` (`x402.facilitator_response_invalid`), `FeePayerValidationError` (`tempo.fee_payer_rejected`), `LegacyUnicodeEscapedChallengeError` (`legacy_unicode_escaped_challenge`), `OfferUnavailableError` (`offer_unavailable`), `PaymentLimitExceededError` (`payment_limit_exceeded`), `PaymentSimulationError` (`tempo.simulation_failed`), `SignerConfigChangedError` (`tempo.signer_config_changed`), `SpendingLimitExceededError` (`tempo.spending_limit_exceeded`), and `ZoneSettlementPendingError` (`tempo.zone_settlement_pending`).
+
 ### Operator errors
 
 Use `FeePayerValidationError` from `mppx/tempo` for fee-payer refusals (`tempo.fee_payer_rejected`). It exposes `reason` and `details` for server-side diagnosis. Other operator codes include `broadcast_outcome_unknown`, `legacy_unicode_escaped_challenge`, `payment_limit_exceeded`, `tempo.configurable_vouchers_unsupported`, `tempo.signer_config_changed`, `tempo.simulation_failed`, `tempo.spending_limit_exceeded`, `tempo.zone_settlement_pending`, and `x402.facilitator_response_invalid`. `OfferUnavailableError` (`offer_unavailable`) indicates a method can't offer the requested payment; composed routes can keep other methods' offers.
 
 ### StripeChargeError
 
-Read `outcome` and `code` on `Errors.StripeChargeError`. The `not_charged` outcome returns a `402` with a code such as `stripe.amount_too_small`, `stripe.card_declined`, `stripe.payment_failed`, `stripe.request_rejected`, or `stripe.token_rejected`. The `unknown` outcome has code `stripe.outcome_unknown` and is available in the server's `500` error cause chain. Stripe's original fields are available in the server-only `stripe` property, not in Problem Details. See [SPT recovery](/sdk/typescript/server/Method.stripe.spt).
+`Errors.StripeChargeError` extends `VerificationFailedError` and reports a failed Stripe charge. `outcome` says whether Stripe may have charged. Find it with `Errors.find(error, Errors.StripeChargeError)`.
+
+| Code | Outcome | Meaning |
+| --- | --- | --- |
+| `stripe.amount_too_small` | `not_charged` | The amount is below Stripe's minimum for the payment method. |
+| `stripe.card_declined` | `not_charged` | The card issuer or Stripe declined the payment method. |
+| `stripe.outcome_unknown` | `unknown` | The request may have charged: no response, a non-4xx status, or a PaymentIntent in another status, such as `processing` or `requires_capture`. |
+| `stripe.payment_failed` | `not_charged` | The PaymentIntent ended without a charge (`requires_payment_method`, `requires_confirmation`, or `canceled`). |
+| `stripe.request_rejected` | `not_charged` | Stripe refused the request for another reason, such as an invalid request, authentication, permissions, or a rate limit. |
+| `stripe.token_rejected` | `not_charged` | Stripe refused the shared payment token: unknown, expired, used, revoked, or outside its usage limits. |
+
+A `not_charged` error returns a `402` `verification-failed` problem. Its detail is a fixed message, never Stripe's message or decline code. An `unknown` error is the `cause` of the `500` `InternalPaymentError` the server returns, so the client doesn't pay again. See [SPT recovery](/sdk/typescript/server/Method.stripe.spt).
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `code` | `StripeChargeError.Code` | Why the charge failed, from the table above. |
+| `outcome` | `'not_charged' \| 'unknown'` | `not_charged` is definitive; `unknown` needs reconciling. |
+| `stripe` | `StripeChargeError.Stripe` | Stripe's fields for server logs. Never serialized. |
+
+`stripe` fields are all optional: `code`, `declineCode` (don't show it to the payer), `param`, `paymentIntent`, `replayed`, `requestId` (for Stripe support), `status` (the PaymentIntent's status), `statusCode`, and `type`.
+
+```ts twoslash [server.ts]
+import { Errors } from 'mppx'
+
+export function observe(error: unknown) {
+  // [!code hl:start]
+  const failure = Errors.find(error, Errors.StripeChargeError)
+  if (failure?.outcome === 'not_charged')
+    console.log(failure.code, failure.stripe.declineCode)
+  // [!code hl:end]
+}
+```
 
 ### HTTP 402 hints
 

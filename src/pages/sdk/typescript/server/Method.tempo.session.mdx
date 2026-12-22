@@ -215,7 +215,7 @@ A remote fee payer service sponsors client-driven open and top-up transactions, 
 
 Override the local fee-sponsor policy used for sponsored open and top-up transactions and server-driven close transactions.
 
-Sponsored transactions may carry a `keyAuthorization`, so an access key can open a sponsored Session in the transaction that installs it. `maxGas` and `maxTotalFee` bound the sponsor's cost. The default `maxGas` is `8_000_000n` with inline key authorization and `2_000_000n` otherwise.
+Sponsored transactions may carry a `keyAuthorization`, so an access key can open a sponsored Session in the transaction that installs it. `maxGas` and `maxTotalFee` bound the sponsor's cost. The default `maxGas` is `15_000_000n` with inline key authorization and `2_000_000n` otherwise. Unless you set `maxGas`, inline key authorization also raises the default `maxTotalFee` from `50_000_000_000_000_000n` to `375_000_000_000_000_000n`.
 
 Sponsorship preflight:
 

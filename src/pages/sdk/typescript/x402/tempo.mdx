@@ -54,7 +54,7 @@ Tempo API key with the `mpp:write` scope. Defaults to `TEMPO_API_KEY`.
 
 - **Type:** `boolean`
 
-Defaults to `true`. Advertises the Tempo payout binding extension in `extra.tempoSettlementBinding`. Set `false` only if you need to accept x402 clients that don't support it. This is separate from the [`evm.charge` route-binding option](/sdk/typescript/server/Method.evm.charge#x402-optional).
+Defaults to `false`, so any x402 client can pay. Set `true` to advertise `extra.tempoSettlementBinding: 'nonce-v1'`: the facilitator then refuses payments that don't sign the payout address into the authorization nonce, so only clients that support it, such as `mppx`, can pay. Without binding, a leaked payment authorization can settle to another payout address. This is separate from the [`evm.charge` route-binding option](/sdk/typescript/server/Method.evm.charge#x402-optional).
 
 ### network (optional)
 
