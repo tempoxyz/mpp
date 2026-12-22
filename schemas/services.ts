@@ -2258,7 +2258,8 @@ export const services: ServiceDef[] = [
         route: "POST /api/orders/:token/pay",
         desc: "Request payment options at the order’s pay_url, then pay once for the selected report or update plan.",
         dynamic: true,
-        amountHint: "Quoted in USD per order. Paid report editions start at $750.",
+        amountHint:
+          "Quoted in USD per order. Paid report editions start at $750.",
         healthCheck: false,
       },
       {
