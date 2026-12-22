@@ -1,9 +1,9 @@
 # mppx documentation sync bookmark
 #
-# Tracks the installed mppx package version and the last main commit reviewed.
+# Tracks the mppx version installed by the docs site and the last main commit reviewed.
 # Timestamped versions identify prerelease snapshots published from main.
 # When updating docs from mppx changes, bump this SHA to HEAD of mppx main
 # after incorporating the new features/changes into the docs site.
 
-mppx_version=0.22.18
-mppx_sha=3577fc82d5b345fbce60a39f69998d34ec47a716
+mppx_version=0.23.5
+mppx_sha=19ad5e817da164e8223f288c3cc2e49d59261095

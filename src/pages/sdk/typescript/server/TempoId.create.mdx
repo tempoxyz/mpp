@@ -18,6 +18,7 @@ declare const store: Store.AtomicStore
 
 // [!code hl:start]
 const user = TempoId.Server.create({
+  audience: 'https://api.example.com',
   chainId: 42431,
   clientId: 'app_reports',
   store,
@@ -60,11 +61,11 @@ Configuration type: `TempoId.Server.create.Config`.
 
 Application policy after verification. Defaults to accept; `false` returns `forbidden`. On a paid retry it also receives `account`.
 
-### audience (optional)
+### audience
 
 - **Type:** `string`
 
-Audience the access token must name. Defaults to the Tempo ID issuer’s origin. Additional audiences other than its `/oauth2/userinfo` endpoint are rejected.
+API-specific audience the access token must name, such as `https://api.example.com`. Configure the OAuth flow to request this value as its `resource`. The issuer origin and its userinfo endpoint aren’t valid audiences for this verifier.
 
 ### chainId (optional)
 

@@ -39,7 +39,7 @@ export const handler = mppx.charge({
 - `verifier` checks the signed-in user before a payment Challenge. `paymentCheck` also requires a Tempo payment whose `source` names an account the user granted to the app on the configured chain. Zone payments are rejected.
 - Accounts with a compliance state reported in the Tempo ID access token other than `clear` cannot pay. An absent compliance entry is accepted; use `allow: (user) => boolean` on `TempoId.Server.create` if your policy requires explicit clearance.
 - Pass a shared atomic `store` across server instances to accept each DPoP proof once. `Store.memory()` is only for a single process. Omitting `store` allows proof reuse during its validity window.
-- Restrict `clientId` to your app or apps. Without it, any app's otherwise valid token passes. Set `audience` to the audience Tempo ID issues for this API; its default is the issuer's origin.
+- Restrict `clientId` to your app or apps. Without it, any app's otherwise valid token passes. Set `audience` to the audience Tempo ID issues for this API. Request that same identifier as the OAuth `resource` when starting sign-in. The resource must be registered with or discoverable by Tempo ID.
 
 [`TempoId.Client.prover`](/sdk/typescript/client/TempoId.prover) takes live token callbacks. Connect the application-owned session interface below to your Tempo ID session:
 

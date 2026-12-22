@@ -29,6 +29,31 @@ client.on('payment.failed', ({ error }) => {
 
 `CredentialReplayedError` extends `VerificationFailedError`. Replayed Credentials receive `402` with an `invalid-challenge` Problem Detail and a fresh Challenge. Stripe uses the same error when its PaymentIntent idempotency result indicates a replay or an in-progress payment. Reconcile the original attempt before paying another Challenge.
 
+### Read stable error codes
+
+Use `Errors.code(error)` to read the first `MppxError` code in an error or its `cause` chain. Use `Errors.find(error, ErrorClass)` to get the first matching instance, or `undefined`. Match on the code rather than the message. For HTTP clients, `PaymentError.toProblemDetails()` includes the code as an RFC 9457 extension, such as `verification_failed` or `session.insufficient_balance`. `VerificationFailedError.reason` is available separately from the formatted message. Requests with multiple Payment Credentials return the more specific `multiple_credentials` code.
+
+```ts twoslash [server.ts]
+import { Errors } from 'mppx'
+import { FeePayerValidationError } from 'mppx/tempo'
+
+export function observe(error: unknown) {
+  // [!code hl:start]
+  const code = Errors.code(error)
+  const refusal = Errors.find(error, FeePayerValidationError)
+  // [!code hl:end]
+  if (refusal) console.log(code, refusal.reason)
+}
+```
+
+### Operator errors
+
+Use `FeePayerValidationError` from `mppx/tempo` for fee-payer refusals (`tempo.fee_payer_rejected`). It exposes `reason` and `details` for server-side diagnosis. Other operator codes include `broadcast_outcome_unknown`, `legacy_unicode_escaped_challenge`, `payment_limit_exceeded`, `tempo.configurable_vouchers_unsupported`, `tempo.signer_config_changed`, `tempo.simulation_failed`, `tempo.spending_limit_exceeded`, `tempo.zone_settlement_pending`, and `x402.facilitator_response_invalid`. `OfferUnavailableError` (`offer_unavailable`) indicates a method can't offer the requested payment; composed routes can keep other methods' offers.
+
+### StripeChargeError
+
+Read `outcome` and `code` on `Errors.StripeChargeError`. The `not_charged` outcome returns a `402` with a code such as `stripe.amount_too_small`, `stripe.card_declined`, `stripe.payment_failed`, `stripe.request_rejected`, or `stripe.token_rejected`. The `unknown` outcome has code `stripe.outcome_unknown` and is available in the server's `500` error cause chain. Stripe's original fields are available in the server-only `stripe` property, not in Problem Details. See [SPT recovery](/sdk/typescript/server/Method.stripe.spt).
+
 ### HTTP 402 hints
 
 The default `application/problem+json` response includes a `hint` with payment options or recovery steps. For example, a charge can list `tempo/charge: 0.01 OUSD`. Use the Challenges in `WWW-Authenticate` for payment terms, not the human-readable hint. [Inspect the response](/sdk/typescript/cli#inspect-command) without paying.

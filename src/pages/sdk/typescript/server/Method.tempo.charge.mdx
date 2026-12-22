@@ -373,6 +373,8 @@ Sponsorship preflight:
 
 Token used by a local sponsor to pay transaction fees. It must appear in `allowedFeeTokens` when that list is configured. Omit it to select the first allowed token whose balance covers gas. If no balance can be read, the default list falls back to pathUSD. Remote fee payers choose their own fee token.
 
+When resolving a fee token, `mppx` prefers a balance that covers the computed gas budget. If none does and some balances are unreadable, it prefers an unreadable balance over a known insufficient one. MACH charges use an initial estimate and can keep the largest funded balance when the final gas budget isn't known yet.
+
 ### getClient (optional)
 
 - **Type:** `(parameters: { chainId?: number }) => MaybePromise<Client>`
@@ -401,6 +403,12 @@ Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.s
 
 Runs after this Tempo charge succeeds. The hook receives the optional associated Challenge, verified `payer` address, canonical request, its Receipt, the HTTP input when available, and the resolved pre-transform `requestInput` when route options are available. Errors don't change payment handling.
 
+### prepareBroadcast (optional)
+
+- **Type:** `(serializedTransaction: Hex) => Promise<void>`
+
+Receives the final signed bytes of a transaction Credential before broadcast. Use the hook to record a payment attempt for recovery, not to broadcast the transaction yourself. It runs alongside the final simulation, and rejecting it stops broadcast. Not supported with `relay`.
+
 ### relay (optional)
 
 - **Type:** `{ apiBaseUrl?: string; apiKey: string; fetch?: typeof globalThis.fetch }`
@@ -408,6 +416,12 @@ Runs after this Tempo charge succeeds. The hook receives the optional associated
 Delegates Tempo charge Credential validation and finalization to a compatible MPP relay. `apiKey` needs the `mpp:write` scope. Defaults to `https://api.tempo.xyz`; set `apiBaseUrl` for a compatible relay, including one behind a path prefix. The relay broadcasts `pull` Credentials and verifies `push` Credential hashes without broadcasting them again.
 
 The relay consumes each Credential as one authorization. Reusing a Credential doesn't return a cached Receipt for another protected operation. Reconcile an uncertain relay outcome separately from executing the operation again.
+
+### simulateBeforeBroadcast (optional)
+
+- **Type:** `boolean`
+
+Defaults to `true`. Set `false` with `waitForConfirmation: true` to skip simulations of payer-funded transactions when you're already confident the payer can cover the charge. Sponsored transactions always simulate. A confirmed revert fails with `Errors.VerificationFailedError` and the hash in `details.revertedTransaction`. Not supported with `relay`.
 
 ### sponsorBudget (optional)
 
@@ -547,6 +561,8 @@ Route or resource scope bound into the Challenge metadata. Use this to prevent a
 - **Type:** `Array<{ amount: string; memo?: string; recipient: string }>`
 
 Split the charge across additional recipients. Each entry specifies an `amount` (in human-readable units) and a `recipient` address. The primary `recipient` receives `amount` minus the sum of all split amounts.
+
+A split transaction must match the requested transfers. If the buyer funds its own split transaction, each confirmed transfer also needs the Challenge-bound memo.
 
 | Constraint | Value |
 |---|---|

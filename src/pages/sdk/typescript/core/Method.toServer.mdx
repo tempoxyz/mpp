@@ -84,6 +84,8 @@ Implement `validate` and `broadcast` for new server methods. `mppx` runs `valida
 
 Use this split when a method calls a relay or needs to apply policy between a Credential check and payment acceptance. `verify` is the deprecated combined hook for older methods and cannot be combined with `broadcast`. It's scheduled for removal in a later release; move existing methods to `validate` and `broadcast`.
 
+The `preflight`, `respond`, and `stableBinding` hooks are internal to built-in methods. Don't use them in custom methods.
+
 ## Parameters
 
 ### method
@@ -141,12 +143,6 @@ Rebuilds a retry Challenge by calling `request` without a Credential after payme
 - **Type:** `(options: { credential?: Credential; request: request }) => request`
 
 Transform function called before Challenge creation. Use to modify or enrich request parameters.
-
-#### respond (internal)
-
-- **Type:** `Method.RespondFn<method>`
-
-Internal to `mppx`'s built-in payment methods. Don't use it in your own methods: it may change or be removed in any release without notice.
 
 #### transport (optional)
 

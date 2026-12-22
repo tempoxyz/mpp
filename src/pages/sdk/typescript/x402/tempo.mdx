@@ -16,8 +16,9 @@ import { paymentMiddleware } from '@x402/hono'
 import { tempoX402 } from 'mppx/x402/tempo'
 
 const tempo = tempoX402({
-  apiKey: process.env.TEMPO_API_KEY!,
-  payoutAddress: '0x20C0000000000000000000000000000000000001',
+  apiKey: process.env.TEMPO_API_KEY!, // Sandbox key
+  network: 'eip155:84532', // [!code hl]
+  payoutAddress: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
 })
 
 // [!code hl:start]
@@ -27,7 +28,7 @@ app.use(paymentMiddleware({
 // [!code hl:end]
 ```
 
-The helper fixes the facilitator URL to `https://api.tempo.xyz/v1/x402`, registers exact EVM settlement on Base mainnet, and authenticates `verify` and `settle` requests. It reads the facilitator's deposit address from `GET /supported`; each route adds the Tempo payout address as `extra.tempoSettlement`.
+The helper fixes the facilitator URL to `https://api.tempo.xyz/v1/x402`, registers exact EVM settlement on the selected network, and authenticates `settle`, `supported`, and `verify` requests. It reads the facilitator's deposit address from `GET /supported`; each route adds the Tempo payout address as `extra.tempoSettlement`.
 
 ## Return type
 
@@ -48,6 +49,18 @@ Call `payTo()` only after the x402 middleware initializes the resource server an
 - **Type:** `string`
 
 Tempo API key with the `mpp:write` scope. Defaults to `TEMPO_API_KEY`.
+
+### binding (optional)
+
+- **Type:** `boolean`
+
+Defaults to `true`. Advertises the Tempo payout binding extension in `extra.tempoSettlementBinding`. Set `false` only if you need to accept x402 clients that don't support it. This is separate from the [`evm.charge` route-binding option](/sdk/typescript/server/Method.evm.charge#x402-optional).
+
+### network (optional)
+
+- **Type:** `'eip155:8453' | 'eip155:84532'`
+
+Defaults to Base mainnet (`'eip155:8453'`). Use `'eip155:84532'` with a sandbox API key to accept Base Sepolia payments and receive payouts on Tempo testnet.
 
 ### payoutAddress (optional)
 
