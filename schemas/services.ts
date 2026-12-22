@@ -11565,7 +11565,7 @@ export const services: ServiceDef[] = [
     url: "https://ludo.ai",
     serviceUrl: "https://api.ludo.ai",
     description:
-      "Buy Ludo.ai credits to generate game assets: sprites and spritesheet animations, images, 3D models, video, sound effects, music, and voices. Requires an API key from a Pro or Studio account.",
+      "Buy Ludo.ai credits to generate game assets: sprites and spritesheet animations, images, 3D models, video, sound effects, music, and voices. Requires a Ludo.ai API key.",
     categories: ["ai", "media"],
     integration: "first-party",
     tags: ["game-assets", "sprites", "animation", "3d", "audio", "credits"],
@@ -11586,7 +11586,7 @@ export const services: ServiceDef[] = [
         route: "POST /api/assets/topup/pay",
         desc: "Buy credits for the Ludo.ai account the API key belongs to",
         dynamic: true,
-        amountHint: "$7.50 – $510 for 250 to 17,000 credits, depending on plan",
+        amountHint: "$7.50 – $680 for 250 to 17,000 credits, depending on plan",
       },
       {
         healthCheck: false,
