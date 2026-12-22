@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import type { Category, Endpoint, Service } from "../data/registry";
 import {
@@ -252,7 +253,7 @@ describe("buildTryCommands", () => {
     });
 
     expect(commands).toContain(
-      'https://test.mpp.dev/responses \\\n    -X POST --json \'{"input":"Hello!"}\'',
+      `'https://test.mpp.dev/responses' \\\n    -X POST --json '{"input":"Hello!"}'`,
     );
     expect(commands).toContain("curl -fsSL https://tempo.xyz/install | bash");
     expect(commands).toContain("tempo wallet login");
@@ -266,10 +267,22 @@ describe("buildTryCommands", () => {
     });
 
     expect(commands).toContain(
-      "tempo request \\\n    https://test.mpp.dev/search",
+      "tempo request \\\n    'https://test.mpp.dev/search'",
     );
     expect(commands).not.toContain("--json");
     expect(commands).not.toContain("-X GET");
+  });
+
+  it("passes the URL to the shell as one literal argument", () => {
+    const path = "/a;b$(c)&d='e'";
+    const commands = buildTryCommands(service, { method: "GET", path });
+    const argument = commands.slice(commands.indexOf("tempo request"));
+    const output = execFileSync("bash", [
+      "-c",
+      argument.replace("tempo request", "printf '%s\\n'"),
+    ]);
+
+    expect(output.toString()).toBe(`${new URL(path, service.serviceUrl)}\n`);
   });
 });
 

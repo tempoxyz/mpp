@@ -103,22 +103,25 @@ export function withMppProxyMetadata(
   };
 }
 
-/** Replaces manually copied proxy entries with the proxy's canonical discovery manifest. */
+/**
+ * Replaces manually copied proxy entries with the proxy's canonical discovery manifest. The proxy
+ * owns its service IDs: a listing elsewhere that uses one is left out.
+ */
 export function mergeMppProxyCatalog(
   catalog: ServicesCatalog,
   value: unknown,
 ): ServicesCatalog {
   const manifest = parseProxyManifest(value);
   const metadata = new Map(
-    catalog.services.map((service) => [service.id, service]),
+    catalog.services
+      .filter(isTempoProxyService)
+      .map((service) => [service.id, service]),
   );
+  const served = new Set(manifest.services.map((entry) => entry.id));
   const nonProxyServices = catalog.services.filter(
-    (service) => !isTempoProxyService(service),
+    (service) => !isTempoProxyService(service) && !served.has(service.id),
   );
-  // A reviewed listing keeps its ID if the proxy starts serving a service with the same one.
-  const listed = new Set(nonProxyServices.map((service) => service.id));
-  const proxyServices = manifest.services.flatMap((entry) => {
-    if (listed.has(entry.id)) return [];
+  const proxyServices = manifest.services.map((entry) => {
     const existing = metadata.get(entry.id);
     const serviceUrl = `https://${entry.domain}`;
     // The manifest's links win; the catalog's fill the gaps (such as llmsTxt). A malformed
@@ -164,37 +167,35 @@ export function mergeMppProxyCatalog(
         };
       });
 
-    return [
-      {
-        ...existing,
-        id: entry.id,
-        name: entry.manifest.name,
-        url: existing?.url ?? docs?.homepage ?? serviceUrl,
-        serviceUrl,
-        description: entry.manifest.description,
-        categories: entry.manifest.categories.filter(
-          (category): category is Category =>
-            CATEGORIES.has(category as Category),
-        ),
-        integration: existing?.integration ?? "third-party",
-        tags: [
-          ...new Set([...(existing?.tags ?? []), ...entry.manifest.categories]),
-        ],
-        status: existing?.status ?? "active",
-        docs,
-        methods: entry.manifest.methods,
-        realm: "mpp.tempo.xyz",
-        endpoints,
-        provider:
-          existing?.provider ??
-          ({
-            name: entry.manifest.name,
-            url: docs?.homepage ?? serviceUrl,
-          } as const),
-        // All proxy services use the shared MACH-enabled charge methods.
-        supportsMACH: true,
-      } satisfies CatalogService,
-    ];
+    return {
+      ...existing,
+      id: entry.id,
+      name: entry.manifest.name,
+      url: existing?.url ?? docs?.homepage ?? serviceUrl,
+      serviceUrl,
+      description: entry.manifest.description,
+      categories: entry.manifest.categories.filter(
+        (category): category is Category =>
+          CATEGORIES.has(category as Category),
+      ),
+      integration: existing?.integration ?? "third-party",
+      tags: [
+        ...new Set([...(existing?.tags ?? []), ...entry.manifest.categories]),
+      ],
+      status: existing?.status ?? "active",
+      docs,
+      methods: entry.manifest.methods,
+      realm: "mpp.tempo.xyz",
+      endpoints,
+      provider:
+        existing?.provider ??
+        ({
+          name: entry.manifest.name,
+          url: docs?.homepage ?? serviceUrl,
+        } as const),
+      // All proxy services use the shared MACH-enabled charge methods.
+      supportsMACH: true,
+    } satisfies CatalogService;
   });
 
   return { ...catalog, services: [...nonProxyServices, ...proxyServices] };

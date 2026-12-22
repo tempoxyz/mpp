@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Category, Endpoint, Service } from "../data/registry";
 import { fetchServices, serviceIconUrl } from "../data/registry";
+import { shellQuote } from "../lib/shell-quote";
 import { PINNED_IDS } from "./ServicesPage";
 
 const CATEGORY_LABELS: Record<Category, string> = {
@@ -935,7 +936,7 @@ function ServiceDetailModal({
     ? [
         "curl -fsSL https://tempo.xyz/install | bash",
         "tempo wallet login",
-        `tempo request ${walletPrefix}--dry-run ${baseUrl}${cliPath}${isNonGet ? ` -X ${selectedEndpoint.method} --json ${exampleJson}` : ""}`,
+        `tempo request ${walletPrefix}--dry-run ${shellQuote(baseUrl + cliPath)}${isNonGet ? ` -X ${selectedEndpoint.method} --json ${exampleJson}` : ""}`,
       ].join(" && ")
     : null;
 

@@ -124,8 +124,7 @@ jobs:
       - run: pnpm playground:check
 
   # Probes the services a pull request adds or edits. Not part of CI Gate, so a
-  # provider outage doesn't block other changes; the owner fast lane
-  # (scripts/service-prs.ts) requires it.
+  # provider outage doesn't block other changes.
   service-checks:
     name: Service checks
     if: github.event_name == 'pull_request'
@@ -141,13 +140,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: $/.github/actions/setup-pnpm
+      # Beside the current registry, so its imports resolve.
       - name: Read the base registry
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git fetch --depth=1 origin "$BASE_SHA"
-          git show "$BASE_SHA:schemas/services.ts" > "$RUNNER_TEMP/base-services.ts"
-      - run: node --use-system-ca scripts/service-health/changed.ts "$RUNNER_TEMP/base-services.ts"
+          git show "$BASE_SHA:schemas/services.ts" > schemas/services.base.ts
+      - run: node --use-system-ca scripts/service-health/changed.ts schemas/services.base.ts
 
   build:
     name: Build

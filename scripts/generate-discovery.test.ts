@@ -483,11 +483,11 @@ describe("buildCatalog", () => {
     expect(built).toHaveLength(snapshot.services.length);
   });
 
-  it("keeps the services.ts entry when the proxy starts using its ID", () => {
+  it("publishes the proxy service when services.ts uses its ID", () => {
     const built = buildCatalog([{ ...services[0]!, id: "rpc" }], [], snapshot);
     const rpc = built.filter((service) => service.id === "rpc");
     expect(rpc).toHaveLength(1);
-    expect(rpc[0]?.serviceUrl).toBe(services[0]!.serviceUrl);
+    expect(rpc[0]?.serviceUrl).toBe(`https://rpc.${MPP_REALM}`);
     expect(built).toHaveLength(snapshot.services.length);
   });
 });

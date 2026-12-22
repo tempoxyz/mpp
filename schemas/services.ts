@@ -113,11 +113,9 @@ export interface ServiceDef {
   id: string;
   name: string;
   /**
-   * GitHub accounts that maintain this listing. A pull request whose author is
-   * an owner of every entry it edits or removes merges once its checks pass
-   * (`scripts/service-prs.ts`). Ownership is matched on the account's
-   * numeric `id` (`gh api users/<login> --jq .id`), which never changes
-   * hands; `login` is for readers.
+   * GitHub accounts that maintain this listing. `id` is the account's numeric ID
+   * (`gh api users/<login> --jq .id`), which never changes hands; `login` is for
+   * readers.
    */
   owners?: { id: number; login: string }[];
   /** Upstream provider URL (e.g. "https://api.openai.com") */

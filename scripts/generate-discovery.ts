@@ -326,11 +326,11 @@ export function buildCatalog(
     }
     seenProxyIds.add(meta.id);
   }
-  // mergeMppProxyCatalog keeps the services.ts entry, here and in /api/services.
+  // mergeMppProxyCatalog keeps the proxy's service, here and in /api/services.
   for (const id of manifestIds) {
     if (ids.has(id)) {
       console.warn(
-        `Service ID "${id}" is used by both services.ts and the MPP proxy; keeping the services.ts entry`,
+        `Service ID "${id}" is used by both services.ts and the MPP proxy; keeping the proxy's service`,
       );
     }
   }
