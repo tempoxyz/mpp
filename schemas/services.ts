@@ -11556,6 +11556,70 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── RadarBG ──────────────────────────────────────────────────────────
+  {
+    id: "radarbg",
+    name: "RadarBG",
+    owners: [{ id: 257607219, login: "MartinPetrov10291" }],
+    url: "https://radarbg.com",
+    serviceUrl: "https://radarbg.com",
+    description:
+      "1,080+ deterministic pay-per-call APIs for Solana RugCheck, Polymarket/Kalshi arbitrage, EU KYB/Sanctions (OFAC/EU/UK/LEI), e-invoicing, and web-to-Markdown. 0% charge on errors.",
+    categories: ["data", "blockchain", "web"],
+    integration: "first-party",
+    tags: ["solana", "polymarket", "kyb", "sanctions", "crypto", "x402", "mcp"],
+    status: "active",
+    docs: {
+      homepage: "https://radarbg.com/x402",
+      apiReference: "https://radarbg.com/openapi.json",
+      llmsTxt: "https://radarbg.com/llms.txt",
+    },
+    provider: { name: "RadarBG", url: "https://radarbg.com" },
+    realm: "radarbg.com",
+    intent: "charge",
+    payments: [
+      {
+        method: "evm",
+        currency: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        decimals: 6,
+      },
+    ],
+    endpoints: [
+      {
+        healthCheck: { body: { query: "bitcoin", limit: 5 } },
+        route: "POST /x402/polymarket-kalshi-arb-scanner",
+        desc: "Live Polymarket vs Kalshi cross-venue arbitrage & odds scanner",
+        amount: "0.015",
+      },
+      {
+        healthCheck: {
+          body: { mint: "So11111111111111111111111111111111111111112" },
+        },
+        route: "POST /x402/solana-token-rugcheck-liquidity-intel",
+        desc: "Solana SPL token RugCheck, mint/freeze authority & liquidity audit",
+        amount: "0.004",
+      },
+      {
+        healthCheck: { body: { domain: "stripe.com" } },
+        route: "POST /x402/email-auth",
+        desc: "Email deliverability & SPF/DMARC/DKIM/MX security check",
+        amount: "0.0015",
+      },
+      {
+        healthCheck: { body: { name: "Stripe Inc" } },
+        route: "POST /x402/ofac-eu-sanctions-watchlist-screen",
+        desc: "OFAC, EU, and UK consolidated sanctions watchlist screening",
+        amount: "0.005",
+      },
+      {
+        healthCheck: { body: { url: "https://example.com" } },
+        route: "POST /x402/web-read",
+        desc: "Fast deterministic HTML-to-clean-Markdown LLM reader",
+        amount: "0.002",
+      },
+    ],
+  },
 ];
 
 export {
