@@ -199,9 +199,9 @@ This flow also supports body-bearing and route-scoped endpoints. Standard x402 c
 
 ### Advanced server options
 
-#### Accept standard x402 Credentials
+#### Require route-bound x402 Credentials
 
-Keep the default `routeBinding: 'required'` so every x402 Credential for a scoped route includes the `mppx` extension and a route-bound nonce. Set `routeBinding: 'resource'` only when scoped routes must accept standard x402 clients that don't implement the extension.
+The default, `routeBinding: 'resource'`, accepts standard x402 clients on scoped routes. Use native MPP or opt into `routeBinding: 'required'` when your route needs signed scope, opaque values, or metadata.
 
 ```ts twoslash [server.ts]
 import { evm } from 'mppx/server'
@@ -212,13 +212,17 @@ const method = evm.charge({
   // [!code hl:start]
   x402: {
     facilitator: 'https://x402.org/facilitator',
-    routeBinding: 'resource',
+    routeBinding: 'required',
   },
   // [!code hl:end]
 })
 ```
 
-Resource binding compares the echoed resource URL and payment requirements. Both modes verify any body digest against the request. The default required binding also binds MPP scope, opaque values, and metadata to the signature, but excludes clients that don't implement the extension.
+Resource binding compares the echoed resource URL and payment requirements. Both modes verify any body digest against the request. Required binding excludes clients that don't implement the extension.
+
+#### Settle only after a successful handler response
+
+For a single facilitator-backed EVM charge, use [`settle: 'after-handler'`](/sdk/typescript/server/Method.evm.charge#settle-after-the-handler) with a direct HTTP handler, Hono, or Next.js. Keep the default to settle before the handler.
 
 ### Recognize a wallet before charging
 
@@ -411,7 +415,7 @@ console.log(response.status)
 
 ## Get paid on Tempo with the Tempo facilitator
 
-Keep selling over x402 and get paid on Tempo. Point your x402 middleware at the Tempo facilitator: buyers pay USDC on Base as usual, and each payment arrives as OUSD at your Tempo address.
+Keep selling over x402 and get paid on Tempo. Point your x402 middleware at the Tempo facilitator: buyers pay USDC on Base as usual, and each payment arrives as OUSD at your Tempo address. To test the flow, use [`tempoX402({ network: 'eip155:84532' })`](/sdk/typescript/x402/tempo#network-optional) with a sandbox API key.
 
 - No change for buyers: any x402 client pays, such as `@x402/fetch` or `mppx`
 - No registration: an API key and a payout address in `extra.tempoSettlement` are all you need
@@ -681,7 +685,6 @@ const mppx = Mppx.create({
         extra: { tempoSettlement: process.env.TEMPO_PAYOUT_ADDRESS! },
         facilitator,
         headers: { 'tempo-api-key': process.env.TEMPO_API_KEY! },
-        routeBinding: 'resource', // accept any x402 client
       },
       // [!code hl:end]
     }),
@@ -748,7 +751,7 @@ async def data(request: Request, credential: Credential, receipt: Receipt) -> JS
 </Tabs>
 
 - `payTo` is Tempo's deposit address on Base, from the public `GET /v1/x402/supported`
-- `mppx` and `pympp` need `routeBinding: 'resource'` (`route_binding="resource"`) to accept buyers that use the x402 SDK
+- `mppx` 0.22.21 and later accept standard x402 clients on scoped routes by default. In `pympp`, set `route_binding="resource"`
 
 ### Check the payout
 

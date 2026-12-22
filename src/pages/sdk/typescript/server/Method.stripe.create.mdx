@@ -43,7 +43,7 @@ export async function handler(request: Request) {
 }
 ```
 
-Test mode uses pathUSD on Tempo testnet. Live mode uses USDC.e on Tempo mainnet. The SPT method defaults to cards and Link in both modes. The atomic `store` must be shared by every server instance so Stripe-backed Tempo payments use one replay-protection namespace.
+Test mode uses pathUSD on Tempo testnet. Live mode uses USDC.e on Tempo mainnet. The SPT method defaults to cards and Link in both modes. Share the atomic `store` across server instances so Stripe-backed Tempo payments use one replay-protection namespace.
 
 Stripe-backed Session offers require at least one cent of recordable value before application offer policies run. Requests below that minimum don't produce a Stripe-backed Session offer.
 
@@ -202,7 +202,7 @@ The hosted fee payer requires a compatible Stripe Node SDK client and doesn't su
 
 ### SPT only
 
-Omit `depositAddresses` when you only accept cards and Link through SPTs. `defaultMethods()` then returns the SPT method synchronously and doesn't call Stripe's deposit-address API.
+Omit `depositAddresses` when you only accept cards and Link through SPTs. A shared `store` is optional for SPTs; pass one to recover payments across replicas. `defaultMethods()` then returns the SPT method synchronously and doesn't call Stripe's deposit-address API.
 
 ### With selected default methods
 
@@ -282,7 +282,7 @@ type StripeMachinePayments = {
 
 With a Tempo deposit address, `defaultMethods()` returns Tempo charge followed by SPT charge. Without `depositAddresses`, it returns only SPT. A function resolver makes the result awaitable; static addresses or no resolver return synchronously. Chain `.additional({ ... })` before awaiting to add Base charge, Tempo session, or a Solana method factory.
 
-Stripe-managed stablecoin charge methods created directly or through `.additional()` require at least `0.01` USD. Below that amount, `mppx` excludes the method before returning a Challenge. Stripe-backed Sessions apply their own one-cent offer minimum.
+Stripe-managed stablecoin charge methods created directly or through `.additional()` require at least `0.01` USD. A positive amount below that minimum raises `Errors.OfferUnavailableError` on a single-method route. On a composed route, only that offer is dropped, including when a request hook sets the price. Zero-amount proofs still work. Stripe-backed Sessions apply their own one-cent offer minimum.
 
 For stablecoin payments with a fractional-cent amount, `mppx` rounds the recorded `PaymentIntent` down to whole cents so it never records more than the on-chain transfer.
 
@@ -290,7 +290,7 @@ For stablecoin payments with a fractional-cent amount, `mppx` rounds the recorde
 
 ### base.charge
 
-Creates a Base x402 charge method for a Stripe Base deposit address. Pass an x402 facilitator configuration and the address from `findOrCreateDepositAddress('base')` or a plain string. Pass `metadata` to add or override Stripe `PaymentIntent` metadata for this method.
+Creates a Base x402 charge method for a Stripe Base deposit address. Pass the address from `findOrCreateDepositAddress('base')` or a plain string. In test mode, both `base.charge()` and `.additional({ base: {} })` default to `https://x402.org/facilitator`. Supply `x402.facilitator` in live mode or when passing `x402.headers`, unless you provide custom settlement. Pass `metadata` to add or override Stripe `PaymentIntent` metadata for this method.
 
 ### defaultMethods
 
@@ -360,8 +360,16 @@ Key-value pairs attached to Stripe `PaymentIntent` objects created or recorded b
 
 Stripe Business Network profile ID used by the SPT method.
 
-### store
+### onRecordError (optional)
+
+- **Type:** `(error: unknown, payment: stripe.RecordErrorPayment) => void | Promise<void>`
+
+Runs when `mppx` can't record an already settled stablecoin payment as a Stripe PaymentIntent. Alert or queue the supplied payment for [`stripe.recordPayment()`](/sdk/typescript/server/Method.stripe.recordPayment). It contains the raw six-decimal `amount`, optional `connect` settings, `metadata`, `network`, and transaction `reference`. Errors thrown by this hook are logged.
+
+### store (optional)
 
 - **Type:** `Store.AtomicStore`
 
-Atomic replay store shared by every server instance that uses this Stripe integration. `stripe.create()` passes it to every Stripe-backed Tempo charge and Session method and rejects per-method store overrides. Use `Store.redis()`, `Store.upstash()`, or `Store.cloudflare()` in multi-instance deployments.
+Shared atomic store for Stripe-backed Tempo charges and Sessions and for [SPT payment recovery](/sdk/typescript/server/Method.stripe.spt#store-optional). Base charges don't use it. Stripe-backed Tempo methods reject per-method store overrides.
+
+Without a store, Tempo methods throw in live mode and on chains other than Tempo testnet. A test-mode Tempo testnet method uses in-memory state with a warning outside production and supported multi-instance platforms. Use [a shared store](/sdk/typescript/core/Store.postgres) in production.

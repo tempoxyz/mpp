@@ -97,6 +97,8 @@ export const GET =
 
 ## x402-compatible clients
 
+Supports [`settle: 'after-handler'`](/sdk/typescript/server/Method.evm.charge#settle-after-the-handler) on single-method EVM routes backed by an x402 facilitator.
+
 Next.js route handlers, including routes deployed on Vercel, can serve MPP and x402 clients from the same endpoint when you register [`evm.charge`](/payment-methods/evm#charge) with `x402.facilitator`.
 
 ```ts [app/api/paid/route.ts]

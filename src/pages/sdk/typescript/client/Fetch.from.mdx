@@ -121,6 +121,8 @@ const fetch = Fetch.from({
 </Tab>
 </Tabs>
 
+After a submitted Credential receives `payment-expired`, the wrapper returns that response unless it can resend the original Credential for the same Challenge. It doesn't pay a new Challenge.
+
 ## Return type
 
 ```ts

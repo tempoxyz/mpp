@@ -38,6 +38,8 @@ http.createServer(async (req, res) => {
 - **On `402`:** Writes the Challenge response headers and body, then ends the connection.
 - **On `200`:** Sets the `Payment-Receipt` header; the caller writes the response body.
 
+On HTTP/1.1, the listener uses Node's standard reason phrase if the Fetch response doesn't set one (for example, `402 Payment Required`). The listener doesn't support [deferred x402 settlement](/sdk/typescript/server/Method.evm.charge#settle-after-the-handler).
+
 ## Return type
 
 ```ts

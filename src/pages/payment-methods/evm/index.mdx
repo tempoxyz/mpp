@@ -150,9 +150,9 @@ const method = evm.charge({
 
 ### x402 compatibility
 
-When `x402.facilitator` is configured, the server returns MPP and x402 Challenges and accepts both MPP and x402 Credentials inline for `GET`, body-bearing, and route-scoped endpoints. The default `routeBinding: 'required'` requires the `mppx` extension and route-bound nonce whenever a Challenge includes route metadata. It also verifies any body digest against the request.
+When `x402.facilitator` is configured, the server returns MPP and x402 Challenges and accepts both MPP and x402 Credentials inline for `GET`, body-bearing, and route-scoped endpoints. The default `routeBinding: 'resource'` accepts standard x402 clients on scoped routes. The server checks any Challenge body digest against the request.
 
-Set `routeBinding: 'resource'` only when scoped routes must accept standard x402 clients that don't implement the extension. This compares the echoed resource URL and payment requirements, but those fields sit outside the EIP-3009 signature.
+Set `routeBinding: 'required'` or use native MPP when you require signed scope, opaque values, or metadata. See [x402 options](/sdk/typescript/server/Method.evm.charge#x402-optional) and [deferred settlement](/sdk/typescript/server/Method.evm.charge#settle-after-the-handler).
 
 On the client, `evm.charge` validates x402 offers before signing. Each offer must include resource information and EIP-3009 token name and version metadata, then pass the configured network, currency, and amount policies. The client skips unsupported or rejected offers and selects a later compatible offer when available.
 

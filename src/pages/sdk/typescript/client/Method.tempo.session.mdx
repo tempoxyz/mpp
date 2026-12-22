@@ -231,6 +231,8 @@ Pluggable persistence for reusable channels. Defaults to an in-memory store. Use
 
 Allowlist of session currency addresses, chain-indexed tokens, or resolved tokens from `viem/tokens`. Addresses match without case sensitivity; tokens match on the signing chain, and resolved tokens only match their own chain. Checked again before signing when the Challenge omits a chain. An empty list rejects all offers. Required with `maxAmount` or `maxAtomicAmount`. See [`Currency`](/sdk/typescript/core/Currency).
 
+The client skips offers outside this list and matches an existing channel's currency when reusing that channel.
+
 ### decimals (optional)
 
 - **Type:** `number`
@@ -278,6 +280,12 @@ Maximum per-unit price in raw base units. Requires `currencies`. Checked alongsi
 
 Maximum deposit in human-readable units. Caps server-suggested channel opens, automatic top-ups, and cumulative vouchers signed for HTTP retries. Uses the matched token’s decimals, otherwise configured `decimals` or `6`.
 
+### onChannelOpening (optional)
+
+- **Type:** `(opening: { entry: ChannelEntry; transaction: Hex }) => void | Promise<void>`
+
+Runs after an automatic channel open is signed and before its Credential is sent. Save the entry in a separate recovery record, not `channelStore`, where entries would look open already. If the hook throws, the Credential isn't sent.
+
 ### onChannelUpdate (optional)
 
 - **Type:** `(entry: ChannelEntry) => void`
@@ -319,6 +327,7 @@ type SessionContext = {
   depositRaw?: string
   descriptor?: ChannelDescriptor
   transaction?: Hex
+  validBefore?: number
 }
 ```
 
@@ -335,3 +344,4 @@ type SessionContext = {
 | `additionalDeposit` | Human-readable top-up amount, parsed with the matched token’s decimals or the address `decimals`. |
 | `additionalDepositRaw` | Raw top-up amount. Takes precedence over `additionalDeposit`. |
 | `depositRaw` | Raw opening deposit override for automatic open Credentials. |
+| `validBefore` | Latest inclusion time for an automatic open, in whole Unix seconds. An expired deadline throws; a later deadline doesn't extend the default window. |

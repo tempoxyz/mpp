@@ -109,7 +109,7 @@ discovery(app, mppx, {
 // [!code hl:end]
 ```
 
-This generates a `GET /openapi.json` endpoint with canonical `x-payment-info.offers[]` entries on each paid route.
+This generates a `GET /openapi.json` endpoint with canonical `x-payment-info.offers[]` entries on each paid route. If you omit `info.title`, it defaults to the configured realm, or `API` if no realm is set.
 
 ### Composed offers
 

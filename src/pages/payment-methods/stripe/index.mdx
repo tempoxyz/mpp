@@ -24,6 +24,8 @@ Complete the eligibility and account prerequisites in the [Stripe MPP guide](htt
 Use the [Link CLI](/tools/wallet#link-cli) to pay for `stripe` SPT services from a Link wallet without writing integration code. `link-cli mpp pay` handles the full 402 → SPT → retry flow automatically.
 ::::
 
+For SPTs, see [what to do when a charge outcome is unknown](/sdk/typescript/server/Method.stripe.spt).
+
 ## Server integration
 
 Use [`stripe.create`](/sdk/typescript/server/Method.stripe.create) as the default server setup. Configure a deposit-address resolver to register Tempo and SPT charge methods and record completed stablecoin payments in Stripe.
@@ -53,7 +55,7 @@ To create a deposit address before starting the server, use [`mppx stripe addres
 
 The resolver runs only for the stablecoin networks you enable. If one network fails, `mppx` warns and keeps the other resolved methods. Omit `depositAddresses` for a synchronous SPT-only setup. The atomic `store` must be shared by every server instance so Stripe-backed Tempo methods use one replay-protection namespace.
 
-Add a Tempo Session method through `defaultMethods().additional({ tempo: { session: {} } })`. Each on-chain Session settlement of at least one cent records its newly settled amount in Stripe before `mppx` calls your optional `onSessionSettlement` hook. `mppx` skips recording when the amount rounds down below one cent.
+Add a Tempo Session method through `defaultMethods().additional({ tempo: { session: {} } })`. Each on-chain Session settlement of at least one cent records its newly settled amount in Stripe and [settlement events](/extensions/payment-hooks#session-settlement-events) report on-chain confirmations. `mppx` skips recording when the amount rounds down below one cent.
 
 To sponsor Tempo transaction fees through Stripe, see [Sponsor Tempo transaction fees](#sponsor-tempo-transaction-fees).
 
