@@ -11554,6 +11554,104 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // KasGate: Kaspa native paid APIs for AI agents over MPP method="kaspa".
+  {
+    id: "kasgate",
+    name: "KasGate",
+    owners: [{ id: 362351270, login: "Kasgate" }],
+    url: "https://kasgate.app",
+    serviceUrl: "https://gw.kasgate.app",
+    description:
+      'Kaspa native paid APIs for AI agents and HTTP clients. Each unpaid request returns one HTTP 402 carrying Machine Payments Protocol challenges with method="kaspa" for one time L1 charges and prepaid sessions, alongside x402 and k402 offers. Payments settle directly on Kaspa with zero custody, memo payload binding, and a BIP 340 signed receipt.',
+    categories: ["blockchain", "data"],
+    integration: "third-party",
+    tags: [
+      "kaspa",
+      "kas",
+      "blockchain",
+      "market-data",
+      "weather",
+      "dns",
+      "markdown",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://kasgate.app/docs/mpp",
+      llmsTxt: "https://gw.kasgate.app/llms.txt",
+      apiReference: "https://gw.kasgate.app/openapi.json",
+    },
+    provider: { name: "KasGate", url: "https://kasgate.app" },
+    realm: "gw.kasgate.app",
+    intent: "charge",
+    payments: [{ method: "kaspa", currency: "KAS", decimals: 8 }],
+    endpoints: [
+      {
+        route: "GET /p/kas-price",
+        desc: "Live KAS/USD price with 24h change",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/gatekeeper/l1/network",
+        desc: "Kaspa mainnet network status from GateKeeper",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/gatekeeper/l1/fees",
+        desc: "Kaspa fee estimate from GateKeeper",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/gatekeeper/l1/address/:address",
+        desc: "Kaspa address summary from GateKeeper",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/gatekeeper/l1/tx/:tx_id",
+        desc: "Kaspa transaction summary from GateKeeper",
+        amount: "60000000",
+      },
+      {
+        route: "POST /p/gatekeeper/route",
+        desc: "GateKeeper route lookup",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/kaspa-network",
+        desc: "Kaspa mainnet DAG block count, DAA score, hashrate, supply, and difficulty",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/kaspa-address",
+        desc: "Confirmed balance and UTXO count for one Kaspa address",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/kaspa-tx",
+        desc: "Kaspa transaction lookup and confirmation status",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/crypto-prices",
+        desc: "Live multi asset USD spot prices and 24h change",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/dns-whois",
+        desc: "Live DNS records and RDAP domain info",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/url-to-markdown",
+        desc: "Webpage to Markdown and metadata extractor",
+        amount: "60000000",
+      },
+      {
+        route: "GET /p/weather",
+        desc: "Live current weather and 7 day forecast",
+        amount: "60000000",
+      },
+    ],
+  },
 ];
 
 export {
