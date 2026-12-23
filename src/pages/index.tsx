@@ -28,7 +28,7 @@ const homepageStructuredData = {
       "@type": "WebSite",
       alternateName: "MPP",
       description:
-        "The open standard for machine-to-machine payments over HTTP 402.",
+        "The open standard for machine-to-machine payments over HTTP or MCP.",
       name: "MPP — Machine Payments Protocol",
       publisher: { "@id": "https://mpp.dev/#organization" },
       url: "https://mpp.dev/",
@@ -60,7 +60,7 @@ export default function HomePage() {
   return (
     <>
       <MarketingHead
-        description="MPP is the open standard for agentic payments from Tempo and Stripe. Agents, apps and people pay for APIs per request, with no API keys or checkout."
+        description="MPP is the open standard for agentic payments. Agents, apps and people pay for APIs per request, with no API keys or checkout."
         imageDescription="Pay for APIs per request, with no API keys or checkout"
         path="/"
         title="Machine Payments Protocol for agentic payments"

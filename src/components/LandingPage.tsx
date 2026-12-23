@@ -157,9 +157,9 @@ export function LandingPage({ logos }: { logos?: Record<string, string> }) {
               Machine Payments Protocol
             </h1>
             <p className="-mt-4 max-w-[640px] font-sans text-base text-secondary leading-[1.5] md:-mt-5 md:text-lg">
-              The open standard for agentic payments, from Tempo and Stripe.
-              Agents, apps and people pay for APIs and content per request over
-              HTTP 402, with no accounts, API keys or checkout.
+              The open standard for agentic payments. Agents, apps and people
+              pay for APIs and content per request over HTTP or MCP, with no
+              accounts, API keys or checkout.
             </p>
             <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button
@@ -281,7 +281,7 @@ Object.assign(LandingPage, {
       {
         type: "text",
         value:
-          "MPP (Machine Payments Protocol) is the open standard for agentic payments, from Tempo and Stripe. Agents, apps and people pay for APIs and content per request over HTTP 402, with no accounts, API keys or checkout. ",
+          "MPP (Machine Payments Protocol) is the open standard for agentic payments. Agents, apps and people pay for APIs and content per request over HTTP or MCP, with no accounts, API keys or checkout. ",
       },
       {
         children: [{ type: "text", value: "Read the quickstart" }],
