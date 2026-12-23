@@ -11554,6 +11554,46 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── Company Lookup API ───────────────────────────────────────────────
+  {
+    id: "company-lookup",
+    name: "Company Lookup API",
+    owners: [{ id: 203150081, login: "ethan-arc" }],
+    url: "https://company-lookup-api.arctexa-design-lab-inc.workers.dev",
+    serviceUrl: "https://company-lookup-api.arctexa-design-lab-inc.workers.dev",
+    description:
+      "Turn a domain, company name or LEI into its likely legal entity, with registry number, address, parent, SEC filings and a confidence score. Misses are free.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["company", "enrichment", "lei", "kyb", "sec"],
+    status: "active",
+    docs: {
+      homepage: "https://company-lookup-api.arctexa-design-lab-inc.workers.dev",
+      llmsTxt:
+        "https://company-lookup-api.arctexa-design-lab-inc.workers.dev/llms.txt",
+      apiReference:
+        "https://company-lookup-api.arctexa-design-lab-inc.workers.dev/openapi.json",
+    },
+    provider: {
+      name: "Arctexa Design Lab Inc.",
+      url: "https://company-lookup-api.arctexa-design-lab-inc.workers.dev",
+    },
+    realm: "company-lookup-api.arctexa-design-lab-inc.workers.dev",
+    intent: "charge",
+    payments: [
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      TEMPO_PAYMENT,
+    ],
+    endpoints: [
+      {
+        healthCheck: { body: { domain: "stripe.com" } },
+        route: "POST /v1/company",
+        desc: "Look up one company by domain, name or LEI",
+        amount: "20000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
