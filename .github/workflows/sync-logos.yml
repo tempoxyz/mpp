@@ -35,7 +35,7 @@ jobs:
         run: node scripts/generate-discovery.ts
       - name: Fetch a bucket-scoped upload token
         id: cloudflare-sts
-        uses: tempoxyz/gh-actions/actions/cloudflare-sts@8eba11aac43032e8bb0c13dad555b8e2b1fe54ea # 2026-12-10T22-15-25Z-8eba11aa
+        uses: tempoxyz/gh-actions/actions/cloudflare-sts@6e56e8ec3434b5603fdcd374f4461f510ed75fd2 # 2026-12-24T01-23-59Z-6e56e8ec
         with:
           account: prd
           policy: sync-logos
