@@ -11554,6 +11554,75 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── Cellect Data Pro ──────────────────────────────────────────────────
+  {
+    id: "cellect-data-pro",
+    name: "Cellect Data Pro",
+    owners: [{ id: 50547198, login: "olyashok" }],
+    url: "https://www.cellect.ai",
+    serviceUrl: "https://www.cellect.ai",
+    description:
+      "US multifamily real estate underwriting dossiers, institutional pro forma models, 51-jurisdiction market screens, and CSI MasterFormat parametric construction takeoff BOMs over public records. Zero PII, no account required.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: [
+      "real-estate",
+      "multifamily",
+      "underwriting",
+      "pro-forma",
+      "construction",
+      "takeoff",
+      "zoning",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://www.cellect.ai/data/api",
+      llmsTxt: "https://www.cellect.ai/llms.txt",
+      apiReference: "https://www.cellect.ai/openapi.json",
+    },
+    provider: { name: "Cellect AI", url: "https://www.cellect.ai" },
+    realm: "www.cellect.ai",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          body: { state: "NJ", municipality: "Jersey City", units: 48 },
+        },
+        route: "POST /api/data/pro/underwriting-dossier",
+        desc: "US multifamily site & market underwriting dossier (6 public-record layers + 3-scenario pro forma)",
+        amount: "50",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: { state: "NJ", municipality: "Jersey City", units: 48 },
+        },
+        route: "POST /api/data/pro/pro-forma-model",
+        desc: "Institutional ground-up multifamily pro forma with 3x3 sensitivity matrix, debt sizing, and CSV schedule",
+        amount: "100",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: { states: ["TX", "FL"], limit: 10 },
+        },
+        route: "POST /api/data/pro/batch-screen",
+        desc: "Multi-jurisdiction US screener + live pro forma + statutory approvals ranker (up to 25 markets)",
+        amount: "100",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          body: { units: 48, gross_sf: 42000, stories: 4 },
+        },
+        route: "POST /api/data/pro/takeoff-estimate",
+        desc: "CSI MasterFormat parametric construction quantity takeoff & buyout bill of materials with CSV export",
+        amount: "200",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
