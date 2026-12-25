@@ -11554,6 +11554,83 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── Studio Router ────────────────────────────────────────────────────
+  {
+    id: "studio-router",
+    name: "Studio Router",
+    owners: [{ id: 25253620, login: "r-sargento" }],
+    url: "https://studiorouter.com",
+    serviceUrl: "https://api.studiorouter.com",
+    description:
+      "One API for AI video, image and audio models, such as Seedance, Muse Video and GPT Image. Providers compete for every job and the cheapest one runs it. Failed generations are paid back.",
+    icon: "https://api.studiorouter.com/favicon.ico",
+    categories: ["ai", "media"],
+    integration: "first-party",
+    tags: [
+      "video",
+      "image",
+      "audio",
+      "generation",
+      "text-to-video",
+      "image-to-video",
+      "seedance",
+      "muse-video",
+      "gpt-image",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://studiorouter.com/docs",
+      llmsTxt: "https://api.studiorouter.com/llms-full.txt",
+      apiReference: "https://api.studiorouter.com/openapi.json",
+    },
+    provider: { name: "Studio Router", url: "https://studiorouter.com" },
+    realm: "api.studiorouter.com",
+    intent: "charge",
+    payments: [
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      TEMPO_PAYMENT,
+    ],
+    endpoints: [
+      {
+        // An empty request is answered with the price of an example.
+        healthCheck: { body: {} },
+        route: "POST /v1/pay/videos",
+        desc: "Generate a video from text or images; some models also edit or extend a video",
+        dynamic: true,
+        amountHint:
+          "Depends on the model, length and resolution; the 402 states it",
+        docs: "https://api.studiorouter.com/llms-full.txt",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /v1/pay/images",
+        desc: "Generate an image from text, or edit images",
+        dynamic: true,
+        amountHint: "Depends on the model and its settings; the 402 states it",
+        docs: "https://api.studiorouter.com/llms-full.txt",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /v1/pay/generations",
+        desc: "Generate a video, an image or audio with any model",
+        dynamic: true,
+        amountHint: "Depends on the model and its settings; the 402 states it",
+        docs: "https://api.studiorouter.com/llms-full.txt",
+      },
+      {
+        // The id comes from a paid request.
+        healthCheck: false,
+        route: "GET /v1/pay/generations/:id",
+        desc: "Status and files of a paid generation, free",
+        docs: "https://api.studiorouter.com/llms-full.txt",
+      },
+      {
+        route: "GET /v1/models",
+        desc: "List the models with their inputs, options and prices, free",
+        docs: "https://api.studiorouter.com/llms-full.txt",
+      },
+    ],
+  },
 ];
 
 export {
