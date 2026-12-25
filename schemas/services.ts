@@ -11554,6 +11554,58 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Sunsy ────────────────────────────────────────────────────────────
+  {
+    id: "sunsy",
+    name: "Sunsy",
+    url: "https://sunsy.app",
+    serviceUrl: "https://mcp.sunsy.app",
+    description:
+      "Buy a prepaid travel eSIM with mobile data for 200+ destinations. Search plans and live prices for free, then pay for one plan by card or Link. The answer has the eSIM: activation code and install links for iPhone and Android. No account or API key needed.",
+    categories: ["web"],
+    integration: "first-party",
+    tags: ["esim", "travel", "mobile-data", "roaming", "commerce"],
+    status: "active",
+    docs: {
+      homepage: "https://mcp.sunsy.app/buy",
+      llmsTxt: "https://sunsy.app/llms.txt",
+      apiReference: "https://mcp.sunsy.app/openapi.json",
+    },
+    provider: { name: "Sunsy", url: "https://sunsy.app" },
+    realm: "mcp.sunsy.app",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /buy/api/purchase",
+        desc: "Buy one eSIM plan and get the activation code in the answer",
+        dynamic: true,
+        amountHint: "Price of the chosen plan, listed by GET /buy/api/plans",
+        healthCheck: {
+          body: {
+            plan_id: "US_5_30",
+            email: "buyer@example.com",
+            country: "US",
+          },
+        },
+      },
+      {
+        route: "GET /buy/api/destinations",
+        desc: "Find a country or region by name",
+        healthCheck: { path: "/buy/api/destinations?query=Japan" },
+      },
+      {
+        route: "GET /buy/api/plans",
+        desc: "List plans for a destination with live prices and plan_id",
+        healthCheck: { path: "/buy/api/plans?destination=Japan" },
+      },
+      {
+        route: "GET /buy/api/orders/:order_id",
+        desc: "Get the order status, the eSIM and the remaining data",
+      },
+    ],
+  },
 ];
 
 export {
