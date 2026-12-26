@@ -104,7 +104,7 @@ describe("services API", () => {
       }>;
     };
     const api = catalog.services.find((service) => service.id === "tempo-api");
-    expect(api?.endpoints).toHaveLength(48);
+    expect(api?.endpoints).toHaveLength(46);
     for (const query of ["api.tempo.xyz", "TIP-20 balances", "Moderato"]) {
       expect(api?.description).toEqual(expect.stringContaining(query));
     }

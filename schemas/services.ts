@@ -2815,7 +2815,7 @@ export const services: ServiceDef[] = [
   {
     categories: ["blockchain", "data"],
     description:
-      "Official Tempo API at api.tempo.xyz for indexed TIP-20 balances, transfers, account activity, blocks, transactions, receipts, stablecoin exchange quotes and orderbooks, Earn vaults, fee-AMM data, and read-only SQL on mainnet and Moderato. Public reads are free within quota; MPP sessions provide paid access without an API key.",
+      "Official Tempo API at api.tempo.xyz for indexed TIP-20 balances, transfers, account activity, blocks, transactions, receipts, stablecoin exchange quotes and orderbooks, Earn vaults, and fee-AMM data on mainnet and Moderato. Public reads are free within quota; MPP sessions provide paid access without an API key.",
     docs: {
       apiReference: "https://api.tempo.xyz/openapi.json",
       homepage: "https://tempo.xyz/developers/docs/api",
@@ -2930,15 +2930,6 @@ export const services: ServiceDef[] = [
         docs: "https://tempo.xyz/developers/docs/api/reference",
         dynamic: true,
         route: "GET /v1/earn/addresses/:address/positions",
-        unitType: "request",
-      },
-      {
-        amountHint:
-          "Server-quoted MPP session price; public reads are free within quota.",
-        desc: "List vaults",
-        docs: "https://tempo.xyz/developers/docs/api/reference",
-        dynamic: true,
-        route: "GET /v1/earn/vaults",
         unitType: "request",
       },
       {
@@ -3074,18 +3065,6 @@ export const services: ServiceDef[] = [
         docs: "https://tempo.xyz/developers/docs/api/reference",
         dynamic: true,
         route: "GET /v1/fee-amm/pools",
-        unitType: "request",
-      },
-      {
-        amountHint:
-          "Server-quoted MPP session price; public reads are free within quota.",
-        desc: "Query indexed chain data",
-        docs: "https://tempo.xyz/developers/docs/api/indexer-api",
-        dynamic: true,
-        healthCheck: {
-          path: "/v1/indexer/query?sql=SELECT%201&limit=1",
-        },
-        route: "GET /v1/indexer/query",
         unitType: "request",
       },
       {
@@ -3291,8 +3270,6 @@ export const services: ServiceDef[] = [
       "transfers",
       "transactions",
       "receipts",
-      "indexer",
-      "sql",
       "dex",
       "exchange",
       "earn",
