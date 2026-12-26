@@ -1802,6 +1802,59 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── AudD ───────────────────────────────────────────────────────────────
+  {
+    id: "audd",
+    name: "AudD",
+    owners: [{ id: 24436954, login: "Mihonarium" }],
+    url: "https://audd.io",
+    serviceUrl: "https://dashboard-api.audd.io",
+    description:
+      "AudD matches short audio clips against 160 million songs. Register for a free agent key and buy packs of 1,000 requests for $5 each. Send a clip or its URL to get the song's title, artist, album, release date and streaming links.",
+    categories: ["media", "data"],
+    integration: "first-party",
+    tags: [
+      "music-recognition",
+      "song-identification",
+      "audio",
+      "audio-fingerprinting",
+      "music",
+      "prepaid",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://audd.io/auth.md",
+      llmsTxt: "https://audd.io/llms.txt",
+      apiReference: "https://audd.io/openapi.json",
+    },
+    provider: { name: "AudD", url: "https://audd.io" },
+    realm: "dashboard-api.audd.io",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        // Registration issues a key, so the route is never probed.
+        healthCheck: false,
+        route: "POST /agent/identity",
+        desc: "Get a free agent key without an AudD account or email address.",
+        docs: "https://audd.io/auth.md",
+      },
+      {
+        healthCheck: { body: { packs: 1 } },
+        route: "POST /agent/credits",
+        desc: "Use your agent key to buy 1 to 100 packs. Each $5 pack covers 1,000 requests at https://api.audd.io/agent/recognize. Unused requests expire 12 months after your last purchase.",
+        amount: "500",
+        unitType: "pack",
+        docs: "https://audd.io/auth.md",
+      },
+      {
+        route: "GET /agent/",
+        desc: "Check the current price, pack size, purchase limits and when you're charged. This call is free.",
+        docs: "https://audd.io/auth.md",
+      },
+    ],
+  },
+
   // ── Boundless ──────────────────────────────────────────────────────────
   {
     id: "boundless",
