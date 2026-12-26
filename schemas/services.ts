@@ -2935,15 +2935,6 @@ export const services: ServiceDef[] = [
       {
         amountHint:
           "Server-quoted MPP session price; public reads are free within quota.",
-        desc: "List vaults",
-        docs: "https://tempo.xyz/developers/docs/api/reference",
-        dynamic: true,
-        route: "GET /v1/earn/vaults",
-        unitType: "request",
-      },
-      {
-        amountHint:
-          "Server-quoted MPP session price; public reads are free within quota.",
         desc: "Get vault",
         docs: "https://tempo.xyz/developers/docs/api/reference",
         dynamic: true,

@@ -234,7 +234,7 @@ describe("services registry", () => {
         "GET /v1/transfers",
         "GET /v1/transactions/:transactionHash/receipt",
         "GET /v1/exchange/pairs/:base/depth",
-        "GET /v1/earn/vaults",
+        "GET /v1/earn/vaults/:vaultId",
         "GET /v1/fee-amm/pools",
       ]),
     );
