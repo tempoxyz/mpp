@@ -5875,6 +5875,37 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // Fieldform Sports
+  {
+    id: "fieldform",
+    name: "Fieldform Sports",
+    owners: [{ id: 149226576, login: "infocubatv" }],
+    url: "https://fieldform.top",
+    serviceUrl: "https://fieldform.top",
+    description:
+      "English and Spanish pregame reports combining AI research with quantitative sports analysis. Check availability for free. Pay $0.10 per match, version and language.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["sports", "pregame", "statistics", "research"],
+    docs: {
+      homepage: "https://fieldform.top/en/for-ai/",
+      llmsTxt: "https://fieldform.top/llms.txt",
+      apiReference: "https://fieldform.top/openapi.json",
+    },
+    provider: { name: "Fieldform", url: "https://fieldform.top" },
+    realm: "fieldform.top",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        route: "GET /api/agent-commerce/reports/:match_id",
+        desc: "Retrieve one Advanced report. Choose a purchase-enabled match from /api/agent-commerce/inventory and use the same language (en or es).",
+        amount: "100000",
+        healthCheck: false,
+      },
+    ],
+  },
+
   // ── Hunter ───────────────────────────────────────────────────────────
   {
     id: "hunter",
