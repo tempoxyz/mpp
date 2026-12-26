@@ -236,8 +236,11 @@ describe("services registry", () => {
         "GET /v1/exchange/pairs/:base/depth",
         "GET /v1/earn/vaults",
         "GET /v1/fee-amm/pools",
-        "GET /v1/indexer/query",
       ]),
+    );
+    // Indexer queries need an API key, so they are not a paid endpoint.
+    expect(api?.endpoints.map((endpoint) => endpoint.route)).not.toContain(
+      "GET /v1/indexer/query",
     );
     expect(
       api?.endpoints
