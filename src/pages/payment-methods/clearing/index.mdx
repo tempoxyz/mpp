@@ -1,14 +1,16 @@
 ---
-title: "Clearing payments: one deposit, net settlement"
-description: "Accept MPP payments as signed 4Mica guarantees backed by one deposit, with no transaction per request and net settlement when the cycle closes."
-imageDescription: "Guaranteed payments from one deposit that settle net"
+title: "Clearing payments: deposit once, settle net"
+description: "Accept MPP payments as signed guarantees from the 4Mica clearinghouse. One deposit backs payments to every seller, and each cycle settles as one net amount."
+imageDescription: "Deposit once, pay with a signature, settle net"
 ---
 
 import { MermaidDiagram } from '../../../components/MermaidDiagram'
 
-# Clearing [Guaranteed payments that settle net]
+# Clearing [Deposit once, pay with a signature, settle net]
 
-The clearing payment method lets a buyer pay any number of sellers from one deposit. The buyer deposits collateral with the [4Mica](https://4mica.io) clearinghouse once. Each payment is then a signed authorization against that collateral, which the clearinghouse turns into a signed guarantee for the seller. No transaction is sent per request: the guarantees of a cycle settle on-chain as one net amount per participant when the cycle closes.
+The clearing payment method pays through a clearinghouse instead of a transfer per request. A buyer deposits collateral once with [4Mica](https://4mica.io). Each request then carries a payment that the buyer signs against that collateral, and the clearinghouse answers with a signed guarantee that the seller serves on. When a settlement cycle ends, each participant's guarantees are netted and only the net amount settles.
+
+One deposit backs payments to every seller that accepts the method. The clearinghouse reserves the full amount of a payment before it issues the guarantee, so the same collateral can't back two payments.
 
 Clearing supports the [charge](#charge) intent on EVM chains. The reference implementation is [`@4mica/mpp`](https://www.npmjs.com/package/@4mica/mpp), which extends [`mppx`](https://github.com/wevm/mppx) with client and server handlers.
 
@@ -34,23 +36,31 @@ $ bun add @4mica/mpp mppx
     participant Clearinghouse
     Client->>Server: (1) GET /resource
     Server-->>Client: (2) 402 + Challenge (method=clearing, intent=charge)
-    Note over Client: (3) Sign a payment authorization bound to the Challenge
+    Note over Client: (3) Sign a payment for the Challenge
     Client->>Server: (4) GET /resource + Credential
-    Server->>Clearinghouse: (5) Verify and settle the authorization
+    Server->>Clearinghouse: (5) Submit the signed payment
     Clearinghouse-->>Server: (6) Signed guarantee
     Server-->>Client: (7) 200 OK + Receipt
 `} />
 
 1. **Server** responds with `402` and a Challenge that names the amount, the token, the recipient, and the chain.
-2. **Client** signs a payment authorization for that amount with the account that holds the collateral. The authorization's request ID is derived from the Challenge, so it can't be presented against another one.
-3. **Server** sends the authorization to the clearinghouse, which checks the signature and the collateral and returns a signed guarantee.
+2. **Client** signs a payment for that amount and recipient with the account that holds the collateral. The payment's request ID is derived from the Challenge, so it can't be presented against another one.
+3. **Server** submits the payment to the clearinghouse, which verifies the signature, reserves the amount against the buyer's collateral, and returns a signed guarantee.
 4. **Server** returns the resource with a Receipt that carries the guarantee.
+
+## Settlement
+
+A Receipt means the clearinghouse reserved the buyer's collateral and issued a guarantee. No funds move at that point.
+
+Funds move once per settlement cycle. When a cycle ends, the clearinghouse nets each participant's guarantees into one position per token and commits the positions on-chain. Net debtors pay, and net creditors claim. If a debtor doesn't pay by the deadline, the debit is taken from its collateral, up to the amount it signed for.
+
+Collateral stays in a contract that the buyer funds from its own wallet. A withdrawal returns to that wallet after a grace period. See [settlements](https://docs.4mica.io/core-concepts/settlements) in the 4Mica documentation for the full cycle.
 
 ## Charge
 
 The clearing implementation of the [charge](/intents/charge) intent.
 
-This method is best for agents that pay many sellers in small amounts: the buyer funds one deposit instead of one channel per seller, and neither side sends a transaction per request.
+Use it when a buyer pays many sellers in small amounts: one deposit backs every payment, and neither side sends a transaction per request.
 
 ### Server
 
@@ -84,7 +94,7 @@ export async function handler(request: Request) {
 
 ### Client
 
-Use `clearing.charge` with `Mppx.create` to handle `402` responses. The client signs the payment authorization with a 4Mica account from [`@4mica/sdk`](https://www.npmjs.com/package/@4mica/sdk) and retries with the Credential.
+Use `clearing.charge` with `Mppx.create` to handle `402` responses. The client signs the payment with a 4Mica account from [`@4mica/sdk`](https://www.npmjs.com/package/@4mica/sdk) and retries with the Credential.
 
 ```ts
 import { clearing } from '@4mica/mpp/client'
@@ -112,10 +122,10 @@ $ npx @4mica/cli deposit 1 --asset USDC --network base-sepolia
 
 ### Try it on testnet
 
-A demo seller on Base Sepolia accepts this method at `https://mpp.4mica.io/paid`. To have an agent create a test wallet, fund it, and pay the seller, give the agent this prompt:
+A demo seller on Base Sepolia accepts this method at `https://mpp.4mica.io/paid`. To have an agent create a test wallet, get test tokens from the seller, deposit them, and pay, give the agent this prompt:
 
 ```txt
-Pay an MPP seller with 4Mica credit on testnet: follow https://mpp.4mica.io/try.md
+Pay an MPP seller through 4Mica on testnet: follow https://mpp.4mica.io/try.md
 ```
 
 ### Request shape (decoded Challenge request)
@@ -123,17 +133,17 @@ Pay an MPP seller with 4Mica credit on testnet: follow https://mpp.4mica.io/try.
 - `amount`: string, in the token's base units
 - `currency`: string, the token contract address
 - `methodDetails.chainId`: number, the EVM chain ID of the clearinghouse deployment
-- `methodDetails.validation`: object (optional), a validation policy the payment has to carry
+- `methodDetails.validation`: object (optional), a validation requirement the payment has to carry
 - `recipient`: string, the address the guarantee is issued to
 
 ### Credential payload (decoded Credential payload)
 
-- `payment`: object, the payment authorization: payer, recipient, token, amount, cycle, and request ID
+- `payment`: object, the payment the buyer signs: payer, recipient, token, amount, settlement cycle, and request ID
 - `signature`: string, the payer's EIP-712 signature over `payment`
 
 ### Receipt
 
-The Receipt has `method` set to `clearing` and `status` set to `success` once the clearinghouse issues a guarantee for the payment. On-chain settlement follows when the cycle closes.
+The Receipt has `method` set to `clearing` and `status` set to `success` once the clearinghouse issues a guarantee for the payment.
 
-- `guarantee`: object, the clearinghouse's signed guarantee, which the buyer can verify
+- `guarantee`: object, the clearinghouse's signed guarantee, which anyone can verify against the signer the clearinghouse publishes
 - `reference`: string, the settlement cycle and the request ID, as `<cycle>:<request>`

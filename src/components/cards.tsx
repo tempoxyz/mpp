@@ -435,7 +435,7 @@ export function SolanaSessionCard() {
 export function ClearingMethodCard() {
   return (
     <Card
-      description="Guaranteed payments from one deposit that settle net"
+      description="Guaranteed payments from one deposit, settled net by 4Mica"
       icon="lucide:merge"
       title="Clearing"
       to="/payment-methods/clearing"
@@ -446,7 +446,7 @@ export function ClearingMethodCard() {
 export function ClearingChargeCard() {
   return (
     <Card
-      description="One-time payments guaranteed by a clearinghouse"
+      description="One-time payments backed by a 4Mica guarantee"
       icon="lucide:merge"
       title="Clearing charge"
       to="/payment-methods/clearing#charge"
