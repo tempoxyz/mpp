@@ -11531,6 +11531,67 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── FaxIt ────────────────────────────────────────────────────────────
+  {
+    id: "faxit",
+    name: "FaxIt",
+    owners: [{ id: 269594690, login: "monroeresidential" }],
+    url: "https://faxit.org",
+    serviceUrl: "https://faxit.org",
+    description:
+      "Send one-time outbound faxes to US and Canadian fax numbers ($1.49 for 1-10 pages, $2.69 for 11-45 pages) with PDF proof of delivery, cover sheets, automatic retries, and scheduling. Pay per fax via Stripe MPP with no subscription or API key.",
+    categories: ["web"],
+    integration: "first-party",
+    tags: ["fax", "pdf", "documents", "telecom", "mcp", "us", "canada"],
+    status: "active",
+    docs: {
+      homepage: "https://faxit.org/agents",
+      llmsTxt: "https://faxit.org/llms.txt",
+      apiReference: "https://faxit.org/openapi.json",
+    },
+    provider: { name: "FaxIt", url: "https://faxit.org" },
+    realm: "faxit.org",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: { body: {} },
+        route: "POST /v1/faxes/send-short",
+        desc: "Prepare and send a 1-10 page US/Canada outbound fax (PDF URL, base64, upload, or plain text)",
+        amount: "149",
+        unitType: "fax",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /v1/faxes/send-long",
+        desc: "Prepare and send an 11-45 page US/Canada outbound fax (PDF URL, base64, upload, or plain text)",
+        amount: "269",
+        unitType: "fax",
+      },
+      {
+        healthCheck: false,
+        route: "POST /v1/faxes/prepare",
+        desc: "Inspect PDF(s) or render plain text and calculate exact fax page count and price without charging",
+      },
+      {
+        healthCheck: false,
+        route: "POST /v1/faxes/:id/send",
+        desc: "Pay for and transmit a prepared fax using its exact page tier",
+        dynamic: true,
+        amountHint: "$1.49 (1-10 pages) or $2.69 (11-45 pages)",
+      },
+      {
+        healthCheck: false,
+        route: "GET /v1/faxes/:id",
+        desc: "Check live transmission status, carrier timeline, SHA-256 digest, and confirmation PDF links",
+      },
+      {
+        route: "GET /v1/pricing",
+        desc: "Get current US/Canada outbound fax pricing, limits, and active payment rails",
+      },
+    ],
+  },
 ];
 
 export {
