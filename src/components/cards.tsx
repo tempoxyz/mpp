@@ -432,6 +432,28 @@ export function SolanaSessionCard() {
   );
 }
 
+export function ClearingMethodCard() {
+  return (
+    <Card
+      description="Guaranteed payments from one deposit that settle net"
+      icon="lucide:merge"
+      title="Clearing"
+      to="/payment-methods/clearing"
+    />
+  );
+}
+
+export function ClearingChargeCard() {
+  return (
+    <Card
+      description="One-time payments guaranteed by a clearinghouse"
+      icon="lucide:merge"
+      title="Clearing charge"
+      to="/payment-methods/clearing#charge"
+    />
+  );
+}
+
 export function MonadMethodCard() {
   return (
     <Card
@@ -713,6 +735,8 @@ export const staticCards = [
   CardChargeCard,
   CardMethodCard,
   ChallengesCard,
+  ClearingChargeCard,
+  ClearingMethodCard,
   ClientQuickstartCard,
   CredentialsCard,
   CustomMethodCard,

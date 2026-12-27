@@ -1,0 +1,139 @@
+---
+title: "Clearing payments: one deposit, net settlement"
+description: "Accept MPP payments as signed 4Mica guarantees backed by one deposit, with no transaction per request and net settlement when the cycle closes."
+imageDescription: "Guaranteed payments from one deposit that settle net"
+---
+
+import { MermaidDiagram } from '../../../components/MermaidDiagram'
+
+# Clearing [Guaranteed payments that settle net]
+
+The clearing payment method lets a buyer pay any number of sellers from one deposit. The buyer deposits collateral with the [4Mica](https://4mica.io) clearinghouse once. Each payment is then a signed authorization against that collateral, which the clearinghouse turns into a signed guarantee for the seller. No transaction is sent per request: the guarantees of a cycle settle on-chain as one net amount per participant when the cycle closes.
+
+Clearing supports the [charge](#charge) intent on EVM chains. The reference implementation is [`@4mica/mpp`](https://www.npmjs.com/package/@4mica/mpp), which extends [`mppx`](https://github.com/wevm/mppx) with client and server handlers.
+
+## Installation
+
+:::code-group
+```bash [npm]
+$ npm install @4mica/mpp mppx
+```
+```bash [pnpm]
+$ pnpm add @4mica/mpp mppx
+```
+```bash [bun]
+$ bun add @4mica/mpp mppx
+```
+:::
+
+## How it works
+
+<MermaidDiagram chart={`sequenceDiagram
+    participant Client
+    participant Server
+    participant Clearinghouse
+    Client->>Server: (1) GET /resource
+    Server-->>Client: (2) 402 + Challenge (method=clearing, intent=charge)
+    Note over Client: (3) Sign a payment authorization bound to the Challenge
+    Client->>Server: (4) GET /resource + Credential
+    Server->>Clearinghouse: (5) Verify and settle the authorization
+    Clearinghouse-->>Server: (6) Signed guarantee
+    Server-->>Client: (7) 200 OK + Receipt
+`} />
+
+1. **Server** responds with `402` and a Challenge that names the amount, the token, the recipient, and the chain.
+2. **Client** signs a payment authorization for that amount with the account that holds the collateral. The authorization's request ID is derived from the Challenge, so it can't be presented against another one.
+3. **Server** sends the authorization to the clearinghouse, which checks the signature and the collateral and returns a signed guarantee.
+4. **Server** returns the resource with a Receipt that carries the guarantee.
+
+## Charge
+
+The clearing implementation of the [charge](/intents/charge) intent.
+
+This method is best for agents that pay many sellers in small amounts: the buyer funds one deposit instead of one channel per seller, and neither side sends a transaction per request.
+
+### Server
+
+Use `clearing.charge` to gate an endpoint behind a guaranteed payment. The method resolves the token and the clearinghouse for the network, creates the Challenge, verifies the Credential, and returns the Receipt.
+
+```ts
+import { clearing } from '@4mica/mpp/server'
+import { Mppx } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [
+    await clearing.charge({
+      network: 'base-sepolia',
+      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    }),
+  ],
+  realm: 'api.example.com',
+  secretKey: process.env.MPP_SECRET_KEY,
+})
+
+export async function handler(request: Request) {
+  const result = await mppx.charge({ amount: '0.01' })(request)
+
+  if (result.status === 402) return result.challenge
+
+  return result.withReceipt(Response.json({ data: '...' }))
+}
+```
+
+`network` is a hosted network name, such as `base-sepolia` or `base`, or a CAIP-2 ID. `amount` is a decimal amount of the token, which defaults to USDC.
+
+### Client
+
+Use `clearing.charge` with `Mppx.create` to handle `402` responses. The client signs the payment authorization with a 4Mica account from [`@4mica/sdk`](https://www.npmjs.com/package/@4mica/sdk) and retries with the Credential.
+
+```ts
+import { clearing } from '@4mica/mpp/client'
+import { FourMica } from '@4mica/sdk'
+import { Mppx } from 'mppx/client'
+
+const client = await FourMica.connect({
+  network: 'base-sepolia',
+  privateKey: process.env.FOURMICA_WALLET_PRIVATE_KEY,
+})
+
+const mppx = Mppx.create({
+  methods: [clearing.charge({ client: await client.lowLevel() })],
+  polyfill: false,
+})
+
+const response = await mppx.fetch('https://api.example.com/resource')
+```
+
+The paying account needs collateral before its first payment. Deposit it with the 4Mica CLI, which reads the same `FOURMICA_WALLET_PRIVATE_KEY`:
+
+```bash [test.sh]
+$ npx @4mica/cli deposit 1 --asset USDC --network base-sepolia
+```
+
+### Try it on testnet
+
+A demo seller on Base Sepolia accepts this method at `https://mpp.4mica.io/paid`. To have an agent create a test wallet, fund it, and pay the seller, give the agent this prompt:
+
+```txt
+Pay an MPP seller with 4Mica credit on testnet: follow https://mpp.4mica.io/try.md
+```
+
+### Request shape (decoded Challenge request)
+
+- `amount`: string, in the token's base units
+- `currency`: string, the token contract address
+- `methodDetails.chainId`: number, the EVM chain ID of the clearinghouse deployment
+- `methodDetails.validation`: object (optional), a validation policy the payment has to carry
+- `recipient`: string, the address the guarantee is issued to
+
+### Credential payload (decoded Credential payload)
+
+- `payment`: object, the payment authorization: payer, recipient, token, amount, cycle, and request ID
+- `signature`: string, the payer's EIP-712 signature over `payment`
+
+### Receipt
+
+The Receipt has `method` set to `clearing` and `status` set to `success` once the clearinghouse issues a guarantee for the payment. On-chain settlement follows when the cycle closes.
+
+- `guarantee`: object, the clearinghouse's signed guarantee, which the buyer can verify
+- `reference`: string, the settlement cycle and the request ID, as `<cycle>:<request>`
