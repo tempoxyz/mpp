@@ -39,9 +39,8 @@
     "@tempoxyz/cfwm": "3.0.0",
     "accounts": "^0.14.12",
     "gsap": "^3.15.0",
-    "hono": "^4.13.16",
+    "hono": "^4.13.17",
     "lottie-web": "^5.13.0",
-    "mermaid": "^11.17.2",
     "mppx": "0.23.9",
     "nuqs": "2.9.1",
     "react": "~19.3.1",
@@ -49,9 +48,9 @@
     "stripe": "^22.2.0",
     "tailwindcss": "^4.3.0",
     "viem": "2.57.19",
-    "vocs": "2.12.0",
+    "vocs": "2.14.1",
     "wagmi": "~3.6.21",
-    "waku": "1.0.0-rc.3"
+    "waku": "1.0.0-rc.5"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
