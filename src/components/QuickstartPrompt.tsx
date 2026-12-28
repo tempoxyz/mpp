@@ -12,7 +12,7 @@ Make a request to https://mpp.dev/api/ping/paid to test.`;
 
 export const SERVER_PROMPT = `Reference https://mpp.dev/quickstart/server.md
 
-Add MPP payments to my server. Follow the agent checklist on that page, use its defaults for anything I haven't specified, and tell me what you chose.
+Add MPP payments to my server. Follow the checklist on that page, use its defaults for anything I haven't specified, and tell me what you chose.
 Finish by running \`npx mppx inspect\` on each paid route and confirming it returns a 402 with the price and payment options you configured, without paying.`;
 
 export const ClientPrompt = withMarkdown(
