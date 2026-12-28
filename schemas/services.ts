@@ -144,6 +144,44 @@ export interface ServiceDef {
 
 // prettier-ignore
 export const services: ServiceDef[] = [
+  // TRACE — verify public source availability and quotation presence.
+  {
+    id: "trace-source-verification",
+    name: "TRACE",
+    url: "https://trace-mpp.trace-free.workers.dev/service",
+    serviceUrl: "https://trace-mpp.trace-free.workers.dev",
+    description:
+      "Check up to three public HTTPS sources and optional text quotations. Returns structured source observations and quotation matches; does not determine factual truth or authenticity. $1 per completed report.",
+    categories: ["data", "search", "web"],
+    integration: "first-party",
+    tags: ["source-verification", "citations", "research", "web"],
+    status: "beta",
+    docs: {
+      homepage: "https://trace-mpp.trace-free.workers.dev/service",
+      llmsTxt: "https://trace-mpp.trace-free.workers.dev/llms.txt",
+      apiReference: "https://trace-mpp.trace-free.workers.dev/openapi.json",
+    },
+    provider: {
+      name: "TRACE — Soldat Inconnu",
+      url: "https://stripe.com/@trace_mpp",
+    },
+    realm: "trace-mpp.trace-free.workers.dev",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        // A fresh caller-generated Idempotency-Key header is required for each report.
+        // The registry health-check fixture cannot supply that header.
+        healthCheck: false,
+        route: "POST /v1/verify",
+        desc: "Verify 1–3 public web sources and quotation presence",
+        amount: "100",
+        unitType: "report",
+        docs: "https://trace-mpp.trace-free.workers.dev/openapi.json",
+      },
+    ],
+  },
+
   // AIsa: fixed-price read-only operations from the public OpenAPI catalog.
   {
     id: "aisa",
