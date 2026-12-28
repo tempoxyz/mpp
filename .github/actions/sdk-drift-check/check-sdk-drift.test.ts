@@ -148,16 +148,6 @@ describe("parseLink", () => {
       });
     });
 
-    it("maps the migration guide as docs-only", () => {
-      const link = "/sdk/typescript/migrate-0-24";
-      expect(parseLink(link, prefix)).toEqual<SidebarReference>({
-        link,
-        area: "core",
-        namespace: "migrate-0-24",
-        docsOnly: true,
-      });
-    });
-
     it("maps MCP client docs to the MCP SDK entrypoint", () => {
       const result = parseLink("/sdk/typescript/client/McpClient.wrap", prefix);
       expect(result).toEqual<SidebarReference>({

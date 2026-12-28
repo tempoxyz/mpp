@@ -180,10 +180,6 @@ export function parseLink(
   const relativePath = link.slice(pathPrefix.length + 1); // Remove prefix and leading slash
   if (!relativePath) return null;
 
-  if (relativePath === "migrate-0-24") {
-    return { link, area: "core", namespace: relativePath, docsOnly: true };
-  }
-
   if (relativePath === "cli") {
     return {
       link,

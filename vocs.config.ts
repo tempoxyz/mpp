@@ -778,7 +778,6 @@ export default defineConfig({
         text: "TypeScript",
         items: [
           { text: "Getting started", link: "/sdk/typescript" },
-          { text: "Update to mppx 0.24", link: "/sdk/typescript/migrate-0-24" },
           {
             text: "Client reference",
             items: [
