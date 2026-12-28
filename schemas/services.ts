@@ -11531,6 +11531,73 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── Tactil ────────────────────────────────────────────────────────────
+  {
+    id: "tactil",
+    name: "Tactil",
+    owners: [{ id: 251882437, login: "dannybarr" }],
+    url: "https://tactil3d.vercel.app",
+    serviceUrl: "https://tactil3d.vercel.app",
+    description:
+      "3D printing and delivery for AI agents. Upload an STL or 3MF, compare live print quotes, and pay to have the item printed and delivered to the UK or US. Available over HTTP and MCP with no API key.",
+    icon: "https://tactil3d.vercel.app/favicon.ico",
+    categories: ["web"],
+    integration: "first-party",
+    tags: [
+      "3d-printing",
+      "manufacturing",
+      "physical",
+      "commerce",
+      "stl",
+      "3mf",
+      "mcp",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://tactil3d.vercel.app",
+      llmsTxt: "https://tactil3d.vercel.app/llms.txt",
+      apiReference: "https://tactil3d.vercel.app/openapi.json",
+    },
+    provider: { name: "Tactil", url: "https://tactil3d.vercel.app" },
+    realm: "Tactil",
+    intent: "charge",
+    payments: [
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      TEMPO_PAYMENT,
+      { method: "evm", currency: usdc(8453).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        healthCheck: false,
+        route: "POST /api/v1/uploads",
+        desc: "Free: upload an STL or 3MF as the raw request body",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/v1/quote",
+        desc: "Free: check printability and get live 3D print quotes",
+      },
+      {
+        healthCheck: false,
+        route: "GET /api/v1/quote",
+        desc: "Free: read an existing quote by quoteId query parameter",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/v1/orders",
+        desc: "Pay for a selected quote and have the item printed and delivered. Requires a valid quote, provider, and shipping address, with dryRun set to false.",
+        dynamic: true,
+        amountHint:
+          "Depends on the model, material, quantity, and delivery. The HTTP 402 challenge contains the exact quote total.",
+        unitType: "order",
+      },
+      {
+        healthCheck: false,
+        route: "GET /api/v1/orders/:id",
+        desc: "Free: get order and tracking status",
+      },
+    ],
+  },
 ];
 
 export {
