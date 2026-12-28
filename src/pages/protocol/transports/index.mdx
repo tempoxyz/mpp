@@ -155,7 +155,7 @@ MCP transports preserve the payment error category in the JSON-RPC code:
 | `-32043` | Payment verification failed |
 | `-32042` | Payment required |
 
-Payment errors include one or more Challenges in `error.data.challenges`. A payment-aware client can retry a `-32043` response when the server provides a replacement Challenge.
+Payment errors usually include Challenges in `error.data.challenges`. When the TypeScript SDK returns `-32043` with `error.data.problem.type` set to `https://paymentauth.org/problems/payment-outcome-unknown`, the Challenges array is empty. Retry the same Credential only, or reconcile the original payment.
 
 #### TypeScript constants
 
@@ -173,7 +173,7 @@ console.log(Mcp.errorCode(new Errors.InternalPaymentError()))
 
 ### Credential
 
-Credentials are passed in the `_meta` field of the tool call:
+Send Credentials in `params._meta` on a tool call with an `id`. The TypeScript SDK also reads root-level `_meta` as a fallback. Don't send paid operations as notifications:
 
 ```json
 {

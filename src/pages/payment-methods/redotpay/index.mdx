@@ -101,7 +101,7 @@ export async function handler(req: Request) {
     })
   }
 
-  const receipt = await payment.verifyCredential(authorization)
+  const receipt = await payment.broadcastCredential(authorization)
   return new Response(JSON.stringify({ ok: true, receipt }), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },

@@ -264,7 +264,7 @@ $ mppx account list --format json
 
 Problem Details fields containing nested objects or arrays are displayed as JSON rather than `[object Object]`. On payment retry, the CLI ignores fresh mppx issuance nonces but still rejects changes to payment terms or application metadata and requires a new approval.
 
-If a submitted Credential receives `payment-expired`, the CLI doesn't pay a fresh Challenge. It resends the original Credential only if the server offers the same Challenge again.
+If a submitted Credential receives `payment-expired`, the CLI doesn't pay a fresh Challenge. It resends the original Credential only if the server offers the same Challenge again. For [`payment-outcome-unknown`](/sdk/typescript/core/Errors#paymentoutcomeunknownerror), it can resend the same pull Credential without another Challenge. If the payment might still settle, the CLI reports that instead of paying again.
 
 ## Streaming output
 

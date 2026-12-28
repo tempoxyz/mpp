@@ -39,7 +39,7 @@ Ordered token addresses, known assets, or USD tokens from `viem/tokens`, either 
 
 Token metadata alone doesn't establish EIP-3009 support. Use `evm.assets.fromToken(token, { chainId, transfer })` with the correct authorization domain for supported tokens. Base Sepolia examples use USDC because the configured facilitator supports its EIP-3009 flow.
 
-The deprecated `currency` option accepts one asset. Don't combine it with `currencies`. Other options match [`evm.charge`](/sdk/typescript/server/Method.evm.charge).
+Use a one-element `currencies` array to accept one asset. Other options match [`evm.charge`](/sdk/typescript/server/Method.evm.charge).
 
 ## Return type
 

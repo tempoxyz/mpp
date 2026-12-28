@@ -256,6 +256,8 @@ type SessionReceipt = {
 }
 ```
 
+For session SSE, the response includes an initial `Payment-Receipt` header. Use the final `payment-receipt` event for the streamed usage.
+
 ### Stream paid items
 
 For billable per-item SSE and WebSocket streams, pass a generator function and await `stream.charge()` before generating each paid item. An already-created async iterable is rejected. To stream one request for a fixed price, use `unitType: 'request'`; automatic iterables are charged once before iteration. See [streaming usage](/guides/usage-based#streaming).

@@ -1,0 +1,44 @@
+---
+title: "Update to mppx 0.24"
+description: "Replace removed TypeScript SDK APIs and update how you handle payment outcomes."
+imageDescription: "Migrate your TypeScript MPP integration"
+---
+
+# Update to mppx 0.24
+
+Update your imports and options before upgrading from `mppx` 0.23. Removed constructor options can throw a `TypeError` at setup.
+
+## Imports and constructors
+
+| Before | Use instead |
+| --- | --- |
+| `mppx/mcp-sdk/client`, `mppx/mcp-sdk/server` | `mppx/mcp/client`, `mppx/mcp/server` |
+| Tempo helpers under the MCP client's `tempo` namespace | Import helpers such as `createChannelStore` from `mppx/tempo/client`. The MCP client exports the same `tempo` method namespace as `mppx/client`. |
+| `session`, `sessionMethod`, `Tempo.Session.Client.session` | `tempo.session()`; replace `session.manager()` with `tempo.session.manager()`. |
+| `Tempo.SessionLegacy` | `Tempo.Session` for TIP-1034 channels. |
+| `currency` on server `tempo()`, `tempo.charge()`, `tempo.session()`, `tempo.subscription()`, or `evm()` | `currencies: [currency]`. For Moderato, use `testnet: true` where supported or `chainId: 42431` for sessions. This doesn't change `currency` on an individual `evm.charge()` constructor or on a route's payment request. |
+| Server `stripe.charge()` | [`stripe.spt()`](/sdk/typescript/server/Method.stripe.spt) or `stripe.create(config).spt.charge()`. The client still uses `stripe.charge()`. |
+| Capitalized EVM `Assets` and `Chains`, or `x402.Assets` | Lowercase `assets` and `chains`. Import `Token` from `viem/tokens` instead of `ViemToken`. |
+| `zoneCredentialGraceMs` | `credentialGraceMs` for both hash and Zone Credentials. |
+| `maxInFlightReservations` and `maxInFlightTotalFee` in `feePayerPolicy` | Move both to `sponsorBudget`. |
+| `settleScheduled` option on `tempo.Ws.serve()` | `onChargeCommitted`. You can still pass `mppx.session.settleScheduled` as its callback. |
+
+## Lifecycle hooks and settlement
+
+- Replace `mppx.verifyCredential()` with [`mppx.broadcastCredential()`](/sdk/typescript/server/Mppx.broadcastCredential). To check a Credential without consuming payment state, use [`mppx.validateCredential()`](/sdk/typescript/server/Mppx.validateCredential) instead.
+- Replace the combined `verify` hook (and `Method.VerifyFn` type) on [`Method.toServer`](/sdk/typescript/core/Method.toServer) with `broadcast` and an optional, non-mutating `validate`. Don't use the internal `preflight`, `respond`, or `stableBinding` hooks. Remove `rebuildChallengeOnFailure`; retries reuse the original Challenge.
+- Replace `verifyCredentialPayload`, `VerifyCredentialActionParameters` and `VerifyCredentialPayloadParameters` in session helpers with `broadcastCredentialPayload`, `BroadcastCredentialActionParameters` and `BroadcastCredentialPayloadParameters`.
+- Replace the `onChallengeCreated`, `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, `onPaymentResponse`, and `onPaymentSuccess` shortcuts with [`mppx.on(event, handler)`](/extensions/payment-hooks). Replace a per-method `onPaymentSuccess` callback with `mppx.on('payment.success', handler)` and filter by `method.name` and `method.intent`. Use `method.alias` or the request currency to distinguish offers with the same name and intent.
+- Replace `onSessionSettlement` and `onSessionSettlementFailure` on the `tempo.session()` factory with `mppx.on('settlement.success', handler)` and `mppx.on('settlement.failed', handler)`.
+- Replace `onPaymentRequired` and its type on [`McpClient.wrap`](/sdk/typescript/client/McpClient.wrap) with `onChallenge`. Return `false` to decline, `undefined` to pay by default, or the Credential to send. Use `null` as the per-call override to skip the configured hook. For fetch, return approval decisions from `onChallenge`, not from a `challenge.received` observer.
+
+## Identity
+
+- Import generic HTTP signature constants and types from `mppx/extensions/identity/http-signature`, not `mppx/extensions/identity`.
+- Import `header` and `requiredHeader` from the [attestation constants](/sdk/typescript/core/Attestation.Constants), not `EmailOtp.Constants`.
+- Set `audience` to the API origin as a string in attestation, email OTP, and World ID verifiers. For multiple origins, configure a verifier for each trusted origin.
+- Return a fixed [identity status](/sdk/typescript/core/Identity.Status) instead of returning or throwing a numeric `code`. Omit `stage` and `challenge` from request verifiers. Use the route's `identity: { payment }` option for a [payment check](/extensions/identity/how-it-works#payment-checks) instead.
+
+## Retry behavior
+
+A Tempo charge may return `402` without a Challenge when the broadcast outcome is unknown. Retry with the same Credential or reconcile the original payment before attempting another. See [`PaymentOutcomeUnknownError`](/sdk/typescript/core/Errors#paymentoutcomeunknownerror).

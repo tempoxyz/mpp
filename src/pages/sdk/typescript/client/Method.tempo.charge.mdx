@@ -16,6 +16,8 @@ import { SigningAccountTabs } from '../../../../components/SigningAccountTabs'
 
 Creates a Tempo charge payment method for client-side transaction and proof signing.
 
+For a non-zero charge, the client only pays a TIP-20 token address. It skips offers with unsupported currencies before creating a Credential.
+
 ## Usage
 
 <Tabs stateKey="account-source">

@@ -84,9 +84,9 @@ Route policy for the lowercased address. Return `false` to reject it as `forbidd
 
 ### audience
 
-- **Type:** `string | ((request: Request) => string)`
+- **Type:** `string`
 
-Your API's public origin. URLs normalize to their origin, so a trailing slash matches. The function form is deprecated: it's only safe where your platform guarantees the request's host, since a caller-controlled `Host` header can otherwise bypass audience isolation.
+Your API's public origin. URLs normalize to their origin, so a trailing slash matches.
 
 ### clockTolerance (optional)
 

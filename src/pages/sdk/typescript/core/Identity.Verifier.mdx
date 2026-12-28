@@ -56,7 +56,7 @@ Use [`Identity.from`](/sdk/typescript/core/Identity.from) when a callback return
 | `forbidden` | Required `reason`, optional `headers` | `403` |
 | `unavailable` | Required `reason`, optional `headers` | `503` |
 
-`headers` has type `HeadersInit` and carries protocol challenges or errors. The deprecated numeric `code` on `missing` and `invalid` is still honored: `403` maps to `forbidden`, `503` to `unavailable`, and other codes are sent as given. Prefer fixed statuses; see [`Identity.Status`](/sdk/typescript/core/Identity.Status) for precedence.
+`headers` has type `HeadersInit` and carries protocol challenges or errors. See [`Identity.Status`](/sdk/typescript/core/Identity.Status) for the HTTP status mapping.
 
 A route identity list requires every verifier. [`Identity.anyOf`](/sdk/typescript/core/Identity.anyOf) accepts alternatives. Each verifier runs at most once per request, including when reused across composed offers; successful values are keyed by that exact verifier object in `result.identity`.
 
@@ -69,24 +69,11 @@ A route identity list requires every verifier. [`Identity.anyOf`](/sdk/typescrip
 
 Declares that `verify` reads `Authorization`. Set `requiresAuth: true` on `Mppx.create` so the identity proof keeps `Authorization` and Payment Credentials use `Payment-Authorization`. `Identity.anyOf` propagates this flag through nested alternatives.
 
-### challenge (optional, deprecated)
-
-- **Type:** `(request: Request, context: { readonly nonce: string }) => unknown`
-
-Ignored. Payment-stage verifiers were replaced by the route's experimental `identity: { payment }` check, whose `requires` values are sent in `Identity-Required`.
-
 ### headers (optional)
 
 - **Type:** `{ request?: readonly string[]; response?: readonly string[] }`
 
 Identity protocol headers. The proxy strips declared request headers before forwarding to an upstream service and strips declared response headers before returning its response. Declare any proof or challenge header your verifier sends. Payment checks use the same property, and `Identity.anyOf` combines member declarations.
-
-### stage (optional, deprecated)
-
-- **Type:** `'request' | 'payment'`
-- **Default:** `'request'`
-
-Omit it. Every verifier runs at request stage; `'payment'` throws. Use the experimental route payment check for checks bound to a payment Challenge and Credential.
 
 ### verify
 

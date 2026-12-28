@@ -172,16 +172,6 @@ Metadata included in the Challenge and attached to the Stripe `PaymentIntent`. `
 
 Stripe Business Network profile ID.
 
-### onPaymentSuccess (optional, deprecated)
-
-:::warning
-Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
-:::
-
-- **Type:** `Method.OnPaymentSuccessFn<typeof stripe.Methods.charge>`
-
-Runs after this SPT payment succeeds. The hook receives the optional associated Challenge, canonical request, its Receipt, the HTTP input when available, and the resolved pre-transform `requestInput` when route options are available. Hook errors are isolated from payment handling.
-
 ### paymentMethodTypes
 
 - **Type:** `string[]`

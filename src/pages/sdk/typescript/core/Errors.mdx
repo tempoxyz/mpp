@@ -74,7 +74,7 @@ export function observe(error: unknown) {
 | `PaymentRequiredError` | `payment_required` | `402` |
 | `SignerMismatchError` | `session.signer_mismatch` | `402` |
 | `VerificationFailedError` | `verification_failed` | `402` |
-| `PaymentOutcomeUnknownError` | `payment_outcome_unknown` | — |
+| `PaymentOutcomeUnknownError` | `payment_outcome_unknown` | `402` |
 | `StripeChargeError` | `stripe.*` | `402` or `500` |
 
 Errors that aren't Problem Details have a fixed code and no HTTP status: `BroadcastOutcomeUnknownError` (`broadcast_outcome_unknown`), `ConfigurableVouchersUnsupportedError` (`tempo.configurable_vouchers_unsupported`), `FacilitatorResponseError` (`x402.facilitator_response_invalid`), `FeePayerValidationError` (`tempo.fee_payer_rejected`), `LegacyUnicodeEscapedChallengeError` (`legacy_unicode_escaped_challenge`), `OfferUnavailableError` (`offer_unavailable`), `PaymentLimitExceededError` (`payment_limit_exceeded`), `PaymentSimulationError` (`tempo.simulation_failed`), `SignerConfigChangedError` (`tempo.signer_config_changed`), `SpendingLimitExceededError` (`tempo.spending_limit_exceeded`), and `ZoneSettlementPendingError` (`tempo.zone_settlement_pending`).
@@ -136,11 +136,15 @@ The server escaped a Challenge ID-bound parameter as `\\uXXXX`. Upgrade the serv
 
 `VerificationFailedError`, `InternalPaymentError`, and custom `PaymentError` subclasses accept `retryAfter` in seconds. The HTTP transport sends it in the `Retry-After` response header. Use it when retrying the same operation later may succeed; Tempo subscription activations and renewals already in flight use one second.
 
+### PaymentOutcomeUnknownError
+
+A `402` with the problem type `https://paymentauth.org/problems/payment-outcome-unknown` means the last payment may still settle. The server sends no new Challenge. For a pull payment, automatic fetch and MCP clients and the CLI retry with the exact same Credential within their existing retry limits. The fetch client reports uncertainty through `payment.failed` if it stops without settling; the MCP client throws. For a Tempo push payment, the SDK throws with the transaction hash, even on the last attempt, so you can look up the original payment. Don't sign or push a new payment while that outcome is unknown.
+
 ### BroadcastOutcomeUnknownError
 
 A server broadcast fails without proving whether the node accepted the transaction, and no on-chain transaction receipt arrives before polling stops. The transaction may still be included until `validBefore` (Unix seconds). Look up `transactionHash` before retrying; after `validBefore` passes, a lookup can settle the outcome because the transaction can no longer be included. Without an expiry, continue reconciliation rather than assuming failure.
 
-This is an `Error`, not a `PaymentError`. Server HTTP handlers return a generic `500` `InternalPaymentError` whose `cause` holds this error.
+This is an `Error`, not a `PaymentError`. The payment handler returns a `402` `payment-outcome-unknown` problem without a new Challenge. On the server, the original error is available as `cause` on `PaymentOutcomeUnknownError`. The problem body doesn't include the Credential or hash.
 
 | Property | Type | Description |
 | --- | --- | --- |

@@ -21,7 +21,7 @@ Payment events let you attach logging, metrics, tracing, and request-local conte
 mppx has two kinds of callbacks. Which one you use depends on whether the callback changes what happens.
 
 - **Hooks decide.** A hook is a function you pass as an option, such as `onChallenge` on `Mppx.create`. Its return value, or an error it throws, changes how the payment proceeds. Each decision has one owner, so a hook takes one function.
-- **Events observe.** An event is a name you subscribe to with `on(name, handler)`, such as `payment.success`. It reports something that already happened. Any number of handlers can listen, their return values are ignored, and errors they throw don't change payment handling. The one exception is deprecated: a client `challenge.received` handler that returns a Credential still pays with it (see [Client events](#client-events)). That makes events safe for logging, metrics, and side effects.
+- **Events observe.** An event is a name you subscribe to with `on(name, handler)`, such as `payment.success`. It reports something that already happened. Any number of handlers can listen, their return values are ignored, and errors they throw don't change payment handling. That makes events safe for logging, metrics, and side effects.
 
 If a callback can stop, change, or approve a payment, it's a hook. If it only needs to know a payment happened, use an event.
 
@@ -73,7 +73,7 @@ Register server event handlers on the object returned by `Mppx.create` from `mpp
 | `settlement.failed` | A scheduled settlement or close transaction fails |
 | `*` | Any server payment event fires |
 
-Subscribe with `payment.on(event, handler)`. The `onChallengeCreated`, `onPaymentSuccess`, and `onPaymentFailed` shortcuts are deprecated and scheduled for removal in a later release.
+Subscribe with `payment.on(event, handler)`.
 
 The settlement events need mppx 0.23.0 or later. They can fire outside any payment request, such as for a scheduled settlement. See [Session settlement events](#session-settlement-events).
 
@@ -137,7 +137,7 @@ payment.on('payment.success', async ({ challenge, input, method, receipt, reques
 })
 ```
 
-The per-method `onPaymentSuccess` constructor option is deprecated and scheduled for removal in a later release. `challenge` is optional, and `input` is absent for standalone `broadcastCredential` and `verifyCredential` calls.
+`challenge` is optional, and `input` is absent for standalone `broadcastCredential` calls. Filter by `method.name` and `method.intent`. To distinguish offers with the same name and intent, check `method.alias` when set, or compare `request.currency` and `request.methodDetails.chainId`.
 
 ## Client events
 
@@ -151,7 +151,7 @@ Register client event handlers on the object returned by `Mppx.create` from `mpp
 | `payment.failed` | Challenge parsing, Credential creation, or retry handling fails |
 | `*` | Any client payment event fires |
 
-Subscribe with `mppx.on(event, handler)`. Client events are observers: thrown errors are ignored and do not change payment handling. To decide how to pay, use the `onChallenge` option of `Mppx.create`. Returning a Credential from `challenge.received` still works but is deprecated. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release. Until then, a `challenge.received` handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
+Subscribe with `mppx.on(event, handler)`. Client events are observers: thrown errors are ignored and do not change payment handling. To decide how to pay, use the `onChallenge` option of `Mppx.create`. The handler’s return value is ignored. If the handler calls the event’s `createCredential()`, the SDK sends that Credential without calling `onChallenge`. To let `onChallenge` decide, observe the event without creating a Credential.
 
 ```ts twoslash [client.ts]
 import { Mppx, tempo } from 'mppx/client'
@@ -286,7 +286,7 @@ payment.on('settlement.failed', ({ chainId, channelId, error, trigger }) => { //
 })
 ```
 
-These events replace the deprecated `tempo.session` options `onSessionSettlement` and `onSessionSettlementFailure`, which still run and are scheduled for removal in a later release. Event payloads are the same, plus `method`.
+Listen for settlement events on the server `mppx` instance. Use `method` to identify the configured offer.
 
 ## Subscription intent
 
