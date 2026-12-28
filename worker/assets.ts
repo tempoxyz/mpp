@@ -1,9 +1,4 @@
-import {
-  prefersMarkdown,
-  representationVary,
-  searchEngineUserAgents,
-  terminalUserAgents,
-} from "../node_modules/vocs/dist/internal/markdown-negotiation.js";
+import * as Negotiation from "vocs/server/negotiation";
 
 type Assets = { fetch(request: Request): Promise<Response> };
 
@@ -15,7 +10,7 @@ function fetchAt(assets: Assets, url: URL, pathname: string, method: string) {
 
 function withVary(response: Response, contentType?: string) {
   const headers = new Headers(response.headers);
-  headers.append("Vary", representationVary);
+  headers.append("Vary", Negotiation.vary);
   if (contentType) {
     headers.set("Content-Type", contentType);
     headers.set("Cache-Control", "public, max-age=0, must-revalidate");
@@ -59,17 +54,17 @@ export async function serveAsset(request: Request, assets: Assets) {
   }
 
   if ((explicitMarkdown || cleanPath) && !pathname.startsWith("/assets/")) {
-    const accept = request.headers.get("accept") ?? "";
-    const userAgent = request.headers.get("user-agent") ?? "";
-    if (prefersMarkdown({ pathname, accept, userAgent })) {
-      const isRootText =
-        pathname === "/" &&
-        !searchEngineUserAgents.some((agent) => userAgent.includes(agent)) &&
-        (accept.includes("text/markdown") ||
-          terminalUserAgents.some((agent) => userAgent.includes(agent)));
-      const markdownPath = isRootText
-        ? "/llms.txt"
-        : `/assets/md${explicitMarkdown ? pathname : `${pathname.replace(/\/$/, "") || "/index"}.md`}`;
+    const wantsMarkdown = Negotiation.prefers({
+      accept: request.headers.get("accept") ?? undefined,
+      pathname,
+      userAgent: request.headers.get("user-agent") ?? undefined,
+    });
+    if (wantsMarkdown) {
+      // An agent asking for the home page gets the index (llms.txt).
+      const markdownPath =
+        pathname === "/"
+          ? "/llms.txt"
+          : `/assets/md${explicitMarkdown ? pathname : Negotiation.path(pathname)}`;
       const markdown = await fetchAt(assets, url, markdownPath, method);
       if (markdown.ok)
         return withVary(markdown, "text/markdown; charset=utf-8");
