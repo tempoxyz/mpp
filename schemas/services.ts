@@ -11531,6 +11531,81 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Korzy ────────────────────────────────────────────────────────────
+  {
+    id: "korzy",
+    name: "Korzy",
+    owners: [{ id: 3161694, login: "ChristianBako" }],
+    url: "https://korzy.co",
+    serviceUrl: "https://api.korzy.co",
+    description:
+      "United States tax parcel, jurisdiction, zoning, flood zone, environmental, utility, energy, and logistics records at and near any address or coordinates. Query 48 structured geospatial layers as JSON with pay-per-request access and no account or API key required.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: [
+      "geospatial",
+      "real-estate",
+      "parcels",
+      "zoning",
+      "flood-zones",
+      "infrastructure",
+      "energy",
+      "environmental",
+      "logistics",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://korzy.co/docs/",
+      llmsTxt: "https://korzy.co/llms.txt",
+      apiReference: "https://korzy.co/openapi.json",
+    },
+    provider: { name: "Korzy, Inc.", url: "https://korzy.co" },
+    realm: "api.korzy.co",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        route: "GET /v1/layers",
+        desc: "List all 48 US geospatial layers, filterable kinds, default and max search radii, parcel includes, and credit costs",
+      },
+      {
+        healthCheck: {
+          body: {
+            address: "1600 Glenarm Pl, Denver, CO 80202",
+            at: ["parcel"],
+          },
+        },
+        route: "POST /v1/lookup",
+        desc: "Look up US tax parcel, jurisdiction, zoning, flood zone, environmental, utility, energy, and logistics records at and near an address or coordinates",
+        dynamic: true,
+        amountHint:
+          "$0.50 minimum ($0.02/credit at 25+ credits; 1 credit base + 1 per layer, +2 for terrain)",
+      },
+      {
+        healthCheck: {
+          body: {
+            items: [{ address: "1600 Glenarm Pl, Denver, CO 80202" }],
+            at: ["parcel"],
+          },
+        },
+        route: "POST /v1/batch",
+        desc: "Run the same US geospatial layer lookup across 1 to 25 addresses, coordinates, or parcel IDs in one request",
+        dynamic: true,
+        amountHint:
+          "$0.50 minimum ($0.02/credit at 25+ credits, up to 25 items per batch)",
+      },
+      {
+        healthCheck: {
+          path: "/v1/records/power_plants:57695",
+        },
+        route: "GET /v1/records/:id",
+        desc: "Fetch one US land, infrastructure, energy, environmental, or logistics record by Korzy item ID with full properties and GeoJSON geometry",
+        amount: "50",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
