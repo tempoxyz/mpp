@@ -11531,6 +11531,42 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // Human on Call by VoxBux: operator-approved human review with post-work billing.
+  {
+    categories: ["ai", "data", "web"],
+    description:
+      "On-demand authorized human visual review, ordinary website QA, fact-checking, and research for AI workflows. Request scoped access with payer email confirmation. Pay the final time-based bill after human work is complete.",
+    docs: {
+      apiReference: "https://relay.voxbux.com/openapi.json",
+      homepage: "https://relay.voxbux.com/agents",
+      llmsTxt: "https://relay.voxbux.com/llms.txt",
+    },
+    endpoints: [
+      {
+        desc: "Pay for a completed, authenticated task using the Stripe MPP challenge. Requires a job ID and scoped X-VoxBux-Agent-Key; select payment_channel=mpp when submitting. Initial automatic tasks are capped at $30.",
+        docs: "https://relay.voxbux.com/api/mpp",
+        dynamic: true,
+        amountHint: "$10 per started minute, capped at the approved maximum",
+        healthCheck: false,
+        route: "POST /api/agent/jobs/{job_id}/mpp",
+        unitType: "minute",
+      },
+    ],
+    id: "human-on-call-voxbux",
+    integration: "first-party",
+    intent: "charge",
+    name: "Human on Call by VoxBux",
+    owners: [{ id: 373062536, login: "lupongdui-blip" }],
+    payments: [STRIPE_PAYMENT],
+    provider: { name: "VoxBux", url: "https://voxbux.com" },
+    realm: "relay.voxbux.com",
+    serviceUrl: "https://relay.voxbux.com",
+    status: "beta",
+    tags: ["human-in-the-loop", "visual-review", "website-qa", "fact-checking"],
+    url: "https://voxbux.com",
+  },
+
+
 ];
 
 export {
