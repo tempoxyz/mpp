@@ -11531,6 +11531,47 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // ── BestEOR.co ───────────────────────────────────────────────────────
+  {
+    id: "besteor",
+    name: "BestEOR.co",
+    owners: [{ id: 337962266, login: "founden-bot" }],
+    url: "https://besteor.co",
+    serviceUrl: "https://besteor.co",
+    description:
+      "Primary-source-cited 2027 Employer of Record (EOR) pricing (97 providers) and statutory employer payroll taxes (139 countries). Single-request compliance audit combining January 2027 employer taxes, ranked EOR quotes, 3-year entity break-even, and statutory contractor misclassification exposure.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: [
+      "eor",
+      "global-payroll",
+      "employer-taxes",
+      "hr-compliance",
+      "misclassification",
+      "hiring-costs",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://besteor.co",
+      llmsTxt: "https://besteor.co/llms.txt",
+      apiReference: "https://besteor.co/openapi.json",
+    },
+    provider: { name: "BestEOR.co (O-mega Enterprise, Inc.)", url: "https://besteor.co" },
+    realm: "besteor.co",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: {
+          path: "/api/v1/eor-audit?country=germany&salary=100000&people=1",
+        },
+        route: "GET /api/v1/eor-audit",
+        desc: "Complete 2027 country hiring cost, EOR quote, 3-year entity break-even, and statutory contractor misclassification audit",
+        amount: "50000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
