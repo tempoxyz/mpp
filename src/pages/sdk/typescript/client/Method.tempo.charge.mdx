@@ -16,6 +16,8 @@ import { SigningAccountTabs } from '../../../../components/SigningAccountTabs'
 
 Creates a Tempo charge payment method for client-side transaction and proof signing.
 
+For a non-zero charge, the client only pays a TIP-20 token address. It skips offers with unsupported currencies before creating a Credential.
+
 ## Usage
 
 <Tabs stateKey="account-source">
@@ -209,7 +211,7 @@ Client identifier used to derive the client fingerprint in attribution memos.
 
 - **Type:** `readonly Currency[]`
 
-Allowlist of TIP-20 addresses, chain-indexed tokens, or resolved tokens from `viem/tokens`. Addresses match without case sensitivity; tokens must match on the signing chain. A resolved token only matches its own chain. Checked again before signing when the Challenge omits a chain. An empty list rejects every offer. Required with `maxAmount` or `maxAtomicAmount`. See [`Currency`](/sdk/typescript/core/Currency).
+Allowlist of TIP-20 addresses, chain-indexed tokens, or resolved tokens from `viem/tokens`. Addresses match without case sensitivity; tokens must match on the signing chain. A resolved token only matches its own chain. Checked again on the signing chain when the Challenge omits `chainId` or sets it to `null`. An empty list rejects every offer. Required with `maxAmount` or `maxAtomicAmount`. See [`Currency`](/sdk/typescript/core/Currency).
 
 ### decimals (optional)
 

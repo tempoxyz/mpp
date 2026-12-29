@@ -222,7 +222,6 @@ type Page =
   | { path: '/sdk/typescript/server/Link.tokenVerifier'; render: 'static' }
   | { path: '/sdk/typescript/server/Method.evm.charge'; render: 'static' }
   | { path: '/sdk/typescript/server/Method.evm'; render: 'static' }
-  | { path: '/sdk/typescript/server/Method.stripe.charge'; render: 'static' }
   | { path: '/sdk/typescript/server/Method.stripe.create'; render: 'static' }
   | { path: '/sdk/typescript/server/Method.stripe.findOrCreateDepositAddress'; render: 'static' }
   | { path: '/sdk/typescript/server/Method.stripe'; render: 'static' }
@@ -238,7 +237,6 @@ type Page =
   | { path: '/sdk/typescript/server/Mppx.create'; render: 'static' }
   | { path: '/sdk/typescript/server/Mppx.toNodeListener'; render: 'static' }
   | { path: '/sdk/typescript/server/Mppx.validateCredential'; render: 'static' }
-  | { path: '/sdk/typescript/server/Mppx.verifyCredential'; render: 'static' }
   | { path: '/sdk/typescript/server/Persona.PersonaError'; render: 'static' }
   | { path: '/sdk/typescript/server/Persona.create'; render: 'static' }
   | { path: '/sdk/typescript/server/Persona.paymentCheck'; render: 'static' }

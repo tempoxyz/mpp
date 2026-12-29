@@ -149,7 +149,7 @@ URL used for constructing synthetic route requests. `ws://` and `wss://` schemes
 
 ## Advanced options
 
-Use `tempo.Ws.serve()` when a custom integration manages its own store or post-charge behavior. Pass `beforeCharge` to verify live reserve state and `onChargeCommitted` to run a hook after each nonzero stream charge commits. The legacy `settleScheduled` option remains as a deprecated alias.
+Use `tempo.Ws.serve()` when a custom integration manages its own store or post-charge behavior. Pass `beforeCharge` to verify live reserve state and `onChargeCommitted` to run a hook after each nonzero stream charge commits.
 
 `beforeCharge` has type `(channelId: Hex) => void | Promise<void>`. `mppx.session.serveWebSocket()` supplies the configured Session method's reserve verifier automatically.
 

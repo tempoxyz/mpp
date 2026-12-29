@@ -84,9 +84,9 @@ Optional `uid` correlates facts about the same user within one issuer. `cnf` has
 
 ### audience
 
-- **Type:** `string | ((request: Request) => string)`
+- **Type:** `string`
 
-Your API's public origin, which attestations must be bound to. URLs normalize to their origin, so a trailing slash matches. The function form is deprecated: it's only safe where your platform guarantees the request's host, since many Node servers build the URL from the caller's `Host` header.
+Your API's public origin, which attestations must be bound to. URLs normalize to their origin, so a trailing slash matches.
 
 ### clockTolerance (optional)
 
