@@ -20,6 +20,8 @@ MPP's discovery system lets buyers—agents, apps, or people—learn what your e
 Discovery documents are informational hints. The runtime `402` Challenge remains the authoritative source of payment terms. Clients use discovery for display and planning, but defer to the Challenge for actual payment.
 :::
 
+To publish offers that pass `mppx/discovery` validation, include `amount`, `intent`, and `method` in each offer. Use `amount: null` for dynamic prices.
+
 ## Registries
 
 Registries aggregate discovery documents from multiple services, so buyers can find paid APIs.

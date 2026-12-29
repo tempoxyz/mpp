@@ -74,6 +74,10 @@ app.post(
 )
 ```
 
+#### Body-bound offers
+
+If an offer uses `digest`, save the original bytes in `req.rawBody` with the body parser's `verify` callback, or pass a binary body. Parsed JSON or form data alone isn't enough to reproduce the original bytes. Without those bytes, Express drops the digest-bound offer from a composed route or returns `500` for a route with one digest-bound offer.
+
 ### Session payments
 
 Use `mppx.session()` with `tempo.session()` to gate routes behind current v2 Sessions.

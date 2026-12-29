@@ -245,7 +245,7 @@ ${tier === "webBotAuth" ? "  botKey: CryptoKey\n" : ""}  recipient: Address
 ${nonce ? "  // Use a shared store in production, such as a Durable Object or Redis.\n  const store = Store.memory()\n" : ""}  const mppx = Mppx.create({
     methods: [tempo({
       chainId: tempoModerato.id, // 42431: Tempo Moderato testnet
-      currency: '0x20c0000000000000000000006a37DA5C996874BE', // OUSD on Tempo
+      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
       getClient: () => client,
       recipient: options.recipient,
     })],
@@ -335,7 +335,7 @@ export function explanations(source: string) {
       "Handle the payment Challenge and retry the request with a Credential.",
     ],
     [
-      "currency:",
+      "currencies:",
       "Price payments in OUSD on Tempo Moderato. The recipient is the address receiving payment.",
     ],
     [

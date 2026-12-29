@@ -17,7 +17,7 @@ The `charge` intent for the Tempo payment method. Requests a one-time payment fr
 
 Non-zero charges verify on-chain transfers. Zero-amount charges verify a `proof` payload signed by the client's identity key and return a Receipt without broadcasting a transaction.
 
-For push payments (`hash` and Zone Credentials), the primary transfer carries the Challenge-bound attribution memo. Pull (`transaction`) Credentials can pay with a plain transfer or an unrelated memo, but can't use an attribution memo for another realm or Challenge. If the Challenge specifies `methodDetails.memo`, the primary transfer must match it and the Credential must use pull mode.
+For push payments (`hash` and Zone Credentials), the primary transfer carries the Challenge-bound attribution memo. Pull (`transaction`) Credentials can pay with a plain transfer or an unrelated memo, but can't use an attribution memo for another realm or Challenge. If the Challenge specifies a non-null `methodDetails.memo`, the primary transfer must match it and the Credential must use pull mode. A null primary or split memo is treated as absent. Claims for transfers paid with a memo shared across Challenges persist after the original Challenge expires.
 
 Replayed Credentials receive `402` with a fresh Challenge and the `invalid-challenge` problem type. Reconcile an uncertain outcome before creating another Credential.
 
@@ -288,9 +288,7 @@ Tempo chain ID. `testnet: true` selects `42431`; an explicit `chainId` takes pre
 
 Maximum milliseconds to confirm a non-zero charge when `waitForConfirmation` is `true`. Synchronous broadcast uses at most two thirds of this time. After an ambiguous error (including `ExpiringNonceReplay`), `mppx` polls until the deadline or two seconds after transaction expiry (whichever comes first), then makes a final lookup. If unresolved, it throws `Errors.BroadcastOutcomeUnknownError` with `transactionHash`, optional `validBefore`, and the RPC error as `cause`. Definitive rejections fail immediately.
 
-Reconcile the known hash before starting a new payment. An unknown broadcast outcome is not a failed payment.
-
-If a broadcast attempt fails before settlement completes, the server releases its transaction-hash claim. Retrying the same Credential can then recover a transaction that was already included without treating it as a replay.
+The HTTP handler answers an unresolved broadcast with [`payment-outcome-unknown`](/sdk/typescript/core/Errors#paymentoutcomeunknownerror) and no new Challenge. Retry the same Credential or reconcile its known hash before starting a new payment. The server records the broadcast before sending and can recover its own included transaction for the original Challenge from the receipt. It won't accept a transaction Credential for a transaction already on-chain that the server didn't broadcast. If the transfer was already counted during recovery, it reports `verification-failed`; ordinary replays still report `invalid-challenge`.
 
 ### currencies (optional)
 
@@ -298,12 +296,6 @@ If a broadcast attempt fails before settlement completes, the server releases it
 - **Default:** OUSD, then USDC.e on mainnet; OUSD, then pathUSD on Moderato
 
 Ordered accepted addresses, chain-indexed tokens such as `ousd`, or resolved tokens such as `ousd(42431)` from `viem/tokens`. An explicit list replaces the defaults. Tokens resolve on the configured chain; a resolved token only matches its own chain. Unavailable and non-USD tokens are skipped, and duplicate addresses are removed. An empty resolved list throws. Ordering controls presentation, not client selection or automatic swaps. See [`Currency`](/sdk/typescript/core/Currency).
-
-### currency (optional, deprecated)
-
-- **Type:** `string`
-
-Accepts one token address. Use `currencies: [currency]` instead. Don't set both options. Wire Challenges and per-handler overrides still use singular `currency`.
 
 ### decimals (optional)
 
@@ -324,21 +316,19 @@ External identifier for the payment.
 
 Account or remote service for sponsoring transaction fees. Pass a viem `Account` to co-sign locally, a URL string to use a remote [fee payer service](https://docs.tempo.xyz/sdk/typescript/server/handler.feePayer), an object with `fetch`, `headers`, and `url` to customize remote requests, or `true` when the `account` parameter doubles as the fee payer. The custom `fetch` handles only fee-payer JSON-RPC traffic. `mppx` reserves the `Content-Type` header for JSON.
 
-This setting only applies to non-zero charges. Zero-amount proof flows do not create a transaction.
+A local fee payer must return a fee payer signature from its account. The SDK uses that signature without replacing the original signed transaction. This setting only applies to non-zero charges. Zero-amount proof flows do not create a transaction.
 
 Sponsored pull charge Challenges with a positive amount require at least 15 seconds of validity when issued. Push and zero-amount Challenges are exempt.
 
 ### feePayerPolicy (optional)
 
-- **Type:** `Partial<{ maxFeePerGas: bigint; maxGas: bigint; maxInFlightReservations: number; maxInFlightTotalFee: bigint; maxPriorityFeePerGas: bigint; maxTotalFee: bigint; maxValidityWindowSeconds: number }>`
+- **Type:** `Partial<{ maxFeePerGas: bigint; maxGas: bigint; maxPriorityFeePerGas: bigint; maxTotalFee: bigint; maxValidityWindowSeconds: number }>`
 
 Override the local fee-sponsor policy used when the server co-signs Tempo charge transactions. Remote fee payer services enforce their own policy.
 
 Sponsored transactions may carry a `keyAuthorization`, so an access key can pay a sponsored charge in the transaction that installs it. `maxGas` and `maxTotalFee` bound the sponsor's cost.
 
 `mppx` resolves the remaining defaults per chain automatically. On mainnet (`4217`), the defaults are `maxFeePerGas: 100_000_000_000n`, `maxGas: 2_000_000n` (`15_000_000n` with inline `keyAuthorization`), `maxPriorityFeePerGas: 10_000_000_000n`, `maxTotalFee: 50_000_000_000_000_000n` (`375_000_000_000_000_000n` with inline `keyAuthorization` unless you set `maxGas`), and `maxValidityWindowSeconds: 900`. On Moderato (`42431`), `maxPriorityFeePerGas` increases to `50_000_000_000n` and the other limits stay the same.
-
-The deprecated `maxInFlightReservations` and `maxInFlightTotalFee` properties still work here. Configure them with `sponsorBudget` instead.
 
 ```ts twoslash
 import { Mppx, tempo } from 'mppx/server'
@@ -392,16 +382,6 @@ Renders a payment page when the request accepts `text/html`. Pass an object to c
 - **Type:** `boolean`
 
 Advertises canonical MACH funding for compatible single-recipient charges. Clients can spend MACH while the server receives the requested stablecoin. The server rejects MACH itself as the advertised `currency`.
-
-### onPaymentSuccess (optional, deprecated)
-
-:::warning
-Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
-:::
-
-- **Type:** `Method.OnPaymentSuccessFn<typeof tempo.Methods.charge>`
-
-Runs after this Tempo charge succeeds. The hook receives the optional associated Challenge, verified `payer` address, canonical request, its Receipt, the HTTP input when available, and the resolved pre-transform `requestInput` when route options are available. Errors don't change payment handling.
 
 ### prepareBroadcast (optional)
 
@@ -492,8 +472,6 @@ const mppx = Mppx.create({
 - **Default:** `0`
 
 Accepts a late transaction-hash or Zone Credential for up to this many milliseconds after Challenge expiry, only when the payment settled before expiry and the Challenge advertised the grace period. The value must be from `0` through `300_000`. This option doesn't apply to relay Credentials.
-
-`zoneCredentialGraceMs` is a deprecated alias. Use `credentialGraceMs` for both transaction-hash and Zone Credentials.
 
 ### zones (optional)
 

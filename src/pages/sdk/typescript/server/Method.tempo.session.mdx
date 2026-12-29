@@ -111,6 +111,8 @@ Voucher and close authorization verification rejects secp256k1 signatures with a
 
 Use the split lifecycle for custom transports or background workflows. Normal route handlers invoke it automatically.
 
+Invalid open and top-up calls and out-of-range Credential amounts return a `402` `verification-failed` problem. A configurable payer can open or top up with an access key it authorizes in the same transaction; the authorization must name the exact chain and belong to that payer. If the server can't read the configurable account's commitment, it returns a retryable error.
+
 ## Return type
 
 Returns a non-empty, ordered array of server methods, one per accepted currency. `Mppx.create({ methods: [tempo.session(options)] })` accepts the group directly.
@@ -182,12 +184,6 @@ Accepts TIP-1166 configurable account vouchers and close authorizations, and adv
 
 Ordered accepted addresses, chain-indexed tokens such as `ousd`, or resolved tokens such as `ousd(42431)` from `viem/tokens`. An explicit list replaces the defaults. Tokens resolve on the configured chain; a resolved token only matches its own chain. Unavailable and non-USD tokens are skipped, and duplicate addresses are removed. An empty resolved list throws. Ordering controls presentation, not client selection or automatic swaps. See [`Currency`](/sdk/typescript/core/Currency).
 
-### currency (optional, deprecated)
-
-- **Type:** `string`
-
-Accepts one token address. Use `currencies: [currency]` instead. Don't set both options. Wire Challenges and per-handler overrides still use singular `currency`.
-
 ### decimals (optional)
 
 - **Type:** `number`
@@ -242,82 +238,6 @@ Function that returns a viem client for the given chain ID.
 - **Default:** `"0"`
 
 Minimum voucher delta to accept as a numeric string. Rejects vouchers where the increment over the previous highest voucher is below this threshold.
-
-### onPaymentSuccess (optional, deprecated)
-
-:::warning
-Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
-:::
-
-- **Type:** `Method.OnPaymentSuccessFn<typeof tempo.Methods.session>`
-
-Runs after this Sessions method returns a successful result. The hook receives the optional associated Challenge, canonical request, its Receipt, the HTTP input when available, and the resolved pre-transform `requestInput` when route options are available. Errors don't change payment handling.
-
-### onSessionSettlement (optional, deprecated)
-
-:::warning
-Deprecated and scheduled for removal in a later release. Use `mppx.on('settlement.success', handler)` (mppx 0.23.0 or later). See [Session settlement events](/extensions/payment-hooks#session-settlement-events).
-:::
-
-- **Type:** `OnSessionSettlement`
-
-Runs after a settlement or close transaction confirms, including when recording the settlement in the channel store fails. Observer errors don't change payment handling. `amount` is cumulative; `delta` is the amount paid by this transaction, read from the settlement Receipt so retries don't double-count a stale checkpoint.
-
-```ts
-type OnSessionSettlement = (
-  context: Readonly<{
-    // [!code hl:start]
-    amount: bigint
-    channelId: Hex
-    delta: bigint
-    trigger: 'close' | 'scheduled' | 'settle'
-    txHash: Hex
-    // [!code hl:end]
-  }>,
-) => void | Promise<void>
-```
-
-### onSessionSettlementFailure (optional, deprecated)
-
-:::warning
-Deprecated and scheduled for removal in a later release. Use `mppx.on('settlement.failed', handler)` (mppx 0.23.0 or later). See [Session settlement events](/extensions/payment-hooks#session-settlement-events).
-:::
-
-- **Type:** `OnSessionSettlementFailure`
-
-Runs when scheduled settlement or Credential-driven close fails, including a confirmed settlement whose channel-store checkpoint fails. Observer errors are ignored. Explicit `settle` calls report errors to their caller.
-
-```ts twoslash
-import { Store, tempo } from 'mppx/server'
-import { privateKeyToAccount } from 'viem/accounts'
-
-const method = tempo.session({
-  account: privateKeyToAccount('0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
-  chainId: 4217,
-  // [!code hl:start]
-  onSessionSettlementFailure({ chainId, channelId, error, trigger }) {
-    console.error({ chainId, channelId, error, trigger })
-  },
-  // [!code hl:end]
-  settlementSchedule: { units: 100 },
-  store: Store.memory(),
-})
-```
-
-```ts
-type OnSessionSettlementFailure = (
-  context: Readonly<{
-    // [!code hl:start]
-    chainId: number
-    channelId: Hex
-    error: unknown
-    trigger: 'close' | 'scheduled'
-    // [!code hl:end]
-  }>,
-) => void | Promise<void>
-```
-
-Import `Session` from `mppx/tempo` to access `Session.Server.OnSessionSettlementFailure` and `Session.Server.SessionSettlementFailureContext`. The success-hook types are `Session.Server.OnSessionSettlement` and `Session.Server.SessionSettlementContext`.
 
 ### operator (optional)
 
@@ -510,7 +430,7 @@ See [`mppx.session.serveWebSocket`](/sdk/typescript/server/Ws.serve) for the ful
 
 Applies this method's `settlementSchedule` to a committed channel charge. The session-bound WebSocket and SSE transports call it automatically. Pass it to a custom streaming adapter's post-charge hook when you manage the transport yourself.
 
-- Direct calls report failures through `onSessionSettlementFailure` and reject unless settlement confirmed before the checkpoint failed. In that case, they return the confirmed transaction hash.
+- Direct calls report failures through `mppx.on('settlement.failed', handler)` and reject unless settlement confirmed before the checkpoint failed. In that case, they return the confirmed transaction hash.
 - Custom adapters must handle retryable failures to keep charged responses served.
 
 ### Snapshot helpers
@@ -617,6 +537,8 @@ type SettlementTransactionOptions = {
 }
 ```
 
+Payee-side settlement and close normally pay fees in the channel currency. MACH can't pay fees, so MACH channels use supported fee stablecoins (OUSD, the network default, then pathUSD). A hosted fee payer chooses its own fee token. When the paying account can't find a funded supported token or can't read its balances within 5 seconds, the chain chooses.
+
 ### `tempo.session.settleBatch`
 
 Settles multiple precompile-backed channels on-chain.
@@ -668,7 +590,7 @@ Persist `result.block` as `previousBlock` only when `result.complete` is true. R
 | --- | --- | --- | --- |
 | `account` (optional) | `Account` | Client account | Payee or authorized operator signing closes and settlements. |
 | `batchSize` (optional) | `number` | `50` | Channels per reserve state read. |
-| `candidateFeeTokens` (optional) | `readonly Address[]` | Channel token | Candidates for sponsored transaction fees. |
+| `candidateFeeTokens` (optional) | `readonly Address[]` | Channel token, or supported fee stablecoins for MACH | Candidates for sponsored transaction fees. |
 | `channelIds` | `Iterable<Hex> \| AsyncIterable<Hex>` | Required | Tracked channels, in supervision order. |
 | `client` | `TransactionClient` | Required | Client for reads and transactions on these channels' chain. |
 | `closeSearchMarginBlocks` (optional) | `bigint` | `2_000n` | Search margin before `previousBlock` for channels never read open. |

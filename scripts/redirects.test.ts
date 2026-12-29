@@ -13,6 +13,26 @@ const permanentContentMoves = [
     status: 308,
   },
   {
+    source: "/sdk/typescript/server/Method.stripe.charge",
+    destination: "/sdk/typescript/server/Method.stripe.spt",
+    status: 308,
+  },
+  {
+    source: "/sdk/typescript/server/Method.stripe.charge.md",
+    destination: "/sdk/typescript/server/Method.stripe.spt.md",
+    status: 308,
+  },
+  {
+    source: "/sdk/typescript/server/Mppx.verifyCredential",
+    destination: "/sdk/typescript/server/Mppx.broadcastCredential",
+    status: 308,
+  },
+  {
+    source: "/sdk/typescript/server/Mppx.verifyCredential.md",
+    destination: "/sdk/typescript/server/Mppx.broadcastCredential.md",
+    status: 308,
+  },
+  {
     source: "/docs",
     destination: "/overview",
     status: 308,

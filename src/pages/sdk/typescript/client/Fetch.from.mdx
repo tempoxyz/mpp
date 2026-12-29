@@ -163,7 +163,7 @@ Approves a payment after `maxPayment` and before funding and signing. Pass `Budg
 
 - **Type:** `ClientEventDispatcher<methods>`
 
-Advanced shared event dispatcher. Returning a Credential from a `challenge.received` handler is deprecated and scheduled for removal in a later release; use `onChallenge`. Until then, a handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
+Advanced shared event dispatcher. The handler’s return value is ignored. If the handler calls the event’s `createCredential()`, the SDK sends that Credential without calling `onChallenge`. To let `onChallenge` decide, observe the event without creating a Credential.
 
 ### fetch (optional)
 

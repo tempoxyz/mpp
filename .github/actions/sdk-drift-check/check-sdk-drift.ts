@@ -273,7 +273,7 @@ export function parseLink(
       area,
       namespace: "McpClient",
       member: symbolPart.slice("McpClient.".length),
-      entrypoint: "mcp-sdk/client",
+      entrypoint: "mcp/client",
     };
   }
 
@@ -430,11 +430,7 @@ export function parseLink(
 
   if (
     area === "server" &&
-    [
-      "Mppx.broadcastCredential",
-      "Mppx.validateCredential",
-      "Mppx.verifyCredential",
-    ].includes(symbolPart)
+    ["Mppx.broadcastCredential", "Mppx.validateCredential"].includes(symbolPart)
   ) {
     return {
       link,
@@ -513,7 +509,7 @@ export async function getSdkExports(
     ),
     { area: "identity", path: `${packageName}/identity` },
     { area: "html", path: `${packageName}/html` },
-    { area: "mcp-sdk/client", path: `${packageName}/mcp-sdk/client` },
+    { area: "mcp/client", path: `${packageName}/mcp/client` },
     { area: "tempo", path: `${packageName}/tempo` },
     { area: "x402", path: `${packageName}/x402` },
   ];
@@ -664,7 +660,7 @@ async function runDriftCheck(config: DriftCheckConfig): Promise<DriftResult> {
       continue;
     }
 
-    if (ref.entrypoint && exportArea !== "mcp-sdk/client" && !ref.member) {
+    if (ref.entrypoint && exportArea !== "mcp/client" && !ref.member) {
       if (!entrypoints.has(ref.entrypoint)) {
         result.errors.push({
           type: "missing_export",

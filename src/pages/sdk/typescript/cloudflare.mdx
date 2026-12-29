@@ -255,14 +255,14 @@ Processes a queue batch in order; returns `Promise<void>`. When an accepted vouc
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `account` (optional) | `Account` | Client account | Account submitting the settlement. |
-| `candidateFeeTokens` (optional) | `readonly Address[]` | Channel token | Candidate fee tokens for sponsored settlement; include a fee-paying token when the channel currency is not suitable for fees. |
+| `candidateFeeTokens` (optional) | `readonly Address[]` | Channel token, or supported fee stablecoins for MACH | Candidate fee tokens for sponsored settlement. |
 | `closeSearchFromBlock` (optional) | `bigint` | `0n` | Earliest close-event search block for channels without a supervision checkpoint; choose a block at or before every channel opening. |
 | `escrowContract` (optional) | `Address` | TIP-1034 precompile | Settlement contract override. |
 | `feePayer` (optional) | `Account \| true` | None | Sponsor account, or `true` with a hosted fee-payer transport. |
 | `feePayerPolicy` (optional) | `Partial<FeePayer.Policy>` | Chain policy | Sponsored-transaction limits: `maxFeePerGas`, `maxGas`, `maxPriorityFeePerGas`, `maxTotalFee` (bigints), and `maxValidityWindowSeconds` (number). |
 | `feeToken` (optional) | `Address` | Resolved from client/chain | Fee-paying token override. |
 | `getClient` | `({ chainId: number }) => TransactionClient \| Promise<TransactionClient>` | Required | Returns a viem transaction client for the channel's chain; attach an account or supply `account`. |
-| `onSessionSettlement` (optional, deprecated) | `Session.Server.OnSessionSettlement` | None | Callback after confirmation, with `amount`, `channelId`, `delta`, `trigger`, and `txHash`. Deprecated: use `mppx.on('settlement.success', handler)`. |
+| `onSessionSettlement` (optional) | `Session.Server.OnSessionSettlement` | None | Callback after confirmation, with `amount`, `channelId`, `delta`, `trigger`, and `txHash`. Applies to settlement submitted by this queue handler. |
 | `settle` (optional) | `typeof Session.Server.settle` | `Session.Server.settle` | Override for settling one channel. |
 | `store` | `Store.AtomicStore` | Required | The same channel store used for requests. |
 
