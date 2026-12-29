@@ -7,10 +7,19 @@ type JsonRpcRequest = {
   params?: unknown;
 };
 type Page = { path: string; title: string; description: string };
-type Section = { path: string; title: string; text: string };
+type Section = {
+  path: string;
+  title: string;
+  text: string;
+  lower: string;
+  titleLower: string;
+  pathWords: string;
+};
 
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_QUERY_LENGTH = 200;
+const MAX_QUERY_TERMS = 8;
+const MAX_PATH_LENGTH = 300;
 const MAX_SEARCH_RESULTS = 20;
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const INSTRUCTIONS =
@@ -55,36 +64,52 @@ const TOOLS = [
   },
 ];
 
-let sections: Promise<Section[]> | undefined;
+// Only the parsed result is cached. An in-flight load belongs to the request
+// that started it, so other requests load their own copy instead of awaiting it.
+let sections: Section[] | undefined;
 
 function fetchAsset(assets: Assets, origin: string, pathname: string) {
   return assets.fetch(new Request(new URL(pathname, origin)));
 }
 
+let pages: Page[] | undefined;
+
 async function listPages(assets: Assets, origin: string): Promise<Page[]> {
+  if (pages) return pages;
   const response = await fetchAsset(assets, origin, "/llms.txt");
-  if (!response.ok) throw new Error("Documentation index unavailable");
-  const pages: Page[] = [];
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error("Documentation index unavailable");
+  }
+  const result: Page[] = [];
   for (const match of (await response.text()).matchAll(
     /^- \[(.+?)\]\((\/[^)\s]*?)\.md\)(?::\s*(.*))?$/gm,
   )) {
     const path = match[2] === "/index" ? "/" : match[2];
-    pages.push({ path, title: match[1], description: match[3] ?? "" });
+    result.push({ path, title: match[1], description: match[3] ?? "" });
   }
-  return pages;
+  pages = result;
+  return result;
 }
 
 /** Maps a page path to its Markdown export, or undefined if it isn't one. */
 export function markdownPath(pagePath: string) {
-  const path = pagePath
-    .trim()
-    .replace(/^https?:\/\/(?:www\.)?mpp\.dev/, "")
-    .replace(/[?#].*$/, "")
-    .replace(/\.mdx?$/, "")
-    .replace(/\/+$/, "")
-    .replace(/^\/*/, "/");
+  let path = pagePath.trim();
+  if (path.length > MAX_PATH_LENGTH) return undefined;
+  const url = /^https?:\/\/(?:www\.)?mpp\.dev(?=[/?#]|$)/.exec(path);
+  if (url) path = path.slice(url[0].length);
+  const end = path.search(/[?#]/);
+  if (end !== -1) path = path.slice(0, end);
+  path = path.replace(/\.mdx?$/, "");
+  let start = 0;
+  let stop = path.length;
+  while (start < stop && path[start] === "/") start++;
+  while (stop > start && path[stop - 1] === "/") stop--;
+  path = `/${path.slice(start, stop)}`;
   if (path === "/" || path === "/index") return "/assets/md/index.md";
-  if (!/^(\/[\w-]+(?:\.[\w-]+)*)+$/.test(path)) return undefined;
+  const segments = path.slice(1).split("/");
+  if (!segments.every((segment) => /^[\w-]+(?:\.[\w-]+)*$/.test(segment)))
+    return undefined;
   return `/assets/md${path}.md`;
 }
 
@@ -98,41 +123,59 @@ async function readPage(assets: Assets, origin: string, pagePath: string) {
   return undefined;
 }
 
-function loadSections(assets: Assets, origin: string) {
-  sections ??= (async () => {
-    const response = await fetchAsset(assets, origin, "/llms-full.txt");
-    if (!response.ok) throw new Error("Documentation export unavailable");
-    const parts = (await response.text()).split(/^<!-- Source: (\S+) -->$/m);
-    const result: Section[] = [];
-    for (let i = 1; i < parts.length; i += 2) {
-      const text = parts[i + 1] ?? "";
-      const title = /^# (.+)$/m.exec(text)?.[1]?.replace(/\s*\\\[.*$/, "");
-      result.push({ path: parts[i], title: title ?? parts[i], text });
-    }
-    return result;
-  })().catch((error) => {
-    sections = undefined;
-    throw error;
-  });
-  return sections;
+async function loadSections(assets: Assets, origin: string) {
+  if (sections) return sections;
+  const response = await fetchAsset(assets, origin, "/llms-full.txt");
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error("Documentation export unavailable");
+  }
+  const parts = (await response.text()).split(/^<!-- Source: (\S+) -->$/m);
+  const result: Section[] = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    const text = parts[i + 1] ?? "";
+    const title =
+      /^# (.+)$/m.exec(text)?.[1]?.replace(/\s*\\\[.*$/, "") ?? parts[i];
+    result.push({
+      path: parts[i],
+      title,
+      text,
+      lower: text.toLowerCase(),
+      titleLower: title.toLowerCase(),
+      pathWords: parts[i].toLowerCase().replace(/[-/]/g, " "),
+    });
+  }
+  sections = result;
+  return result;
+}
+
+/** Counts occurrences of needle in haystack, stopping at max. */
+function count(haystack: string, needle: string, max: number) {
+  let n = 0;
+  let index = haystack.indexOf(needle);
+  while (index !== -1 && n < max) {
+    n++;
+    index = haystack.indexOf(needle, index + needle.length);
+  }
+  return n;
 }
 
 async function searchDocs(assets: Assets, origin: string, query: string) {
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = [
+    ...new Set(query.toLowerCase().split(/\s+/).filter(Boolean)),
+  ].slice(0, MAX_QUERY_TERMS);
   if (terms.length === 0) return [];
+  const phrase = terms.join(" ");
   const results = [];
   for (const section of await loadSections(assets, origin)) {
-    const lower = section.text.toLowerCase();
+    const { lower, titleLower: title, pathWords: path } = section;
     if (!terms.every((term) => lower.includes(term))) continue;
-    const phrase = terms.join(" ");
-    const title = section.title.toLowerCase();
-    const path = section.path.toLowerCase().replace(/[-/]/g, " ");
     // Matches in the title or path outweigh body counts, which are capped so
     // long pages that repeat a common word don't crowd out the right page.
-    let score = Math.min(lower.split(phrase).length - 1, 10) * 5;
+    let score = count(lower, phrase, 10) * 5;
     if (title.includes(phrase) || path.includes(phrase)) score += 100;
     for (const term of terms) {
-      score += Math.min(lower.split(term).length - 1, 20);
+      score += count(lower, term, 20);
       if (title.includes(term)) score += 30;
       if (path.includes(term)) score += 30;
     }
@@ -352,15 +395,18 @@ export async function handleMcp(request: Request, assets: Assets) {
       400,
     );
   }
+  // MCP 2025-06-18 dropped JSON-RPC batching, and MCP SDK clients send one
+  // message per request, so batches are rejected rather than fanned out.
+  if (Array.isArray(parsed))
+    return json(
+      {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Batch requests are not supported" },
+      },
+      400,
+    );
   const origin = new URL(request.url).origin;
-  if (Array.isArray(parsed)) {
-    const replies = (
-      await Promise.all(parsed.map((item) => respond(item, assets, origin)))
-    ).filter(Boolean);
-    return replies.length
-      ? json(replies)
-      : new Response(null, { status: 202, headers: corsHeaders });
-  }
   const reply = await respond(parsed, assets, origin);
   return reply
     ? json(reply)

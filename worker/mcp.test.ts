@@ -135,6 +135,28 @@ describe("docs MCP server", () => {
       expect(result?.isError).toBe(true);
     }
     expect(markdownPath("/a/../b")).toBeUndefined();
+    expect(markdownPath("https://mpp.dev.example.com/x")).toBeUndefined();
+  });
+
+  it("handles long delimiter runs in linear time", () => {
+    const start = performance.now();
+    expect(markdownPath(`/${"/".repeat(250)}a${"/".repeat(40)}`)).toBe(
+      "/assets/md/a.md",
+    );
+    expect(markdownPath(`/a${"/".repeat(20_000)}b`)).toBeUndefined();
+    expect(markdownPath(`/${"a.".repeat(140)}!`)).toBeUndefined();
+    expect(performance.now() - start).toBeLessThan(50);
+  });
+
+  it("rejects batch requests", async () => {
+    const response = await rpc([
+      { jsonrpc: "2.0", id: 1, method: "ping" },
+      { jsonrpc: "2.0", id: 2, method: "ping" },
+    ]);
+    expect(response.status).toBe(400);
+    expect(
+      ((await response.json()) as { error: { code: number } }).error.code,
+    ).toBe(-32600);
   });
 
   it("searches the documentation", async () => {
@@ -146,6 +168,10 @@ describe("docs MCP server", () => {
         snippet: "Run npx mppx inspect on each paid route.",
       },
     ]);
+    const repeated = await call("search_docs", {
+      query: `${"inspect ".repeat(20)}mppx`,
+    });
+    expect(JSON.parse(repeated.result?.content[0].text ?? "")).toHaveLength(1);
   });
 
   it("returns JSON-RPC errors for bad input", async () => {
