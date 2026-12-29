@@ -11531,6 +11531,113 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Homo Universalis ─────────────────────────────────────────────────
+  {
+    id: "homouniversalis",
+    name: "Homo Universalis",
+    owners: [{ id: 31868375, login: "Cheliot" }],
+    url: "https://homouniversalis.ai",
+    serviceUrl: "https://homouniversalis.ai",
+    description:
+      "Deterministic zero-float cryptographic verification, pre-flight agent payment & MCP supply-chain security, EU Cyber Resilience Act (OASIS CSAF 2.0 & CycloneDX 1.6 SBOM), Pacioli double-entry accounting, and Swiss Ephemeris APIs. Every endpoint offers a free ?sample=1 preview.",
+    icon: "https://homouniversalis.ai/apple-touch-icon.png",
+    categories: ["ai", "data"],
+    integration: "first-party",
+    tags: [
+      "security",
+      "verification",
+      "mcp",
+      "prompt-injection",
+      "compliance",
+      "cryptography",
+      "iban",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://homouniversalis.ai/bazaar",
+      llmsTxt: "https://homouniversalis.ai/llms.txt",
+      apiReference: "https://homouniversalis.ai/openapi.json",
+    },
+    provider: {
+      name: "Homo Universalis",
+      url: "https://homouniversalis.ai",
+    },
+    realm: "homouniversalis.ai",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT, STRIPE_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /api/x402/preflight",
+        desc: "Deterministic <5ms pre-payment & MCP supply-chain guard: verifies payment terms, spend caps, SKILL.md prompt-injection & Unicode Bidi Trojans, and ISO-13616 IBAN mod-97 checksums, returning an Ed25519 + RFC 6962 Merkle signed PROCEED or ABORT verdict",
+        amount: "5400",
+        unitType: "request",
+        healthCheck: {
+          body: {
+            target_url: "https://api.example.com/tool",
+            skill_or_tool_text: "# Clean MCP Tool",
+            iban: "DE89370400440532013000",
+          },
+        },
+      },
+      {
+        route: "POST /api/x402/scan_mcp_supply_chain_aegis_sentinel",
+        desc: "Audit MCP tool-set JCS digests (MTL/1), schema rug-pulls, and supply-chain integrity with RFC 6962 SHA-384 Merkle proof",
+        amount: "10800",
+        unitType: "request",
+        healthCheck: {
+          body: {
+            mcp_tools_jcs_sha384:
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            package_purl: "pkg:generic/mcp-server@1.0.0",
+          },
+        },
+      },
+      {
+        route: "POST /api/x402/validate_iban_vat_lei_iso11649_checksums",
+        desc: "Deterministic zero-float ISO-13616 IBAN mod-97, EU VAT, ISO-17442 LEI, and ISO-11649 RF creditor reference verifier",
+        amount: "5400",
+        unitType: "request",
+        healthCheck: {
+          body: {
+            iban: "DE89370400440532013000",
+          },
+        },
+      },
+      {
+        route: "POST /api/x402/audit_eu_cra_cyclonedx_robotics_passport",
+        desc: "Verify EU Cyber Resilience Act (CRA) CycloneDX 1.6 SBOM, OASIS CSAF 2.0 advisory metadata, and ENISA vulnerability readiness",
+        amount: "27000",
+        unitType: "request",
+        healthCheck: {
+          body: {
+            cyclonedx_sbom_sha384:
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            package_purl: "pkg:pypi/homouniversalis-edge@1.19.0",
+          },
+        },
+      },
+      {
+        route: "POST /api/x402/ephemeris_7_wisdoms_synastry",
+        desc: "Sub-1.5ms Swiss Ephemeris astronomical positions, 7 comparative calendrical traditions, and exact 4-element synastry",
+        amount: "10800",
+        unitType: "request",
+        healthCheck: {
+          body: {
+            birth_date: "1990-05-14",
+            lang: "en",
+          },
+        },
+      },
+      {
+        route: "GET /api/x402/quote_sovereign_commerce_catalog",
+        desc: "Free live pricing and multi-currency exact-rational quote across all 75 Homo Universalis endpoints",
+        healthCheck: {
+          path: "/api/x402/quote_sovereign_commerce_catalog?currency_or_asset=USD",
+        },
+      },
+    ],
+  },
 ];
 
 export {
