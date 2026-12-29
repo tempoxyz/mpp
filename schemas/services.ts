@@ -11531,6 +11531,38 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // Outside: hardware random bytes, sold by the company that runs the generator.
+  {
+    id: "outside",
+    name: "Outside",
+    owners: [{ id: 1757324, login: "RyanONeill1970" }],
+    url: "https://outside-api.com",
+    serviceUrl: "https://outside-api.com",
+    description:
+      "Hardware random bytes for agents, from a TectroLabs SwiftRNG. Each delivery names the batch and device it came from. Pay per byte on Tempo or by card.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["randomness", "random-bytes", "entropy", "hardware-rng", "trng"],
+    status: "active",
+    docs: {
+      homepage: "https://outside-api.com/docs",
+      llmsTxt: "https://outside-api.com/llms.txt",
+      apiReference: "https://outside-api.com/openapi.json",
+    },
+    provider: { name: "R & C O'Neill Ltd", url: "https://outside-api.com" },
+    realm: "outside-api.com",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT, STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: { path: "/hardware/bytes?n=32" },
+        route: "GET /hardware/bytes",
+        desc: "Buy 1 to 4,096 hardware random bytes",
+        dynamic: true,
+        amountHint: "$0.00001 per byte on Tempo; $0.50 per card payment",
+      },
+    ],
+  },
 ];
 
 export {
