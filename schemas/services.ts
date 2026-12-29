@@ -157,14 +157,23 @@ export const services: ServiceDef[] = [
     tags: ["ci", "devops", "code-review", "git"],
     status: "active",
     docs: {
-      llmsTxt: "https://aftergreen-evidence-verdict.gul-59e.workers.dev/llms.txt",
-      apiReference: "https://aftergreen-evidence-verdict.gul-59e.workers.dev/openapi.json",
+      llmsTxt:
+        "https://aftergreen-evidence-verdict.gul-59e.workers.dev/llms.txt",
+      apiReference:
+        "https://aftergreen-evidence-verdict.gul-59e.workers.dev/openapi.json",
     },
-    provider: { name: "Synthetic Sequence", url: "https://syntheticsequence.com" },
+    provider: {
+      name: "Synthetic Sequence",
+      url: "https://syntheticsequence.com",
+    },
     realm: "aftergreen-evidence-verdict.gul-59e.workers.dev",
     intent: "charge",
     payments: [
-      { method: "tempo", currency: "0x20C000000000000000000000b9537d11c60E8b50", decimals: 6 },
+      {
+        method: "tempo",
+        currency: "0x20C000000000000000000000b9537d11c60E8b50",
+        decimals: 6,
+      },
       STRIPE_PAYMENT,
     ],
     endpoints: [
@@ -176,13 +185,22 @@ export const services: ServiceDef[] = [
         docs: "https://aftergreen-evidence-verdict.gul-59e.workers.dev/openapi.json",
         healthCheck: {
           body: {
-            policy: { policy_version: "aftergreen-v1", required_jobs: ["unit-tests"] },
+            policy: {
+              policy_version: "aftergreen-v1",
+              required_jobs: ["unit-tests"],
+            },
             case: {
               case_id: "ci-check",
               base_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
               head_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
               changed_files: ["src/calculator.py"],
-              jobs: [{ name: "unit-tests", status: "success", commit_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }],
+              jobs: [
+                {
+                  name: "unit-tests",
+                  status: "success",
+                  commit_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                },
+              ],
             },
           },
         },
