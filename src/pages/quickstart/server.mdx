@@ -24,6 +24,20 @@ Paste this into your coding agent to set up a server with `mppx` in one prompt:
 
 <ServerPrompt />
 
+Add your own requirements to the prompt, such as which routes to charge for, how to bill them, or which payment options to accept.
+
+### Checklist
+
+Coding agents: work through these steps in order.
+
+1. **Match the stack.** Use the `mppx` middleware for the server's framework from [Framework mode](#framework-mode), the [Rust, Python, or Go](#rust-python-or-go) SDK for that language, or [Manual mode](#advanced-manual-mode) for any other Fetch API server.
+2. **Choose billing per route.** Charge once per request for single calls. Use [sessions](/guides/usage-based) for many calls or streamed output, and [subscriptions](/guides/subscription-payments) for recurring access. If the user doesn't say, [charge per request](/guides/one-time-payments).
+3. **Configure payment options.** Accept only the methods and currencies the user asks for, and read each one's page under [Payment methods](/payment-methods) before configuring it. Some options are enabled with a method setting rather than listed as a currency. If the user doesn't say, use the method's default currencies.
+4. **Use testnet.** Configure Tempo testnet unless the user asks for mainnet, and tell the user about anything that works only on mainnet.
+5. **Keep secrets in the environment.** The user generates `MPP_SECRET_KEY` with `openssl rand -hex 32`. Read it, any signing key, and the recipient address from environment variables. Never hardcode or log them.
+6. **Pass a shared store for production.** Serverless and multi-instance deployments need a shared [`store`](/sdk/typescript/server/Method.tempo.charge#store-optional) for replay protection and session state.
+7. **Verify without paying.** Run `npx mppx inspect <route> --json` on each paid route and check the `402`, price and payment options. Report anything you couldn't check. See [Testing your server](#testing-your-server).
+
 :::warning[Set MPP_SECRET_KEY before you start]
 You generate `MPP_SECRET_KEY`; run `openssl rand -hex 32` to create one. `Mppx.create()` reads it by default. Store it in your platform secret manager, keep it server-side, and never log it. See [Security](/advanced/security).
 :::
