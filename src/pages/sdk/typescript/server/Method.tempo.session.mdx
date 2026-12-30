@@ -117,7 +117,9 @@ Invalid open and top-up calls and out-of-range Credential amounts return a `402`
 
 Returns a non-empty, ordered array of server methods, one per accepted currency. `Mppx.create({ methods: [tempo.session(options)] })` accepts the group directly.
 
-```ts
+```ts twoslash
+import type { Method } from 'mppx'
+// ---cut---
 type ReturnType = readonly [Method.Server, ...Method.Server[]]
 ```
 
@@ -257,7 +259,15 @@ Default recipient address for payments. Defaults to the `account` address.
 
 Function that resolves a reusable channel ID from request identity when no Credential or request channel ID is present.
 
-```ts
+```ts twoslash
+import type { Credential as CredentialModule } from 'mppx'
+import type { Session } from 'mppx/tempo'
+import type { ChannelStore as ChannelStoreModule } from 'mppx/tempo/server'
+
+type ChannelStore = ChannelStoreModule.ChannelStore
+type Credential = CredentialModule.Credential
+type SessionPaymentRequestInput = Session.Server.ResolveSessionChannelIdParameters['paymentRequest']
+// ---cut---
 type ResolveSessionChannelId = (
   parameters: ResolveSessionChannelIdParameters,
 ) => Promise<string | null | undefined> | string | null | undefined
@@ -373,7 +383,12 @@ Enable `sse: { autoCreditPrepaid: true }` to credit prepaid items that fail befo
 
 If credit cannot complete, `onRefundRequired` receives `tempo.Sse.PrepaidRefund`:
 
-```ts
+```ts twoslash
+import type { Hex } from 'viem'
+import type { ChannelStore } from 'mppx/tempo/server'
+
+type CreditResult = ChannelStore.CreditResult
+// ---cut---
 type PrepaidRefund = {
   amount: bigint
   channelId: Hex
@@ -415,7 +430,29 @@ Custom `tempo.Sse.serve()` adapters accept these optional fields:
 
 Serves a WebSocket route with the store and automatic settlement schedule configured by this Session method.
 
-```ts
+```ts twoslash
+import { Mppx, Store, tempo } from 'mppx/server'
+import { privateKeyToAccount } from 'viem/accounts'
+
+const words = ['hello', 'world']
+const mppx = Mppx.create({
+  methods: [
+    tempo.session({
+      account: privateKeyToAccount('0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
+      chainId: 4217,
+      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+      store: Store.memory(),
+    }),
+  ],
+})
+
+const route = mppx.session({ amount: '0.001', unitType: 'word' })
+declare const socket: Parameters<typeof mppx.session.serveWebSocket>[0]['socket']
+
+async function* generate() {
+  yield* words
+}
+// ---cut---
 await mppx.session.serveWebSocket({
   generate,
   route,
@@ -437,14 +474,21 @@ Applies this method's `settlementSchedule` to a committed channel charge. The se
 
 Use these helpers when you need to read or write the `Payment-Session-Snapshot` header yourself.
 
-```ts
-import { tempo } from 'mppx/server'
+```ts twoslash
+declare const snapshot: Parameters<typeof import('mppx/tempo').Session.serializeSnapshot>[0]
+// ---cut---
+import { Session } from 'mppx/tempo'
 
-const header = tempo.session.serializeSnapshot(snapshot)
-const snapshot = tempo.session.deserializeSnapshot(header)
+const header = Session.serializeSnapshot(snapshot)
+const restored = Session.deserializeSnapshot(header)
 ```
 
-```ts
+```ts twoslash
+import type { Address, Hex } from 'viem'
+import type { Session } from 'mppx/tempo'
+
+type ChannelDescriptor = Session.Precompile.Protocol.ChannelDescriptor
+// ---cut---
 type SessionSnapshot = {
   acceptedCumulative: string
   chainId: number
@@ -464,7 +508,14 @@ type SessionSnapshot = {
 
 Charges against a precompile-backed channel's stored balance outside an HTTP handler.
 
-```ts
+```ts twoslash
+import type { Hex } from 'viem'
+import { Store } from 'mppx/server'
+
+const store = Store.memory()
+declare const channelId: Hex
+declare const operationId: string
+// ---cut---
 import { tempo } from 'mppx/server'
 
 const state = await tempo.session.charge(store, channelId, 10_000n, {
@@ -486,7 +537,15 @@ A prepaid key is not a replayable charge key. Reusing an outstanding key or exce
 
 Return unused spend to a channel at most once per key. Credit only unserved content; a declined credit leaves spend unchanged and needs another refund path. An `unknown` outcome means the store write may have committed, so retry with the same key.
 
-```ts
+```ts twoslash
+import type { Hex } from 'viem'
+import { Store } from 'mppx/server'
+
+const store = Store.memory()
+declare const channelId: Hex
+declare const unusedAmount: bigint
+declare const refundId: string
+// ---cut---
 import { tempo } from 'mppx/server'
 
 const result = await tempo.session.credit(store, channelId, unusedAmount, {
@@ -498,7 +557,12 @@ const result = await tempo.session.credit(store, channelId, unusedAmount, {
 
 Credit options are `{ idempotencyKey: string; maxMarkers?: number; retention?: number; units?: number }`. `maxMarkers` defaults to `1024` and must be a positive safe integer. At capacity, a new key throws rather than evicting live outcomes; existing keys remain replayable. `retention` is milliseconds (default `86_400_000`); `units` is a non-negative safe integer (default `0`).
 
-```ts
+```ts twoslash
+import type { ChannelStore } from 'mppx/tempo/server'
+
+type CreditDeclineReason = ChannelStore.CreditDeclineReason
+type State = ChannelStore.State
+// ---cut---
 type CreditResult =
   | { channel: State; replayed: boolean; status: 'credited' }
   | { channel: State; reason: CreditDeclineReason; replayed: boolean; status: 'declined' }
@@ -511,7 +575,15 @@ The same types and operation are available as `Session.Server.credit` from `mppx
 
 Settles the largest accepted voucher at or below recorded spend for a single precompile-backed channel. It throws when no voucher is settleable.
 
-```ts
+```ts twoslash
+import type { Hex } from 'viem'
+import { Store } from 'mppx/server'
+
+const store = Store.memory()
+declare const channelId: Hex
+declare const client: Parameters<typeof import('mppx/server').tempo.settle>[1]
+
+// ---cut---
 import { tempo } from 'mppx/server'
 
 const txHash = await tempo.session.settle(store, client, channelId)
@@ -525,7 +597,13 @@ When an RPC replica temporarily reports a revert while preparing settlement, `se
 
 For low-level retry control, `tempo.Session.Precompile.Chain.readbackWithRetry` accepts an optional `shouldRetry(error) => boolean` callback. It retries every failure by default; return `false` to stop on a definitive error.
 
-```ts
+```ts twoslash
+import type { Address, Account } from 'viem'
+import type { tempo } from 'mppx/server'
+import type { OnSessionSettlement } from 'mppx/tempo/server'
+
+type FeePayerPolicy = NonNullable<Parameters<typeof tempo.settle>[3]>['feePayerPolicy']
+// ---cut---
 type SettlementTransactionOptions = {
   account?: Account
   candidateFeeTokens?: readonly Address[]
@@ -543,7 +621,14 @@ Payee-side settlement and close normally pay fees in the channel currency. MACH 
 
 Settles multiple precompile-backed channels on-chain.
 
-```ts
+```ts twoslash
+import type { Hex } from 'viem'
+import { Store } from 'mppx/server'
+
+const store = Store.memory()
+declare const client: Parameters<typeof import('mppx/server').tempo.settle>[1]
+declare const channelIds: Hex[]
+// ---cut---
 import { tempo } from 'mppx/server'
 
 const txHashes = await tempo.session.settleBatch(store, client, channelIds)
@@ -569,7 +654,17 @@ A server close freezes charges and settlement claims before broadcast. Failures 
 
 Run close supervision on a schedule: every minute is recommended, and every 5 minutes is fine with few open channels. See [Close supervision](/payment-methods/tempo/session#close-supervision) for a complete setup. Track channel IDs before their first charge and pass them to each run; the store does not list channels. Supervision reads one pinned block, answers payer close requests before Tempo's 900-second grace period ends, reopens cancelled closes, and finalizes channels from close events.
 
-```ts
+```ts twoslash
+import type { Hex } from 'viem'
+import type { Account } from 'viem/accounts'
+import { Store } from 'mppx/server'
+
+const store = Store.memory()
+declare const client: Parameters<typeof import('mppx/server').tempo.settle>[1]
+declare const channelIds: Hex[]
+declare const previousBlock: bigint
+declare const settlementAccount: Account
+// ---cut---
 import { tempo } from 'mppx/server'
 
 const result = await tempo.session.superviseCloses({

@@ -120,7 +120,7 @@ Pull mode is the default, which is the inverse of several other methods, and the
 
 Both sides can be funded from the faucet in one line each, so a full paid request runs without any prior setup.
 
-```ts
+```ts twoslash
 import { Wallet } from 'xrpl-mpp-sdk/server'
 
 const recipient = await Wallet.fromFaucet({ network: 'testnet' })
@@ -129,7 +129,10 @@ const payer = await Wallet.fromFaucet({ network: 'testnet' })
 
 `fromFaucet` refuses on mainnet rather than silently doing nothing. Every settled payment returns a transaction hash in its receipt, which resolves on the [testnet explorer](https://testnet.xrpl.org):
 
-```ts
+```ts twoslash
+import type { Receipt } from 'mppx'
+declare const receipt: Receipt.Receipt
+// ---cut---
 import type { XrplReceiptFields } from 'xrpl-mpp-sdk/server'
 
 const { txHash } = receipt as typeof receipt & XrplReceiptFields
@@ -142,7 +145,7 @@ console.log(`https://testnet.xrpl.org/transactions/${txHash}`)
 
 Use `xrpl.charge` to gate an endpoint behind a one-time payment. The method issues the challenge, verifies the credential, submits the transaction and returns the receipt.
 
-```ts
+```ts twoslash
 import { Mppx, Store, xrpl } from 'xrpl-mpp-sdk/server'
 
 const mppx = Mppx.create({
@@ -160,7 +163,20 @@ const mppx = Mppx.create({
 
 The handler is Web-standard: it takes a `Request` and returns either a challenge or a helper that wraps your response with the receipt.
 
-```ts
+```ts twoslash
+import { Mppx, Store, xrpl } from 'xrpl-mpp-sdk/server'
+const mppx = Mppx.create({
+  methods: [xrpl.charge({
+    recipient: process.env.XRPL_RECIPIENT!,
+    network: 'testnet',
+    store: Store.memory(),
+    storeDurability: 'process-local',
+  })],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+declare const request: Request
+export async function main() {
+// ---cut---
 const handler = mppx.xrpl.charge({
   recipient: process.env.XRPL_RECIPIENT!,
   amount: '1000000', // 1 XRP, in drops
@@ -170,6 +186,8 @@ const handler = mppx.xrpl.charge({
 const result = await handler(request)
 if (result.status === 402) return result.challenge
 return result.withReceipt(Response.json({ data: 'paid content' }))
+// ---cut-after---
+}
 ```
 
 `amount` for XRP is an integer count of drops as a decimal string. `'1000000'` is one XRP.
@@ -180,7 +198,9 @@ return result.withReceipt(Response.json({ data: 'paid content' }))
 
 The same method carries all three asset kinds; the `currency` field distinguishes them.
 
-```ts
+```ts twoslash
+import { Store, xrpl } from 'xrpl-mpp-sdk/server'
+// ---cut---
 // Issued currency: a code plus the issuer's classic address.
 xrpl.charge({
   recipient: process.env.XRPL_RECIPIENT!,
@@ -200,7 +220,18 @@ xrpl.charge({
 
 On the **route** request the currency is a string, not an object. The method config takes the structured form above; the route takes it serialized, which is how it travels in the challenge:
 
-```ts
+```ts twoslash
+import { Mppx, Store, xrpl } from 'xrpl-mpp-sdk/server'
+const mppx = Mppx.create({
+  methods: [xrpl.charge({
+    recipient: process.env.XRPL_RECIPIENT!,
+    network: 'testnet',
+    store: Store.memory(),
+    storeDurability: 'process-local',
+  })],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+// ---cut---
 const currency = { currency: 'USD', issuer: 'rIssuerAddress...' }
 
 const handler = mppx.xrpl.charge({
@@ -216,7 +247,11 @@ For an issued currency, a recipient that is not the issuer needs a [trustline](h
 
 Neither is something a payer can supply, and a server advertising a charge it cannot receive produces a payment that fails on submission – after the client has signed. So establish it once at startup rather than per request:
 
-```ts
+```ts twoslash
+import { Store, Wallet } from 'xrpl-mpp-sdk/server'
+const recipientWallet = Wallet.fromSeed(process.env.XRPL_SEED!)
+const store = Store.memory()
+// ---cut---
 import { prepareRecipient, xrpl } from 'xrpl-mpp-sdk/server'
 
 const parameters = {
@@ -238,7 +273,9 @@ Doing it eagerly matters most for issued currencies: the client's path resolver 
 
 The replay store is authoritative: it is what stops a settled payment being presented twice. `Store.memory()` with `storeDurability: 'process-local'` is for development. Above one instance, or across restarts, use a durable adapter:
 
-```ts
+```ts twoslash
+declare const pool: { query(sql: string, params: unknown[]): Promise<any> }
+// ---cut---
 import { Store, sqlSchema, sqlStore } from 'xrpl-mpp-sdk/server'
 
 // `sqlSchema` is the DDL for the backing table; run it once.
@@ -251,7 +288,7 @@ Which backend to reach for depends on where the server runs. `mppx` itself provi
 
 ### Client
 
-```ts
+```ts twoslash
 import { Mppx, Wallet, challengeSafeFetch, xrpl } from 'xrpl-mpp-sdk/client'
 
 const wallet = Wallet.fromSeed(process.env.XRPL_SEED!)
@@ -282,11 +319,15 @@ A charge does more work on the client than a single signature, and `onProgress` 
 | `submitting` | Push mode only: the client is broadcasting. |
 | `confirmed` | Push mode only: validated on-chain. Carries the transaction `hash`. |
 
-```ts
+```ts twoslash
+import { Mppx, Wallet, challengeSafeFetch, xrpl } from 'xrpl-mpp-sdk/client'
+import type { ChargeProgressEvent } from 'xrpl-mpp-sdk'
+const wallet = Wallet.fromSeed(process.env.XRPL_SEED!)
+// ---cut---
 xrpl.charge({
   wallet,
   network: 'testnet',
-  onProgress: (event) => console.log(event.type),
+  onProgress: (event: ChargeProgressEvent) => console.log(event.type),
 })
 ```
 
@@ -304,7 +345,10 @@ The `paths_resolved` strategy is worth surfacing in a log: `self-issued`, `direc
 
 `Mppx.create` patches `globalThis.fetch` by default. Pass `polyfill: false` and use `mppx.fetch` directly to leave the global alone:
 
-```ts
+```ts twoslash
+import { Mppx, Wallet, challengeSafeFetch, xrpl } from 'xrpl-mpp-sdk/client'
+const wallet = Wallet.fromSeed(process.env.XRPL_SEED!)
+// ---cut---
 const mppx = Mppx.create({
   fetch: challengeSafeFetch(),
   polyfill: false,
@@ -316,7 +360,10 @@ const response = await mppx.fetch('https://api.example.com/my-service')
 
 #### Push mode
 
-```ts
+```ts twoslash
+import { Mppx, Wallet, challengeSafeFetch, xrpl } from 'xrpl-mpp-sdk/client'
+const wallet = Wallet.fromSeed(process.env.XRPL_SEED!)
+// ---cut---
 xrpl.charge({ wallet, network: 'testnet', mode: 'push' })
 ```
 
@@ -424,7 +471,12 @@ One [`PaymentChannelClaim`](https://xrpl.org/docs/references/protocol/transactio
 
 ### Server
 
-```ts
+```ts twoslash
+import { Wallet } from 'xrpl-mpp-sdk/server'
+import { Store as XStore } from 'mppx/server'
+const wallet = Wallet.fromSeed(process.env.XRPL_SEED!)
+const store = XStore.memory()
+// ---cut---
 import { Mppx, Store, xrpl } from 'xrpl-mpp-sdk/channel/server'
 
 const mppx = Mppx.create({
@@ -462,7 +514,7 @@ already know.
 
 ### Client
 
-```ts
+```ts twoslash
 import { Mppx, Wallet, openChannel, xrpl } from 'xrpl-mpp-sdk/channel/client'
 import { challengeSafeFetch } from 'xrpl-mpp-sdk/client'
 
@@ -498,7 +550,10 @@ A credential carries an `action`, and the wire protocol defines three: `open`, `
 
 The client example above opens the channel with its own transaction, which leaves the server to learn the `channelId` some other way – a setup endpoint of your own, or configuration. The `open` action removes that: the client signs the [`PaymentChannelCreate`](https://xrpl.org/docs/references/protocol/transactions/types/paymentchannelcreate) and sends the blob as a credential, the server broadcasts it, reads the `channelId` out of the transaction metadata, initialises tracking, and returns it as `channelId` on the receipt. No endpoint outside the 402 flow, and no channel ID handed around out of band.
 
-```ts
+```ts twoslash
+import { Wallet } from 'xrpl-mpp-sdk/client'
+const wallet = Wallet.fromSeed(process.env.XRPL_SEED!)
+// ---cut---
 import { prepareOpenChannelTransaction } from 'xrpl-mpp-sdk/channel/client'
 
 // One call. No xrpl.js Client or Wallet to manage, and it runs the
@@ -539,7 +594,14 @@ Signed vouchers are not money. They become money only when the server posts a cl
 [`autoClose`](#auto-close) makes the common case automatic, but it is a convenience and not a guarantee: it runs inside your server process, so a crash, a restart, a lost ledger connection or an unreachable store will stop it sweeping. Redemption stays the operator's responsibility – monitor it, and reconcile what a channel owes you against what it actually delivered.
 :::
 
-```ts
+```ts twoslash
+import { Wallet } from 'xrpl-mpp-sdk/server'
+const wallet = Wallet.fromSeed(process.env.XRPL_SEED!)
+declare const channelId: string
+declare const cumulative: string
+declare const signature: string
+declare const channelPublicKey: string
+// ---cut---
 import { close } from 'xrpl-mpp-sdk/channel/server'
 
 const { txHash } = await close({
@@ -575,7 +637,12 @@ A claim is a transaction from the destination account, so **the server needs the
 
 Passing that `wallet` also turns on a sweeper, which closes any channel idle longer than `idleMs`. Without it, a client that simply walks away leaves the server holding signed vouchers and no money:
 
-```ts
+```ts twoslash
+import { Store, Wallet } from 'xrpl-mpp-sdk/server'
+const wallet = Wallet.fromSeed(process.env.XRPL_SEED!)
+const store = Store.memory()
+const recipient = wallet.address
+// ---cut---
 // Server side.
 import { xrpl } from 'xrpl-mpp-sdk/channel/server'
 

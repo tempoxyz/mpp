@@ -169,7 +169,7 @@ const mppx = Mppx.create({
 
 Pass request headers with the remote service URL. `mppx` sends fill requests through the configured fee-payer transport, then broadcasts the completed transaction through the chain RPC transport.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
@@ -244,7 +244,9 @@ export async function handler(request: Request) {
 
 Returns a non-empty, ordered array of server methods, one per accepted currency. `Mppx.create({ methods: [tempo.charge(options)] })` accepts the group directly.
 
-```ts
+```ts twoslash
+import type { Method } from 'mppx'
+// ---cut---
 type ReturnType = readonly [Method.Server, ...Method.Server[]]
 ```
 

@@ -53,10 +53,10 @@ This method is best for one-time purchases where the payer and the merchant sit 
 
 Use `nearintents.charge` to gate any endpoint behind a one-time cross-chain payment. The method handles quote minting and caching, Challenge creation, deposit verification, settlement polling, replay protection, and Receipt generation.
 
-```ts
-import { Mppx } from 'mppx/server'
+```ts twoslash
+import { Mppx, Store } from 'mppx/server'
 import { nearintents } from '@defuse-protocol/nearintents-mpp-sdk/server'
-
+// ---cut---
 const mppx = Mppx.create({
   secretKey: process.env.MPP_SECRET_KEY!,
   methods: [
@@ -70,6 +70,7 @@ const mppx = Mppx.create({
       // merchant-controlled refund address on the origin chain
       refundTo: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
       oneClick: { jwt: process.env.ONE_CLICK_JWT },
+      store: Store.memory(),
     }),
   ],
 })
@@ -85,18 +86,19 @@ export async function handler(request: Request) {
 
 #### With expiry
 
-The Challenge expiry MUST cover the origin chain's confirmation time — minutes for fast chains, 45–60 minutes for Bitcoin. Two values control it and **must be kept equal**: the mppx route `expires` (which stamps the Challenge) and the method's `expiresWindow` (which sizes the quote cache so the advertised `expires` never outlives the quote's deposit deadline).
+The Challenge expiry MUST cover the origin chain's confirmation time — minutes for fast chains, 45–60 minutes for Bitcoin. Set it with the mppx route `expires`. The method asks 1Click for a deposit deadline `quoteDeadlineBuffer` seconds later (default 900), so a deposit sent just before `expires` still arrives in time.
 
-```ts
+```ts twoslash
 import { Expires, Mppx } from 'mppx/server'
 import { nearintents } from '@defuse-protocol/nearintents-mpp-sdk/server'
 
+declare const config: nearintents.charge.Parameters
+// ---cut---
 const mppx = Mppx.create({
   secretKey: process.env.MPP_SECRET_KEY!,
   methods: [
     nearintents.charge({
-      /* ... */
-      expiresWindow: 45 * 60, // [!code hl]
+      ...config,
     }),
   ],
 })
@@ -115,9 +117,16 @@ export async function handler(request: Request) {
 
 The library never logs. Settlement progress is reported as structured events; outcome-level events come from mppx itself.
 
-```ts
+```ts twoslash
+import { Mppx } from 'mppx/server'
+import { nearintents } from '@defuse-protocol/nearintents-mpp-sdk/server'
+
+declare const config: nearintents.charge.Parameters
+declare const logger: { info(...args: unknown[]): void; warn(...args: unknown[]): void }
+const secretKey = process.env.MPP_SECRET_KEY!
+// ---cut---
 const method = nearintents.charge({
-  /* ... */
+  ...config,
   onEvent: (event) => logger.info(event), // [!code hl]
 })
 
@@ -130,9 +139,15 @@ mppx.on('payment.failed', ({ error }) => logger.warn(error.type, error.message))
 
 To refund the payer directly, pass a resolver that derives the payer's origin-chain address from authenticated request context. Fall back to a fixed merchant address so clients that send no hint still get a `402`:
 
-```ts
+```ts twoslash
+import { nearintents } from '@defuse-protocol/nearintents-mpp-sdk/server'
+
+declare const config: Omit<nearintents.charge.Parameters, 'refundTo'>
+declare function payerRefundAddress(request: unknown): Promise<string | undefined>
+declare const MERCHANT_REFUND_ADDRESS: string
+// ---cut---
 const method = nearintents.charge({
-  /* ... */
+  ...config,
   refundTo: async ({ capturedRequest }) => // [!code hl]
     (await payerRefundAddress(capturedRequest)) ?? MERCHANT_REFUND_ADDRESS, // [!code hl]
 })
@@ -154,25 +169,26 @@ Each distinct address mints its own executable quote, so never take it from an u
 | `description` | `string` | Optional | |
 | `externalId` | `string` | Optional | |
 | `oneClick` | `{ jwt?, baseUrl?, fetch?, networks?, nativeCoinTypes?, requestTimeoutMs? }` | Optional | public API, unauthenticated |
-| `store` | `Store.AtomicStore` | Optional | `Store.memory()` |
-| `expiresWindow` | `number` (seconds) | Optional | `300` — MUST equal the route `expires` |
+| `store` | `Store.AtomicStore` | Required | |
 | `quoteDeadlineBuffer` | `number` (seconds) | Optional | `900` |
-| `settlementTimeout` | `number` (seconds) | Optional | quote `timeEstimate` + 120 |
+| `settlementTimeout` | `number` (seconds) | Optional | `25` |
 | `pollInterval` | `number` (ms) | Optional | `2000` |
 | `onEvent` | `(event) => void` | Optional | |
 
 :::info
-The 1Click JWT (from the [NEAR Intents partner portal](https://partners.near-intents.org)) is server-side only and must never appear in any Challenge field. Unauthenticated requests work but incur a 0.2% fee. Replay protection requires an **atomic** store: the in-memory default is for a single instance; use a shared store (for example, `Store.redis`) in multi-instance deployments.
+The 1Click JWT (from the [NEAR Intents partner portal](https://partners.near-intents.org)) is server-side only and must never appear in any Challenge field. Unauthenticated requests work but incur a 0.2% fee. Replay protection requires an **atomic**, durable store shared by every instance that serves the route (for example, `Store.redis`). `Store.memory()` is for tests and single-process development.
 :::
 
 ### Client
 
 Use `nearintents.charge` with `Mppx.create` to automatically handle `402` responses. The client validates the Challenge, refuses to pay past `expires`, enforces its payment policy, pays the origin-chain deposit, and retries with the transaction hash as a Credential.
 
-```ts
+```ts twoslash
 import { Mppx } from 'mppx/client'
 import { nearintents } from '@defuse-protocol/nearintents-mpp-sdk/client'
 
+declare const walletClient: nearintents.charge.EvmWalletClient
+// ---cut---
 const mppx = Mppx.create({
   methods: [
     nearintents.charge({
@@ -193,7 +209,16 @@ const response = await mppx.fetch('https://api.example.com/resource')
 
 The built-in broadcaster covers `eip155:*` origins (native transfers and ERC-20 `transfer`). Any other chain pays one of two ways:
 
-```ts
+```ts twoslash
+import { Mppx } from 'mppx/client'
+import { nearintents } from '@defuse-protocol/nearintents-mpp-sdk/client'
+
+declare const myBtcWallet: {
+  send(to: string, amount: string): Promise<string>
+  waitForConfirmation(txid: string): Promise<void>
+}
+const mppx = Mppx.create({ methods: [nearintents.charge()], polyfill: false })
+// ---cut---
 // 1. bring-your-own-chain: pay inside a callback and return the confirmed hash
 nearintents.charge({
   sendDeposit: async ({ request }) => {

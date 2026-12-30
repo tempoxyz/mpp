@@ -71,7 +71,7 @@ generate: async function* (stream) {
 
 ## Return type
 
-```ts
+```ts twoslash
 type ReturnType = Promise<void>
 ```
 
@@ -195,7 +195,10 @@ Credential verification routes each in-band authorization frame through `route` 
 
 Parses a raw WebSocket message string into a typed `Message`.
 
-```ts
+```ts twoslash
+import { tempo } from 'mppx/server'
+declare const raw: string
+// ---cut---
 const message = tempo.Ws.parseMessage(raw)
 ```
 
@@ -203,7 +206,10 @@ const message = tempo.Ws.parseMessage(raw)
 
 Formats an authorization string into a message frame.
 
-```ts
+```ts twoslash
+import { tempo } from 'mppx/server'
+declare const authorization: string
+// ---cut---
 const frame = tempo.Ws.formatAuthorizationMessage(authorization)
 ```
 
@@ -211,7 +217,10 @@ const frame = tempo.Ws.formatAuthorizationMessage(authorization)
 
 Formats application data into a message frame.
 
-```ts
+```ts twoslash
+import { tempo } from 'mppx/server'
+declare const data: string
+// ---cut---
 const frame = tempo.Ws.formatApplicationMessage(data)
 ```
 
@@ -219,7 +228,10 @@ const frame = tempo.Ws.formatApplicationMessage(data)
 
 Formats a close request message frame.
 
-```ts
+```ts twoslash
+import { tempo } from 'mppx/server'
+
+// ---cut---
 const frame = tempo.Ws.formatCloseRequestMessage()
 ```
 
@@ -227,7 +239,10 @@ const frame = tempo.Ws.formatCloseRequestMessage()
 
 Formats a Receipt into a message frame.
 
-```ts
+```ts twoslash
+import { tempo } from 'mppx/server'
+declare const receipt: Parameters<typeof tempo.Ws.formatReceiptMessage>[0]
+// ---cut---
 const frame = tempo.Ws.formatReceiptMessage(receipt)
 ```
 
@@ -235,7 +250,11 @@ const frame = tempo.Ws.formatReceiptMessage(receipt)
 
 Formats an error into a message frame.
 
-```ts
+```ts twoslash
+import { tempo } from 'mppx/server'
+declare const message: string
+declare const status: number
+// ---cut---
 const frame = tempo.Ws.formatErrorMessage({ message, status })
 ```
 
@@ -243,7 +262,12 @@ const frame = tempo.Ws.formatErrorMessage({ message, status })
 
 ### Message
 
-```ts
+```ts twoslash
+import type { Session } from 'mppx/tempo'
+
+type NeedVoucherEvent = Session.Precompile.Protocol.NeedVoucherEvent
+type SessionReceipt = Session.Precompile.Protocol.SessionReceipt
+// ---cut---
 type Message =
   | { mpp: 'authorization'; authorization: string }
   | { mpp: 'message'; data: string }
@@ -256,7 +280,7 @@ type Message =
 
 ### Socket
 
-```ts
+```ts twoslash
 type Socket = {
   addEventListener?: (type: string, listener: (event: any) => void) => unknown
   readonly bufferedAmount?: number
@@ -270,7 +294,7 @@ type Socket = {
 
 ### SessionRoute
 
-```ts
+```ts twoslash
 type SessionRouteResult =
   | { status: 402; challenge: Response }
   | { status: 200; withReceipt(response?: Response): Response | Promise<Response> }

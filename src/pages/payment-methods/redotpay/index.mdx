@@ -50,7 +50,7 @@ $ bun add @redotpay/mpp mppx
 
 The first-party SDK re-exports `Mppx` so users only need one import:
 
-```ts
+```ts twoslash
 import { Mppx, charge } from '@redotpay/mpp/server'
 import { charge as clientCharge } from '@redotpay/mpp/client'
 ```
@@ -63,7 +63,7 @@ The RedotPay `charge` intent is a one-time payment flow using MPP's `402 -> Cred
 
 Use a single import to get both `Mppx` and the RedotPay method factory:
 
-```ts
+```ts twoslash
 import * as mppx from 'mppx'
 import { Mppx, charge } from '@redotpay/mpp/server'
 
@@ -113,7 +113,7 @@ export async function handler(req: Request) {
 
 The client handles `402 -> Credential -> retry`:
 
-```ts
+```ts twoslash
 import * as mppx from 'mppx'
 import { charge } from '@redotpay/mpp/client'
 

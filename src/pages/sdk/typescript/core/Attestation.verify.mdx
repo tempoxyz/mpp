@@ -29,7 +29,9 @@ if (result.status === 'valid') console.log(result.claims.sub)
 
 ## Return type
 
-```ts
+```ts twoslash
+import type * as Attestation from 'mppx/extensions/identity/attestation'
+// ---cut---
 type VerifyResult =
   | { status: 'valid'; claims: Attestation.Claims }
   | { status: 'invalid' | 'unavailable'; reason: string }

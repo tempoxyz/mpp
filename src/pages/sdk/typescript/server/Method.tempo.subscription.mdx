@@ -171,7 +171,9 @@ export async function cancelSubscription(userId: string) {
 
 Returns a non-empty, ordered array of server methods, one per accepted currency. `Mppx.create({ methods: [tempo.subscription(options)] })` accepts the group directly.
 
-```ts
+```ts twoslash
+import type { Method } from 'mppx'
+// ---cut---
 type ReturnType = readonly [Method.Server, ...Method.Server[]]
 ```
 

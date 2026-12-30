@@ -19,6 +19,7 @@ ignoredBuiltDependencies:
   - simple-git-hooks
   - vue-demi
 allowBuilds:
+  core-js-pure: false
   esbuild: true
   sharp: true
   workerd: true

@@ -1,10 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import packageJson from "../package.json";
+import uncheckedTypeScriptBlocks from "./unchecked-typescript-blocks.json";
 
 const PAGES_DIR = join(import.meta.dirname, "../src/pages");
-const TYPESCRIPT_SDK_DIR = join(PAGES_DIR, "sdk/typescript");
 const PACKAGE_MANAGER_LABELS = new Map([
   ["bun", /^\$ (?:bun|bunx)\b/m],
   ["npm", /^\$ (?:npm|npx)\b/m],
@@ -72,45 +71,31 @@ function checkBashFences(
   return violations;
 }
 
-function packageName(specifier: string): string {
-  if (!specifier.startsWith("@")) return specifier.split("/")[0];
-  return specifier.split("/").slice(0, 2).join("/");
-}
+const UNCHECKED_TYPESCRIPT_BLOCKS: Record<string, number> =
+  uncheckedTypeScriptBlocks;
 
-function checkUsageTwoslash(content: string): number[] {
-  const installedPackages = new Set([
-    ...Object.keys(packageJson.dependencies ?? {}),
-    ...Object.keys(packageJson.devDependencies ?? {}),
-  ]);
+function findUncheckedTypeScriptBlocks(content: string): number[] {
   const lines = content.split("\n");
-  const violations: number[] = [];
-  let inUsage = false;
+  const unchecked: number[] = [];
 
   for (let index = 0; index < lines.length; index++) {
-    const line = lines[index];
-    if (line.startsWith("## ")) inUsage = line === "## Usage";
-    if (!inUsage || !/^```ts(?: |$)/.test(line)) continue;
+    const opening = lines[index].match(/^\s*(`{3,})(\S*)(.*)$/);
+    if (!opening) continue;
 
-    if (/^```ts twoslash(?: |$)/.test(line)) break;
+    const [, fence, lang, meta] = opening;
+    if (
+      /^(?:ts|tsx|typescript)$/.test(lang) &&
+      !/(?:^|\s)twoslash(?:\s|$)/.test(meta)
+    )
+      unchecked.push(index + 1);
 
-    const closingFence = lines.indexOf("```", index + 1);
-    const block = lines.slice(index + 1, closingFence).join("\n");
-    const imports = [...block.matchAll(/from ['"]([^'"]+)['"]/g)].map(
-      ([, specifier]) => specifier,
+    const closing = lines.findIndex(
+      (line, lineIndex) => lineIndex > index && line.trim() === fence,
     );
-    const canTypecheck =
-      imports.length > 0 &&
-      imports.every(
-        (specifier) =>
-          specifier.startsWith(".") ||
-          specifier.startsWith("node:") ||
-          installedPackages.has(packageName(specifier)),
-      );
-    if (canTypecheck) violations.push(index + 1);
-    break;
+    if (closing !== -1) index = closing;
   }
 
-  return violations;
+  return unchecked;
 }
 
 describe("documentation code fences", () => {
@@ -144,18 +129,42 @@ describe("documentation code fences", () => {
     ).toEqual([{ label: "npm", line: 2 }]);
   });
 
-  it("detects typecheckable Usage examples without twoslash", () => {
+  it("finds TypeScript blocks without twoslash", () => {
     expect(
-      checkUsageTwoslash(
-        "## Usage\n\n```ts [example.ts]\nimport { Hono } from 'hono'\n```",
+      findUncheckedTypeScriptBlocks(
+        "```ts [a.ts]\nconst a = 1\n```\n\n```ts twoslash [b.ts]\nconst b = 1\n```\n\n````mdx\n```ts\nconst c = 1\n```\n````\n\n```tsx\nconst d = 1\n```",
       ),
-    ).toEqual([3]);
+    ).toEqual([1, 15]);
+  });
+
+  it("lists only existing pages in unchecked-typescript-blocks.json", () => {
+    const pages = new Set(
+      findMdxFiles(PAGES_DIR).map((file) => file.slice(PAGES_DIR.length + 1)),
+    );
     expect(
-      checkUsageTwoslash(
-        "## Usage\n\n```ts twoslash [example.ts]\nimport { Hono } from 'hono'\n```",
+      Object.keys(UNCHECKED_TYPESCRIPT_BLOCKS).filter(
+        (page) => !pages.has(page),
       ),
     ).toEqual([]);
   });
+
+  for (const file of findMdxFiles(PAGES_DIR)) {
+    const relative = file.slice(PAGES_DIR.length + 1);
+    const unchecked = findUncheckedTypeScriptBlocks(readFileSync(file, "utf8"));
+    const allowed = UNCHECKED_TYPESCRIPT_BLOCKS[relative] ?? 0;
+
+    // Every TypeScript example type-checks with twoslash. Pages listed in
+    // scripts/unchecked-typescript-blocks.json may keep that many plain blocks
+    // until they are converted; the count can only go down.
+    it(`${relative} type-checks its TypeScript examples`, () => {
+      expect(
+        unchecked.length,
+        unchecked.length > allowed
+          ? `add twoslash to the block at line ${unchecked.join(", ")}: hide setup above // ---cut--- so the example type-checks`
+          : `${relative} now has ${unchecked.length} plain TypeScript block(s): lower its entry in scripts/unchecked-typescript-blocks.json`,
+      ).toBe(allowed);
+    });
+  }
 
   for (const file of findMdxFiles(PAGES_DIR)) {
     const relative = file.slice(PAGES_DIR.length + 1);
@@ -167,18 +176,6 @@ describe("documentation code fences", () => {
         violations
           .map(({ label, line }) => `line ${line}: [${label}]`)
           .join("\n"),
-      ).toHaveLength(0);
-    });
-  }
-
-  for (const file of findMdxFiles(TYPESCRIPT_SDK_DIR)) {
-    const relative = file.slice(TYPESCRIPT_SDK_DIR.length + 1);
-    const violations = checkUsageTwoslash(readFileSync(file, "utf8"));
-
-    it(`${relative} typechecks self-contained Usage examples`, () => {
-      expect(
-        violations,
-        violations.map((line) => `line ${line}: add twoslash`).join("\n"),
       ).toHaveLength(0);
     });
   }
