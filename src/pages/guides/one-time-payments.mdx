@@ -7,8 +7,35 @@ import { Cards, Tabs, Tab } from 'vocs'
 import { PayAsYouGoCard, ServerQuickstartCard, SubscriptionPaymentsCard, WalletCliCard } from '../../components/cards'
 import { PromptBlock } from '../../components/PromptBlock'
 import { TerminalPhoto } from '../../components/TerminalPhoto'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Charge for each request [One payment per request, settled on-chain]
+
+<BaselineStartsFrom />
+
+## Add a one-time paid route to the baseline
+
+1. **Add a paid photo route.** In `server.ts`, add a `/photo` route above `serve(...)`. Each request is charged $0.01 once, and the handler runs only after payment is verified:
+
+   ```ts [server.ts]
+   app.get( // [!code ++]
+     '/photo', // [!code ++]
+     mppx.charge({ amount: '0.01', description: 'Random stock photo' }), // [!code ++]
+     async (c) => { // [!code ++]
+       const res = await fetch('https://picsum.photos/1024/1024') // [!code ++]
+       return c.json({ url: res.url }) // [!code ++]
+     }, // [!code ++]
+   ) // [!code ++]
+   ```
+
+2. **Verify.** Restart the server, then request the route. `client.ts` pays and retries automatically:
+
+   ```bash [test.sh]
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts http://localhost:3000/photo
+   # 200 {"url":"https://fastly.picsum.photos/id/170/1024/1024.jpg?hmac=…"}
+   ```
+
+The rest of this page explains how one-time payments work.
 
 Use this when buyers make one-off or infrequent paid requests and each payment settles on-chain. For many requests from the same buyer, use [Session](/guides/usage-based). For recurring billing, use [Subscription](/guides/subscription-payments).
 
