@@ -219,6 +219,47 @@ describe("docs MCP server", () => {
     expect(loads).toBe(1);
   });
 
+  it("stops waiting on a stalled shared index load", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      vi.resetModules();
+      const fresh = await import("./mcp.js");
+      let loads = 0;
+      const stalling = {
+        fetch(request: Request) {
+          if (
+            new URL(request.url).pathname === "/llms-full.txt" &&
+            loads++ === 0
+          )
+            return new Promise<Response>(() => {});
+          return assets.fetch(request);
+        },
+      };
+      const search = () =>
+        fresh.handleMcp(
+          new Request("https://mpp.dev/api/mcp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              jsonrpc: "2.0",
+              id: 1,
+              method: "tools/call",
+              params: { name: "search_docs", arguments: { query: "payment" } },
+            }),
+          }),
+          stalling,
+        );
+      void search();
+      await vi.advanceTimersByTimeAsync(0);
+      const waiting = search();
+      await vi.advanceTimersByTimeAsync(10_001);
+      expect((await waiting).status).toBe(200);
+      expect(loads).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("rejects oversized bodies and other methods", async () => {
     const big = await rpc({ padding: "x".repeat(40 * 1024) });
     expect(big.status).toBe(413);

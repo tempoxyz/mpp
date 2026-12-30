@@ -68,8 +68,8 @@ const LOAD_TIMEOUT_MS = 10_000;
 
 let sections: Section[] | undefined;
 // Concurrent cold requests share one load. A load belongs to the request that
-// started it and can stall if that request is canceled, so a load older than
-// LOAD_TIMEOUT_MS is replaced rather than awaited.
+// started it and can stall if that request is canceled, so other requests wait
+// for it at most LOAD_TIMEOUT_MS before starting their own.
 let loading: { promise: Promise<Section[]>; started: number } | undefined;
 
 function fetchAsset(assets: Assets, origin: string, pathname: string) {
@@ -129,26 +129,46 @@ async function readPage(assets: Assets, origin: string, pagePath: string) {
 
 const PRELUDE = /^\s*> \*\*Can't find what you're looking for\?\*\*.*\n/;
 
-function loadSections(assets: Assets, origin: string) {
-  if (sections) return Promise.resolve(sections);
-  const now = Date.now();
-  if (!loading || now - loading.started > LOAD_TIMEOUT_MS) {
-    const current = {
-      started: now,
-      promise: fetchSections(assets, origin).then(
-        (result) => {
-          sections = result;
-          return result;
-        },
-        (error) => {
-          if (loading === current) loading = undefined;
-          throw error;
-        },
-      ),
-    };
-    loading = current;
-  }
-  return loading.promise;
+function startLoad(assets: Assets, origin: string) {
+  const current = {
+    started: Date.now(),
+    promise: fetchSections(assets, origin).then(
+      (result) => {
+        sections = result;
+        return result;
+      },
+      (error) => {
+        if (loading === current) loading = undefined;
+        throw error;
+      },
+    ),
+  };
+  loading = current;
+  return current.promise;
+}
+
+async function loadSections(
+  assets: Assets,
+  origin: string,
+): Promise<Section[]> {
+  if (sections) return sections;
+  const shared = loading;
+  const remaining = shared
+    ? LOAD_TIMEOUT_MS - (Date.now() - shared.started)
+    : 0;
+  if (!shared || remaining <= 0) return startLoad(assets, origin);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = new Promise<undefined>((resolve) => {
+    timer = setTimeout(resolve, remaining, undefined);
+  });
+  const result = await Promise.race([shared.promise, timedOut]).finally(() =>
+    clearTimeout(timer),
+  );
+  if (result) return result;
+  if (sections) return sections;
+  return loading === shared
+    ? startLoad(assets, origin)
+    : loadSections(assets, origin);
 }
 
 async function fetchSections(assets: Assets, origin: string) {
