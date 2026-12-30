@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { handleMcp, markdownPath } from "./mcp.js";
 
 const files: Record<string, string> = {
@@ -188,6 +188,35 @@ describe("docs MCP server", () => {
     ).toBe(-32601);
     const parse = await rpc(undefined, { body: "{" });
     expect(parse.status).toBe(400);
+  });
+
+  it("shares one index load across concurrent cold searches", async () => {
+    vi.resetModules();
+    const fresh = await import("./mcp.js");
+    let loads = 0;
+    const counting = {
+      fetch(request: Request) {
+        if (new URL(request.url).pathname === "/llms-full.txt") loads++;
+        return assets.fetch(request);
+      },
+    };
+    const search = () =>
+      fresh.handleMcp(
+        new Request("https://mpp.dev/api/mcp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "tools/call",
+            params: { name: "search_docs", arguments: { query: "payment" } },
+          }),
+        }),
+        counting,
+      );
+    const responses = await Promise.all([search(), search(), search()]);
+    expect(responses.every((response) => response.status === 200)).toBe(true);
+    expect(loads).toBe(1);
   });
 
   it("rejects oversized bodies and other methods", async () => {

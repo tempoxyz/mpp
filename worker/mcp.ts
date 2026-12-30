@@ -64,9 +64,13 @@ const TOOLS = [
   },
 ];
 
-// Only the parsed result is cached. An in-flight load belongs to the request
-// that started it, so other requests load their own copy instead of awaiting it.
+const LOAD_TIMEOUT_MS = 10_000;
+
 let sections: Section[] | undefined;
+// Concurrent cold requests share one load. A load belongs to the request that
+// started it and can stall if that request is canceled, so a load older than
+// LOAD_TIMEOUT_MS is replaced rather than awaited.
+let loading: { promise: Promise<Section[]>; started: number } | undefined;
 
 function fetchAsset(assets: Assets, origin: string, pathname: string) {
   return assets.fetch(new Request(new URL(pathname, origin)));
@@ -125,8 +129,29 @@ async function readPage(assets: Assets, origin: string, pagePath: string) {
 
 const PRELUDE = /^\s*> \*\*Can't find what you're looking for\?\*\*.*\n/;
 
-async function loadSections(assets: Assets, origin: string) {
-  if (sections) return sections;
+function loadSections(assets: Assets, origin: string) {
+  if (sections) return Promise.resolve(sections);
+  const now = Date.now();
+  if (!loading || now - loading.started > LOAD_TIMEOUT_MS) {
+    const current = {
+      started: now,
+      promise: fetchSections(assets, origin).then(
+        (result) => {
+          sections = result;
+          return result;
+        },
+        (error) => {
+          if (loading === current) loading = undefined;
+          throw error;
+        },
+      ),
+    };
+    loading = current;
+  }
+  return loading.promise;
+}
+
+async function fetchSections(assets: Assets, origin: string) {
   const response = await fetchAsset(assets, origin, "/llms-full.txt");
   if (!response.ok) {
     await response.body?.cancel();
@@ -149,7 +174,6 @@ async function loadSections(assets: Assets, origin: string) {
       pathWords: parts[i].toLowerCase().replace(/[-/]/g, " "),
     });
   }
-  sections = result;
   return result;
 }
 
