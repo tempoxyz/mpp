@@ -11531,6 +11531,45 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // -- AI Layoffs -------------------------------------------------------
+  {
+    id: "ai-layoffs",
+    name: "AI Layoffs",
+    owners: [{ id: 337962266, login: "founden-bot" }],
+    url: "https://ailayoffs.org",
+    serviceUrl: "https://ailayoffs.org",
+    description:
+      "Live US WARN Act layoff and plant-closure notices across 43 states and DC plus the verified AI Layoffs Register. Pay per call for complete company layoff dossiers since 2019 (by domain, ticker, or name) or filtered WARN notice feeds enriched with NAICS industries and company website domains.",
+    categories: ["data", "search"],
+    integration: "first-party",
+    tags: ["layoffs", "warn-notices", "labor-market", "finance", "recruiting", "workforce"],
+    status: "active",
+    docs: {
+      homepage: "https://ailayoffs.org/data/warn-notices-api",
+      llmsTxt: "https://ailayoffs.org/llms.txt",
+      apiReference: "https://ailayoffs.org/openapi.json",
+    },
+    provider: { name: "O-mega Enterprise, Inc.", url: "https://ailayoffs.org" },
+    realm: "ailayoffs.org",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: { path: "/api/pay/company?domain=amazon.com" },
+        route: "GET /api/pay/company",
+        desc: "Full company layoff dossier: all US WARN notices since 2019, global job cuts graded for AI, employer statements, tickers, and domains.",
+        amount: "0.05",
+        unitType: "request",
+      },
+      {
+        healthCheck: { path: "/api/pay/warn-notices?state=CA&upcoming=true" },
+        route: "GET /api/pay/warn-notices",
+        desc: "Filtered US WARN Act layoff and closure notices across 43 states and DC (up to 250 notices, 365 days), with NAICS industry, website domains, and filing links.",
+        amount: "0.15",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
