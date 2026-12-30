@@ -151,7 +151,7 @@ export const services: ServiceDef[] = [
     url: "https://aftergreen-evidence-verdict.gul-59e.workers.dev",
     serviceUrl: "https://aftergreen-evidence-verdict.gul-59e.workers.dev",
     description:
-      "Check supplied CI evidence for missing required jobs and results tied to the wrong commit. Returns an advisory JSON verdict. No independent attestation or merge authorization.",
+      "Verify public GitHub Actions run attempts and required jobs for coding and release agents, or evaluate caller-supplied CI evidence. Returns advisory source, execution and acceptance results.",
     categories: ["data"],
     integration: "first-party",
     tags: ["ci", "devops", "code-review", "git"],
@@ -177,6 +177,27 @@ export const services: ServiceDef[] = [
       STRIPE_PAYMENT,
     ],
     endpoints: [
+      {
+        route: "POST /v1/github-actions-verdict",
+        desc: "Verify the intended public GitHub Actions run attempt and required jobs. Acceptance uses caller-supplied criterion records.",
+        dynamic: true,
+        amountHint: "$0.05 USDC on Tempo or $0.50 USD via Stripe per verdict",
+        docs: "https://aftergreen-evidence-verdict.gul-59e.workers.dev/openapi.json",
+        healthCheck: {
+          body: {
+            target: {
+              repository: "example-org/example-repo",
+              repositoryId: 123,
+              workflowId: 456,
+              runId: 789,
+              attempt: 1,
+              headSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              branch: "main",
+              requiredJobs: ["unit-tests"],
+            },
+          },
+        },
+      },
       {
         route: "POST /v1/evidence-verdict",
         desc: "Evaluate supplied CI metadata for $0.05 USDC on Tempo or $0.50 USD via Stripe MPP. Exclude source code and credentials.",
