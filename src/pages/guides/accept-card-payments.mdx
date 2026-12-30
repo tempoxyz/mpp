@@ -43,13 +43,13 @@ Needs a Stripe test-mode secret key and Business Network profile ID, with [machi
    })
    ```
 
-2. **Charge in cents.** Stripe amounts use the smallest currency unit, so `'100'` with `decimals: 2` is $1.00:
+2. **Charge $1.00.** Write the amount in dollars; with `decimals: 2`, mppx converts `'1'` to 100 cents for Stripe:
 
    ```ts [server.ts]
    app.get(
      '/resource',
      mppx.charge({ amount: '0.1' }), // 0.10 OUSD per request // [!code --]
-     mppx.charge({ amount: '100', currency: 'usd', decimals: 2 }), // $1.00 per request // [!code ++]
+     mppx.charge({ amount: '1', currency: 'usd', decimals: 2 }), // $1.00 per request // [!code ++]
      (c) => c.json({ data: 'paid content' }),
    )
    ```
@@ -207,7 +207,7 @@ const mppx = Mppx.create({
 
 ### Add a paid endpoint
 
-Use `mppx.charge` to gate your endpoint. Set the `amount` in the smallest currency unit (cents for USD), and specify `currency` and `decimals`.
+Use `mppx.charge` to gate your endpoint. Set the `amount` in dollars and specify `currency` and `decimals`; mppx converts it to the smallest currency unit (cents for USD) for Stripe. `amount: '1'` with `decimals: 2` charges $1.00.
 
 ```ts twoslash
 import Stripe from 'stripe'
@@ -228,7 +228,7 @@ const mppx = Mppx.create({
 // ---cut---
 export async function handler(request: Request) {
   const result = await mppx.charge({
-    amount: '100',
+    amount: '1',
     currency: 'usd',
     decimals: 2,
     description: 'Premium API access',
