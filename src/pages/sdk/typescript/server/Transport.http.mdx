@@ -32,7 +32,16 @@ When a method configures a payment page and the request accepts `text/html`, the
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Transport as TransportModule } from 'mppx/server'
+
+type Transport<
+  input = unknown,
+  challengeOutput = unknown,
+  receiptResponse = challengeOutput,
+  receiptOutput = receiptResponse,
+> = TransportModule.Transport<input, challengeOutput, receiptResponse, receiptOutput>
+// ---cut---
 type ReturnType = Transport<Request, Response>
 ```
 

@@ -114,7 +114,7 @@ $ bun add mppx viem
 
 Start with your existing x402 SDK route:
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { HTTPFacilitatorClient, type RoutesConfig, x402ResourceServer } from '@x402/core/server'
 import { ExactEvmScheme } from '@x402/evm/exact/server'
 import { paymentMiddleware } from '@x402/express'
@@ -152,7 +152,7 @@ app.get('/api/data', (req, res) => {
 
 Replace the x402 middleware import with the MPP compatibility wrapper. Keep the route table, resource server, facilitator, and handler unchanged:
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { HTTPFacilitatorClient, type RoutesConfig, x402ResourceServer } from '@x402/core/server'
 import { ExactEvmScheme } from '@x402/evm/exact/server'
 import express from 'express'
@@ -376,7 +376,7 @@ See the [CLI reference](/sdk/typescript/cli) for account and request options.
 
 Start with an existing x402 fetch client:
 
-```ts [client.ts]
+```ts twoslash [client.ts]
 import { x402Client } from '@x402/core/client'
 import { ExactEvmScheme } from '@x402/evm/exact/client'
 import { wrapFetchWithPayment } from '@x402/fetch'
@@ -614,7 +614,7 @@ export const GET = withX402(
 )
 ```
 
-```ts [Hono]
+```ts twoslash [Hono]
 import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server'
 import { ExactEvmScheme } from '@x402/evm/exact/server'
 import { paymentMiddleware } from '@x402/hono'
@@ -659,7 +659,7 @@ app.get('/api/data', (c) => c.json({ data: 'premium content' }))
 export default app
 ```
 
-```ts [Express]
+```ts twoslash [Express]
 import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server'
 import { ExactEvmScheme } from '@x402/evm/exact/server'
 import { paymentMiddleware } from '@x402/express'

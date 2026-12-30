@@ -32,7 +32,9 @@ Import these types directly from `mppx/discovery`; they have no runtime validati
 
 ## Operation
 
-```ts
+```ts twoslash
+import type { OperationMethod, PaymentOffer } from 'mppx/discovery'
+// ---cut---
 // Shape only; OperationMethod and PaymentOffer are described below.
 type Operation = {
   method: OperationMethod

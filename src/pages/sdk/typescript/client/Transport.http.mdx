@@ -68,7 +68,11 @@ The independent x402 resource URL supports redirects, alternate resource hosts, 
 
 ## Return type
 
-```ts
+```ts twoslash
+import { Transport as ClientTransport } from 'mppx/client'
+
+type Transport<request, response> = ClientTransport.Transport<request, response>
+// ---cut---
 type HttpTransport = Transport<RequestInit, Response>
 ```
 

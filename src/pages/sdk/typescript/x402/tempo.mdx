@@ -11,7 +11,11 @@ Requires `@x402/core` and `@x402/evm` 2.22 or later.
 
 ## Usage
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Hono } from 'hono'
+
+const app = new Hono()
+// ---cut---
 import { paymentMiddleware } from '@x402/hono'
 import { tempoX402 } from 'mppx/x402/tempo'
 
@@ -32,7 +36,10 @@ The helper fixes the facilitator URL to `https://api.tempo.xyz/v1/x402`, registe
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { RouteConfig, x402ResourceServer } from '@x402/core/server'
+import type { RouteOptions } from 'mppx/x402/tempo'
+// ---cut---
 type ReturnType = {
   payTo: () => string
   route: (parameters: RouteOptions) => RouteConfig

@@ -146,7 +146,9 @@ const mppx = Mppx.create({
 
 Create the gallery route. This route is **currently unpaid**.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+declare const Bun: { serve(options: { fetch(request: Request): Response | Promise<Response> }): unknown }
+// ---cut---
 import { Mppx, Store, tempo } from 'mppx/server'
 import { privateKeyToAccount } from 'viem/accounts'
 
@@ -286,7 +288,9 @@ const mppx = Mppx.create({
 
 Pass an async generator **function**, not an already-created iterable, to `withReceipt`. Await `stream.charge()` before generating each paid item, including before reading from an upstream generator. Billable per-item automatic iterables are rejected. Metadata and newlines can be yielded without charging. If the balance runs out, the server emits `event: payment-need-voucher` and waits for a new voucher.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+declare const Bun: { serve(options: { fetch(request: Request): Response | Promise<Response> }): unknown }
+// ---cut---
 import { Mppx, Store, tempo } from "mppx/server";
 import { privateKeyToAccount } from 'viem/accounts'
 
