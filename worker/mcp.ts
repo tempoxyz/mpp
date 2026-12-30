@@ -123,6 +123,8 @@ async function readPage(assets: Assets, origin: string, pagePath: string) {
   return undefined;
 }
 
+const PRELUDE = /^\s*> \*\*Can't find what you're looking for\?\*\*.*\n/;
+
 async function loadSections(assets: Assets, origin: string) {
   if (sections) return sections;
   const response = await fetchAsset(assets, origin, "/llms-full.txt");
@@ -133,7 +135,9 @@ async function loadSections(assets: Assets, origin: string) {
   const parts = (await response.text()).split(/^<!-- Source: (\S+) -->$/m);
   const result: Section[] = [];
   for (let i = 1; i < parts.length; i += 2) {
-    const text = parts[i + 1] ?? "";
+    // Drop the "Can't find what you're looking for?" note Vocs adds to every
+    // page, so it doesn't match queries or show up as a snippet.
+    const text = (parts[i + 1] ?? "").replace(PRELUDE, "");
     const title =
       /^# (.+)$/m.exec(text)?.[1]?.replace(/\s*\\\[.*$/, "") ?? parts[i];
     result.push({
@@ -179,22 +183,26 @@ async function searchDocs(assets: Assets, origin: string, query: string) {
       if (title.includes(term)) score += 30;
       if (path.includes(term)) score += 30;
     }
-    const lines = section.text.split("\n");
-    const line =
-      lines.find((value) => value.toLowerCase().includes(phrase)) ??
-      lines.find((value) => value.toLowerCase().includes(terms[0])) ??
-      "";
-    results.push({
-      path: section.path,
-      title: section.title,
-      snippet: line.trim().slice(0, 200),
-      score,
-    });
+    results.push({ section, score });
   }
   return results
     .sort((a, b) => b.score - a.score)
     .slice(0, MAX_SEARCH_RESULTS)
-    .map(({ score: _score, ...result }) => result);
+    .map(({ section }) => ({
+      path: section.path,
+      title: section.title,
+      snippet: snippet(section, phrase, terms[0]),
+    }));
+}
+
+/** Returns the first line containing the phrase, else the first term. */
+function snippet(section: Section, phrase: string, term: string) {
+  let index = section.lower.indexOf(phrase);
+  if (index === -1) index = section.lower.indexOf(term);
+  if (index === -1) return "";
+  // Lowercasing keeps line breaks, so the line number maps back to the text.
+  const lineNumber = count(section.lower.slice(0, index), "\n", Infinity);
+  return (section.text.split("\n")[lineNumber] ?? "").trim().slice(0, 200);
 }
 
 function text(value: unknown, isError = false) {

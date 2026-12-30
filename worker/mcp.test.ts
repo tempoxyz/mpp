@@ -11,6 +11,9 @@ const files: Record<string, string> = {
   "/llms-full.txt": [
     "# MPP",
     "<!-- Source: /quickstart/server -->",
+    "",
+    "> **Can't find what you're looking for?** Use `search_docs` on the docs MCP server at `/api/mcp` to find what you need.",
+    "",
     "# Add payments to your API \\[Charge for access]",
     "Run npx mppx inspect on each paid route.",
     "<!-- Source: /guides/one-time-payments -->",
@@ -172,6 +175,8 @@ describe("docs MCP server", () => {
       query: `${"inspect ".repeat(20)}mppx`,
     });
     expect(JSON.parse(repeated.result?.content[0].text ?? "")).toHaveLength(1);
+    const prelude = await call("search_docs", { query: "looking for" });
+    expect(JSON.parse(prelude.result?.content[0].text ?? "")).toEqual([]);
   });
 
   it("returns JSON-RPC errors for bad input", async () => {
