@@ -214,6 +214,7 @@ const getStartedSidebar = [
           { text: "Add payments to your API", link: "/quickstart/server" },
           { text: "Use with agents", link: "/quickstart/agent" },
           { text: "Use with your app", link: "/quickstart/client" },
+          { text: "Baseline server and client", link: "/quickstart/baseline" },
         ],
       },
       { text: "Build with an LLM", link: "/guides/building-with-an-llm" },

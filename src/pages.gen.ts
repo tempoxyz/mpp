@@ -94,6 +94,7 @@ type Page =
   | { path: '/protocol/receipts'; render: 'static' }
   | { path: '/protocol/transports'; render: 'static' }
   | { path: '/quickstart/agent'; render: 'static' }
+  | { path: '/quickstart/baseline'; render: 'static' }
   | { path: '/quickstart/client'; render: 'static' }
   | { path: '/quickstart'; render: 'static' }
   | { path: '/quickstart/server'; render: 'static' }

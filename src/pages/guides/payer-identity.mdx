@@ -5,8 +5,51 @@ imageDescription: "Use the payer as the login"
 ---
 
 import { MermaidDiagram } from '../../components/MermaidDiagram'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Payer identity [Use the payer as identity with zero-dollar auth]
+
+<BaselineStartsFrom />
+
+## Add payer identity to the baseline
+
+1. **Return the payer from the paid route.** In `server.ts`, import `Credential` and read the verified payer after the charge passes:
+
+   ```ts [server.ts]
+   import { Credential } from 'mppx' // [!code ++]
+
+   app.get(
+     '/resource',
+     mppx.charge({ amount: '0.1' }),
+     (c) => c.json({ data: 'paid content' }), // [!code --]
+     (c) => { // [!code ++]
+       const payer = Credential.fromRequest(c.req.raw).source // [!code ++]
+       return c.json({ data: 'paid content', payer }) // [!code ++]
+     }, // [!code ++]
+   )
+   ```
+
+2. **Add a zero-dollar route.** `amount: '0'` makes the client sign a proof instead of paying, so `/me` identifies the caller without moving funds:
+
+   ```ts [server.ts]
+   app.get( // [!code ++]
+     '/me', // [!code ++]
+     mppx.charge({ amount: '0' }), // [!code ++]
+     (c) => c.json({ payer: Credential.fromRequest(c.req.raw).source }), // [!code ++]
+   ) // [!code ++]
+   ```
+
+3. **Verify.** Restart the server, then call both routes with the same key. Both return the same payer:
+
+   ```bash [test.sh]
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts
+   # 200 {"data":"paid content","payer":"did:pkh:eip155:42431:0x…"}
+
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts http://localhost:3000/me
+   # 200 {"payer":"did:pkh:eip155:42431:0x…"}
+   ```
+
+The rest of this page explains how payer identity works.
 
 ## Read the payer
 
