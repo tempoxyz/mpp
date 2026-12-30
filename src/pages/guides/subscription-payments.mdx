@@ -196,7 +196,7 @@ console.log(response.status)
 
 ### Cancel a subscription
 
-Cancellation is a server-side state change. Have the buyer call your cancellation endpoint, then mark the active subscription record with `canceledAt`; the next paid request returns `402` and requires a new subscription activation.
+Cancellation is a server-side state change. Have the buyer call your cancellation endpoint, look up the record by the same key `resolve` returned for that payer, and atomically mark that record with `canceledAt`; the next paid request returns `402` and requires a new subscription activation.
 
 ```ts [client.ts]
 await fetch('/api/subscription/cancel', {
@@ -211,14 +211,30 @@ import { Subscription } from 'mppx/tempo'
 const store = Store.memory()
 const subscriptions = Subscription.fromStore(store)
 
-export async function cancelSubscription(userId: string) {
-  const subscription = await subscriptions.getByKey(`user:${userId}:plan:pro`)
+// Use the same key that `resolve` returns: the payer's chain ID and address.
+export async function cancelSubscription(payer: {
+  address: string
+  chainId: number
+}) {
+  const subscription = await subscriptions.getByKey(
+    `payer:${payer.chainId}:${payer.address}:plan:pro`,
+  )
   if (!subscription) return false
 
-  await subscriptions.put({
-    ...subscription,
-    canceledAt: new Date().toISOString(),
-  })
+  // Update only this record. `subscriptions.put` also repoints the payer's
+  // lookup key, which would undo a reactivation that landed in between.
+  await store.update(
+    `tempo:subscription:record:${subscription.subscriptionId}`,
+    (value) => {
+      const current = value as Subscription.SubscriptionRecord | null
+      if (!current || current.canceledAt) return { op: 'noop', result: undefined }
+      return {
+        op: 'set',
+        value: { ...current, canceledAt: new Date().toISOString() },
+        result: undefined,
+      }
+    },
+  )
 
   return true
 }
