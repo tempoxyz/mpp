@@ -64,7 +64,7 @@ The baseline's `server.ts` stays as it is. The MCP server is a second process th
 
 3. **Add `mcp-client.ts`.** Like the baseline `client.ts`, but `McpClient.wrap` pays Challenges on `callTool`. It starts `mcp-server.ts` over stdio and passes it the environment:
 
-   ```ts [mcp-client.ts]
+   ```ts twoslash [mcp-client.ts]
    import { Client } from '@modelcontextprotocol/sdk/client/index.js'
    import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
    import { tempo } from 'mppx/client'

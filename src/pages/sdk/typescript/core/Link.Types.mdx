@@ -33,7 +33,7 @@ Selects two methods from the [`LinkVerifier`](#linkverifier) interface below: `a
 
 Problem body of a `401` response with `WWW-Authenticate: Identity-Presentation`:
 
-```ts
+```ts twoslash
 type ClaimsChallenge = {
   readonly aud: string
   readonly claims: readonly string[]
@@ -61,7 +61,7 @@ type ClaimsChallenge = {
 
 ## Failure
 
-```ts
+```ts twoslash
 type Failure = {
   readonly code: string
   readonly message: string
@@ -100,7 +100,7 @@ Reuse one SDK `new LinkVerifier({ origin })` per process on Node to share its is
 
 ## Present
 
-```ts
+```ts twoslash
 type Present = (parameters: {
   audience: string
   claims: readonly string[]
@@ -113,7 +113,7 @@ Callback for [`Link.Client.claims`](/sdk/typescript/client/Link.claims). `audien
 
 ## VerifiedAttestation
 
-```ts
+```ts twoslash
 type VerifiedAttestation = {
   readonly issuer: string
   readonly tokenKeyId: string
@@ -124,7 +124,7 @@ Frozen value returned by [`Link.Server.attestation`](/sdk/typescript/server/Link
 
 ## VerifiedClaims
 
-```ts
+```ts twoslash
 type VerifiedClaims = {
   readonly claims: Readonly<Record<string, unknown>>
   readonly email?: string | undefined

@@ -107,7 +107,7 @@ $ bun add mppx viem
 
 ### Set up `Mppx` instance with `html: true`
 
-```ts [app/api/photo/route.ts]
+```ts twoslash [app/api/photo/route.ts]
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
@@ -125,7 +125,7 @@ export const mppx = Mppx.create({
 
 Create the photo route with `mppx.charge`. Browsers see a payment page; programmatic clients get the standard `402` flow.
 
-```ts [app/api/photo/route.ts]
+```ts twoslash [app/api/photo/route.ts]
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
@@ -179,7 +179,7 @@ $ bun add mppx hono viem
 
 ### Set up `Mppx` instance with `html: true`
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -198,7 +198,7 @@ const mppx = Mppx.create({
 
 ### Create the `/api/photo` route
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -255,7 +255,7 @@ $ bun add mppx express viem
 
 ### Set up `Mppx` instance with `html: true`
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
@@ -274,7 +274,7 @@ const mppx = Mppx.create({
 
 ### Create the `/api/photo` route
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
@@ -336,7 +336,7 @@ $ bun add mppx viem
 
 ### Set up `Mppx` instance with `html: true`
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({

@@ -114,7 +114,7 @@ $ bun add accounts hono mppx viem
 
 Create a server-side `Mppx` instance and add a one-time charge to the endpoint. Replace `recipient` with the address that receives payments.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -165,7 +165,7 @@ The validation middleware rejects missing input before payment. The paid handler
 
 Use the site's existing wallet when it already has one. Otherwise, connect with the Tempo Accounts SDK and pass the signable account to `mppx`.
 
-```ts [client/payments.ts]
+```ts twoslash [client/payments.ts]
 import { Provider } from 'accounts'
 import { Mppx, tempo } from 'mppx/client'
 
@@ -190,7 +190,7 @@ export const mppx = Mppx.create({
 
 WebMCP is still a draft browser API, so add the small type declaration your tool uses.
 
-```ts [client/webmcp.d.ts]
+```ts twoslash [client/webmcp.d.ts]
 type WebMcpTool = {
   annotations?: {
     readOnlyHint?: boolean

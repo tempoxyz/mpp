@@ -83,7 +83,7 @@ For agent setup, MCP Inspector smoke tests, example prompts, and recipes, see
 
 The `mppx` SDK generates discovery documents from your route configuration. Add `discovery()` to your server and it serves `/openapi.json` automatically.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, discovery } from 'mppx/hono'
 import { tempo } from 'mppx/server'
@@ -157,7 +157,7 @@ discovery(app, mppx, {
 
 ### Express
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import express from 'express'
 import { Mppx, discovery } from 'mppx/express'
 import { tempo } from 'mppx/server'

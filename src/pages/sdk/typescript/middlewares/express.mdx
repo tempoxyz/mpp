@@ -82,7 +82,7 @@ If an offer uses `digest`, save the original bytes in `req.rawBody` with the bod
 
 Use `mppx.session()` with `tempo.session()` to gate routes behind current v2 Sessions.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Store } from 'mppx'
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
@@ -113,7 +113,7 @@ app.get(
 
 After the middleware verifies payment, the Credential field is still on the request. It defaults to `Authorization`; use `Payment-Authorization` when the server sets `requiresAuth: true`. Parse its value with `Credential.deserialize` to read the payer's identity from the `source` field—a DID such as `did:pkh:eip155:1:0x...`.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import express from 'express'
 import { Credential } from 'mppx'
 import { Mppx, tempo } from 'mppx/express'
@@ -138,7 +138,7 @@ Settles before the handler. For [deferred settlement](/sdk/typescript/server/Met
 
 Express routes can serve MPP and x402 clients from the same endpoint when you register [`evm.charge`](/payment-methods/evm#charge) with `x402.facilitator`.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import express from 'express'
 import { Mppx, evm } from 'mppx/express'
 

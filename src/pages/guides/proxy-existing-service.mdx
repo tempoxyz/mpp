@@ -110,7 +110,7 @@ $ bun add mppx viem
 
 Use `Service.from` to describe the API you want to proxy. The proxy injects upstream credentials so buyers never see them.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Proxy, Service } from 'mppx/proxy'
 import { Mppx, tempo } from 'mppx/server'
 
@@ -141,7 +141,7 @@ const proxy = Proxy.create({
 
 Each route maps a `"METHOD /pattern"` to a payment intent or `true` for free passthrough. Set different prices per endpoint.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Proxy, Service } from 'mppx/proxy'
 import { Mppx, tempo } from 'mppx/server'
 
@@ -177,7 +177,7 @@ See [Proxy routes](/sdk/typescript/proxy#usage) and [streaming usage](/guides/us
 
 The proxy returns two handlers for different runtimes.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Proxy, Service } from 'mppx/proxy'
 import { Mppx, tempo } from 'mppx/server'
 
@@ -236,7 +236,7 @@ Requests route to `/{serviceId}/`—for example, `/weather/v1/forecast` proxies 
 
 Gate several APIs behind a single proxy by passing multiple services. Each mounts at its own path prefix.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Proxy, Service, openai } from 'mppx/proxy'
 import { Mppx, tempo } from 'mppx/server'
 

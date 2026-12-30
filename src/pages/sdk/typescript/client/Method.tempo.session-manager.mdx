@@ -162,7 +162,7 @@ Handles the `402` probe, channel open, vouchers, and payment frames. This exampl
 <Tabs stateKey="account-source">
 <Tab title="Accounts SDK">
 
-```ts
+```ts twoslash
 import { tempo } from 'mppx/client'
 import { Provider } from 'accounts'
 
@@ -200,7 +200,7 @@ const receipt = await session.close()
 </Tab>
 <Tab title="viem">
 
-```ts
+```ts twoslash
 import { tempo } from 'mppx/client'
 import { privateKeyToAccount } from 'viem/accounts'
 
@@ -529,7 +529,7 @@ type SessionManagerWebSocketOptions = {
 
 `session.ws()` handles payment frames internally. Listeners receive only application messages and close/error/open events.
 
-```ts
+```ts twoslash
 type SessionManagedWebSocket = {
   readonly bufferedAmount: number
   readonly extensions: string

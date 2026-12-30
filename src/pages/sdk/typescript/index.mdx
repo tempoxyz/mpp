@@ -273,7 +273,7 @@ Use the framework-specific middleware from `mppx` to integrate payment into your
 
 ::::code-group
 
-```ts [Next.js]
+```ts twoslash [Next.js]
 import { Mppx, tempo } from 'mppx/nextjs'
 
 // [!code hl:start]
@@ -292,7 +292,7 @@ export const GET =
   (() => Response.json({ data: '...' }))
 ```
 
-```ts [Hono]
+```ts twoslash [Hono]
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -338,7 +338,7 @@ const app = new Elysia()
   )
 ```
 
-```ts [Express]
+```ts twoslash [Express]
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 

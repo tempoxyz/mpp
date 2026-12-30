@@ -292,7 +292,7 @@ When the challenge sets `feePayer`, the server sponsors the cooperative on-chain
 
 Session Receipts differ from charge Receipts. The `reference` field contains the payment channel ID, not a transaction hash. The on-chain settlement signature is only available after the channel is settled or closed.
 
-```ts
+```ts twoslash
 type SolanaSessionReceipt = {
   method: 'solana'
   intent: 'session'

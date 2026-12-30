@@ -124,7 +124,7 @@ Set up an `Mppx` instance with the current `tempo.session` method.
 - `currencies: [address]` accepts only OUSD when configuring a Tempo factory. Per-route overrides use singular `currency`.
 - `store` keeps v2 Session channel state; use a durable atomic store in production.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Mppx, Store, tempo } from 'mppx/server'
 import { privateKeyToAccount } from 'viem/accounts'
 
@@ -263,7 +263,7 @@ $ bun add mppx viem
 
 Set up an `Mppx` instance with the current `tempo.session` method and `sse: true`.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Mppx, Store, tempo } from "mppx/server";
 import { privateKeyToAccount } from 'viem/accounts'
 
