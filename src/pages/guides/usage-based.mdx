@@ -7,8 +7,78 @@ import { Cards } from 'vocs'
 import { OneTimePaymentsCard, PayForSessionsCard, ServerQuickstartCard } from '../../components/cards'
 import { SigningAccountTabs } from '../../components/SigningAccountTabs'
 import { UsageDemo } from '../../components/UsageDemo'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Bill usage with sessions [Pay per request or per token with off-chain vouchers]
+
+<BaselineStartsFrom />
+
+## Add sessions to the baseline
+
+1. **Register a session method.** In `server.ts`, add `tempo.session` next to `tempo.charge`. `account` is the key of the `MPP_RECIPIENT` address; the server uses it to settle and close channels:
+
+   ```ts [server.ts]
+   import { privateKeyToAccount } from 'viem/accounts' // [!code ++]
+
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({
+         // …
+       }),
+       tempo.session({ // [!code ++]
+         account: privateKeyToAccount(process.env.MPP_RECIPIENT_KEY as `0x${string}`), // [!code ++]
+         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD // [!code ++]
+         store: Store.memory(), // use a shared store in production // [!code ++]
+         chainId: 42431, // Tempo testnet (Moderato) // [!code ++]
+       }), // [!code ++]
+     ],
+     secretKey: process.env.MPP_SECRET_KEY,
+   })
+   ```
+
+2. **Add a metered route.** Use `app.all`, not `app.get`: opening, topping up and closing a channel are POSTs to the same URL. Each request costs 0.01 OUSD:
+
+   ```ts [server.ts]
+   app.all( // [!code ++]
+     '/photo', // [!code ++]
+     mppx.session({ amount: '0.01', unitType: 'photo' }), // [!code ++]
+     (c) => c.json({ data: 'photo' }), // [!code ++]
+   ) // [!code ++]
+   ```
+
+3. **Pay with a session manager.** In `client.ts`, replace the one-shot charge with a manager. It opens the channel on the first request, signs a voucher for each later one, and `close()` returns unspent funds:
+
+   ```ts [client.ts]
+   import { Mppx, tempo } from 'mppx/client' // [!code --]
+   import { tempo } from 'mppx/client' // [!code ++]
+
+   const mppx = Mppx.create({ // [!code --]
+     methods: [tempo.charge({ account })], // [!code --]
+     polyfill: false, // [!code --]
+   }) // [!code --]
+   const session = tempo.session.manager({ account, maxDeposit: '1' }) // [!code ++]
+
+   const url = process.argv[2] ?? 'http://localhost:3000/resource' // [!code --]
+   const response = await mppx.fetch(url) // [!code --]
+   console.log(response.status, await response.text()) // [!code --]
+   const url = process.argv[2] ?? 'http://localhost:3000/photo' // [!code ++]
+   for (let i = 0; i < 3; i++) { // [!code ++]
+     const response = await session.fetch(url) // [!code ++]
+     console.log(response.status, await response.text()) // [!code ++]
+   } // [!code ++]
+   await session.close() // [!code ++]
+   ```
+
+4. **Verify.** `MPP_RECIPIENT_KEY` is the private key for `MPP_RECIPIENT`. Restart the server with it, then run the client. Three requests settle against one channel:
+
+   ```bash [test.sh]
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts
+   # 200 {"data":"photo"}
+   # 200 {"data":"photo"}
+   # 200 {"data":"photo"}
+   ```
+
+The rest of this page explains how usage-based billing works.
 
 Use sessions when a buyer makes many requests or streams tokens: the buyer reserves funds once, then pays for each request or token with an off-chain voucher, with near-zero latency and per-request fees.
 

@@ -7,8 +7,83 @@ import { SigningAccountTabs } from '../../components/SigningAccountTabs'
 import { Tab, Tabs } from 'vocs'
 
 import { MermaidDiagram } from '../../components/MermaidDiagram'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Bill on a schedule with subscriptions [Recurring access for paid APIs]
+
+<BaselineStartsFrom />
+
+## Add a subscription to the baseline
+
+1. **Register a subscription method next to the charge.** In `server.ts`, share one store, add a fee payer, and add `tempo.subscription()`. `resolve` returns `null` until the payer is known, then keys the subscription to that payer:
+
+   ```ts [server.ts]
+   import { Store } from 'mppx/server'
+   import { privateKeyToAccount } from 'viem/accounts' // [!code ++]
+
+   const store = Store.memory() // [!code ++]
+
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({
+         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
+         recipient: process.env.MPP_RECIPIENT as `0x${string}`,
+         store: Store.memory(), // use a shared store in production // [!code --]
+         store, // [!code ++]
+         testnet: true, // Tempo testnet (Moderato)
+       }),
+       tempo.subscription({ // [!code ++]
+         amount: '1.00', // 1 OUSD per week // [!code ++]
+         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD // [!code ++]
+         periodCount: '1', // [!code ++]
+         periodUnit: 'week', // [!code ++]
+         recipient: process.env.MPP_RECIPIENT as `0x${string}`, // [!code ++]
+         feePayer: privateKeyToAccount(process.env.MPP_FEE_PAYER_KEY as `0x${string}`), // pays gas // [!code ++]
+         requireCredential: true, // later requests prove the payer too // [!code ++]
+         resolve: async ({ source }) => { // [!code ++]
+           if (!source) return null // [!code ++]
+           return { key: `payer:${source.chainId}:${source.address}:plan:pro` } // [!code ++]
+         }, // [!code ++]
+         store, // [!code ++]
+         subscriptionExpires: new Date('2027-12-31T00:00:00.000Z'), // [!code ++]
+         testnet: true, // [!code ++]
+       }), // [!code ++]
+     ],
+     secretKey: process.env.MPP_SECRET_KEY,
+   })
+   ```
+
+2. **Gate a route with it.** Add `/pro`, which returns `200` while the payer's subscription is active:
+
+   ```ts [server.ts]
+   app.get('/pro', mppx.subscription({}), (c) => c.json({ data: 'pro content' })) // [!code ++]
+   ```
+
+3. **Let the client subscribe.** Register `tempo.subscription()` next to `tempo.charge()`. The same `account` signs the one-time key authorization:
+
+   ```ts [client.ts]
+   const mppx = Mppx.create({
+     methods: [tempo.charge({ account })], // [!code --]
+     methods: [tempo.charge({ account }), tempo.subscription({ account })], // [!code ++]
+     polyfill: false,
+   })
+   ```
+
+4. **Verify.** Fund a second testnet address and pass it as `MPP_FEE_PAYER_KEY` when starting the server. Restart it, then call `/pro` twice with the same key. The first call activates the subscription and charges 1 OUSD. The second reuses it without a new charge:
+
+   ```bash [test.sh]
+   curl -i http://localhost:3000/pro
+   # HTTP/1.1 402 Payment Required
+   # WWW-Authenticate: Payment id="…", method="tempo", intent="subscription", …
+
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts http://localhost:3000/pro
+   # 200 {"data":"pro content"}
+
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts http://localhost:3000/pro
+   # 200 {"data":"pro content"}
+   ```
+
+The rest of this page explains how subscriptions work.
 
 Use this when you bill buyers on a recurring schedule, such as a weekly or monthly plan. For one-off paid requests, use [Charge](/guides/one-time-payments). For metered usage, use [Session](/guides/usage-based).
 

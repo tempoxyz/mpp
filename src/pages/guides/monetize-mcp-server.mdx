@@ -8,8 +8,94 @@ import { OneTimePaymentsCard, WalletCliCard } from '../../components/cards'
 import { PromptBlock } from '../../components/PromptBlock'
 import { MermaidDiagram } from '../../components/MermaidDiagram'
 import { SpecCard } from '../../components/SpecCard'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Monetize your MCP server [Charge for tool calls with MPP]
+
+<BaselineStartsFrom />
+
+## Add a paid MCP tool to the baseline
+
+The baseline's `server.ts` stays as it is. The MCP server is a second process that reuses the same `mppx` setup with the MCP transport.
+
+1. **Install the MCP SDK.**
+
+   ```bash [test.sh]
+   npm install @modelcontextprotocol/sdk zod
+   ```
+
+2. **Add `mcp-server.ts`.** Same Tempo `charge` config as the baseline, plus `Transport.mcpSdk()`. The `search` tool charges 0.1 OUSD per call:
+
+   ```ts [mcp-server.ts]
+   import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+   import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+   import { Mppx, Store, tempo, Transport } from 'mppx/server'
+   import { z } from 'zod'
+
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({
+         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
+         recipient: process.env.MPP_RECIPIENT as `0x${string}`,
+         store: Store.memory(),
+         testnet: true,
+       }),
+     ],
+     secretKey: process.env.MPP_SECRET_KEY,
+     transport: Transport.mcpSdk(),
+   })
+
+   const server = new McpServer({ name: 'baseline-mcp', version: '1.0.0' })
+
+   server.registerTool(
+     'search',
+     { description: 'Search the web', inputSchema: { query: z.string() } },
+     async ({ query }, extra) => {
+       const result = await mppx.charge({ amount: '0.1' })(extra)
+       if (result.status === 402) throw result.challenge
+       return result.withReceipt({
+         content: [{ type: 'text', text: `Results for: ${query}` }],
+       })
+     },
+   )
+
+   await server.connect(new StdioServerTransport())
+   ```
+
+3. **Add `mcp-client.ts`.** Like the baseline `client.ts`, but `McpClient.wrap` pays Challenges on `callTool`. It starts `mcp-server.ts` over stdio and passes it the environment:
+
+   ```ts [mcp-client.ts]
+   import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+   import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+   import { tempo } from 'mppx/client'
+   import { McpClient } from 'mppx/mcp/client'
+   import { privateKeyToAccount } from 'viem/accounts'
+
+   const account = privateKeyToAccount(process.env.MPP_PRIVATE_KEY as `0x${string}`)
+
+   const client = new Client({ name: 'baseline-client', version: '1.0.0' })
+   await client.connect(
+     new StdioClientTransport({
+       command: 'npx',
+       args: ['tsx', 'mcp-server.ts'],
+       env: { ...process.env } as Record<string, string>,
+     }),
+   )
+
+   const mcp = McpClient.wrap(client, { methods: [tempo.charge({ account })] })
+   const result = await mcp.callTool({ name: 'search', arguments: { query: 'hello' } })
+   console.log(JSON.stringify(result.content), result.receipt?.status)
+   await client.close()
+   ```
+
+4. **Verify.** Use the same funded `MPP_PRIVATE_KEY`, `MPP_RECIPIENT` and `MPP_SECRET_KEY` as the baseline. The client starts the server itself:
+
+   ```bash [test.sh]
+   MPP_PRIVATE_KEY=0x… MPP_RECIPIENT=0x… MPP_SECRET_KEY=… npx tsx mcp-client.ts
+   # [{"type":"text","text":"Results for: hello"}] success
+   ```
+
+The rest of this page explains how MCP payments work.
 
 Add per-call payments to any [MCP](https://modelcontextprotocol.io) server. When an agent calls a paid tool, the server issues a Challenge, the agent pays, and the tool executes—all within the MCP protocol. No API keys or billing portals required.
 

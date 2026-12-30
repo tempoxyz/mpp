@@ -7,8 +7,55 @@ import { Card, Cards } from 'vocs'
 import { OneTimePaymentsCard, WalletCliCard } from '../../components/cards'
 import { PromptBlock } from '../../components/PromptBlock'
 import { MermaidDiagram } from '../../components/MermaidDiagram'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Proxy an existing service [Add payments to any API without changing its code]
+
+<BaselineStartsFrom />
+
+## Add a proxy to the baseline
+
+1. **Mount a proxy in `server.ts`.** Import the proxy and the core `Mppx` from `mppx/server`, then describe the upstream. The proxy needs core handlers, so reuse the baseline's `mppx.methods` and secret key:
+
+   ```ts [server.ts]
+   import { Proxy, Service } from 'mppx/proxy' // [!code ++]
+   import { Store } from 'mppx/server' // [!code --]
+   import { Mppx as MppxServer, Store } from 'mppx/server' // [!code ++]
+
+   const proxy = Proxy.create({ // [!code ++]
+     services: [ // [!code ++]
+       Service.from('weather', { // [!code ++]
+         baseUrl: 'https://api.open-meteo.com', // [!code ++]
+         routes: { // [!code ++]
+           'GET /v1/forecast': MppxServer.create({ // [!code ++]
+             methods: mppx.methods, // [!code ++]
+             secretKey: process.env.MPP_SECRET_KEY, // [!code ++]
+           }).charge({ amount: '0.1' }), // [!code ++]
+         }, // [!code ++]
+       }), // [!code ++]
+     ], // [!code ++]
+   }) // [!code ++]
+   ```
+
+2. **Route requests to it.** Services mount at `/{serviceId}/`, so `/weather/v1/forecast` proxies to `https://api.open-meteo.com/v1/forecast`. Routes not listed return `404`:
+
+   ```ts [server.ts]
+   app.get('/free', (c) => c.json({ data: 'free content' }))
+
+   app.all('/weather/*', (c) => proxy.fetch(c.req.raw)) // [!code ++]
+   ```
+
+3. **Verify.** Restart the server, then request the proxied route. The client pays 0.1 OUSD and receives the upstream response; `/free` still works:
+
+   ```bash [test.sh]
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts 'http://localhost:3000/weather/v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m'
+   # 200 {"latitude":52.512604,"longitude":13.419517,…,"current":{"time":"2026-12-30T18:45","interval":900,"temperature_2m":8.2}}
+
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts http://localhost:3000/free
+   # 200 {"data":"free content"}
+   ```
+
+The rest of this page explains how proxying works.
 
 Put a payment gate in front of an existing API without modifying it. The proxy sits between buyers and the origin, handles the `402` flow, injects upstream credentials, and forwards paid requests.
 
