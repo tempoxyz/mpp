@@ -7,8 +7,114 @@ import { Cards } from 'vocs'
 import { OneTimePaymentsCard, PaymentMethodsCard, StripeMethodCard } from '../../components/cards'
 import { PromptBlock } from '../../components/PromptBlock'
 import { MermaidDiagram } from '../../components/MermaidDiagram'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Accept card payments [Accept card payments with Stripe]
+
+<BaselineStartsFrom />
+
+## Add card payments to the baseline
+
+Needs a Stripe test-mode secret key and Business Network profile ID, with [machine payments enabled](https://docs.stripe.com/payments/machine#sign-up). Install Stripe: `npm install stripe`.
+
+1. **Swap the Tempo method for Stripe.** In `server.ts`, `stripe.spt` replaces `tempo.charge`:
+
+   ```ts [server.ts]
+   import { Mppx, tempo } from 'mppx/hono' // [!code --]
+   import { Mppx, stripe } from 'mppx/hono' // [!code ++]
+   import { Store } from 'mppx/server' // [!code --]
+   import Stripe from 'stripe' // [!code ++]
+
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({ // [!code --]
+         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD // [!code --]
+         recipient: process.env.MPP_RECIPIENT as `0x${string}`, // [!code --]
+         store: Store.memory(), // use a shared store in production // [!code --]
+         testnet: true, // Tempo testnet (Moderato) // [!code --]
+       }), // [!code --]
+       stripe.spt({ // [!code ++]
+         client: new Stripe(process.env.STRIPE_SECRET_KEY!), // [!code ++]
+         networkId: process.env.STRIPE_NETWORK_ID!, // [!code ++]
+         paymentMethodTypes: ['card'], // [!code ++]
+       }), // [!code ++]
+     ],
+     secretKey: process.env.MPP_SECRET_KEY,
+   })
+   ```
+
+2. **Charge in cents.** Stripe amounts use the smallest currency unit, so `'100'` with `decimals: 2` is $1.00:
+
+   ```ts [server.ts]
+   app.get(
+     '/resource',
+     mppx.charge({ amount: '0.1' }), // 0.10 OUSD per request // [!code --]
+     mppx.charge({ amount: '100', currency: 'usd', decimals: 2 }), // $1.00 per request // [!code ++]
+     (c) => c.json({ data: 'paid content' }),
+   )
+   ```
+
+3. **Add an SPT endpoint.** Creating a Shared Payment Token needs your secret key, so the server does it and sets the amount itself, never the client:
+
+   ```ts [server.ts]
+   app.post('/create-spt', async (c) => { // [!code ++]
+     const { paymentMethod } = await c.req.json() // [!code ++]
+     const res = await fetch('https://api.stripe.com/v1/test_helpers/shared_payment/granted_tokens', { // [!code ++]
+       method: 'POST', // [!code ++]
+       headers: { // [!code ++]
+         Authorization: `Basic ${btoa(`${process.env.STRIPE_SECRET_KEY}:`)}`, // [!code ++]
+         'Content-Type': 'application/x-www-form-urlencoded', // [!code ++]
+       }, // [!code ++]
+       body: new URLSearchParams({ // [!code ++]
+         payment_method: paymentMethod, // [!code ++]
+         'usage_limits[currency]': 'usd', // [!code ++]
+         'usage_limits[max_amount]': '100', // [!code ++]
+         'usage_limits[expires_at]': String(Math.floor(Date.now() / 1000) + 300), // [!code ++]
+       }), // [!code ++]
+     }) // [!code ++]
+     if (!res.ok) return c.json({ error: 'Failed to create SPT' }, 400) // [!code ++]
+     return c.json({ spt: (await res.json()).id }) // [!code ++]
+   }) // [!code ++]
+   ```
+
+4. **Pay with a test card in the client.** In `client.ts`, `stripe` replaces `tempo.charge`. No wallet key is needed:
+
+   ```ts [client.ts]
+   import { Mppx, tempo } from 'mppx/client' // [!code --]
+   import { privateKeyToAccount } from 'viem/accounts' // [!code --]
+   import { Mppx, stripe } from 'mppx/client' // [!code ++]
+
+   const account = privateKeyToAccount(process.env.MPP_PRIVATE_KEY as `0x${string}`) // [!code --]
+
+   const mppx = Mppx.create({
+     methods: [tempo.charge({ account })], // [!code --]
+     methods: [ // [!code ++]
+       stripe({ // [!code ++]
+         createToken: async ({ paymentMethod }) => { // [!code ++]
+           const res = await fetch('http://localhost:3000/create-spt', { // [!code ++]
+             method: 'POST', // [!code ++]
+             headers: { 'Content-Type': 'application/json' }, // [!code ++]
+             body: JSON.stringify({ paymentMethod }), // [!code ++]
+           }) // [!code ++]
+           return (await res.json()).spt // [!code ++]
+         }, // [!code ++]
+         paymentMethod: 'pm_card_visa', // [!code ++]
+       }), // [!code ++]
+     ], // [!code ++]
+     polyfill: false,
+   })
+   ```
+
+5. **Verify.** Restart the server with your Stripe test keys, then run the client:
+
+   ```bash [test.sh]
+   STRIPE_SECRET_KEY=sk_test_… STRIPE_NETWORK_ID=… MPP_SECRET_KEY=… npx tsx server.ts
+
+   npx tsx client.ts
+   # 200 {"data":"paid content"}
+   ```
+
+The rest of this page explains how card payments work.
 
 Accept card payments on your MPP-enabled API using [Stripe](/payment-methods/stripe). Clients pay with Visa, Mastercard, and other card networks—no stablecoin wallet required. The server uses Stripe's [Shared Payment Tokens (SPTs)](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens) to process payments through Stripe's existing rails.
 

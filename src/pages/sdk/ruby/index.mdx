@@ -17,73 +17,89 @@ The `mpp-rb` Ruby gem provides a typed interface over the Machine Payments Proto
 
 ## Install
 
-```bash [test.sh]
-$ gem install mpp-rb
+```ruby [Gemfile]
+source "https://rubygems.org"
+
+gem "mpp-rb"
+gem "eth" # Tempo signing (clients)
+gem "rlp" # Tempo transaction encoding (clients)
+gem "puma"
+gem "rackup"
 ```
 
-Or add to your Gemfile:
-
-```ruby [Gemfile]
-gem "mpp-rb"
+```bash [test.sh]
+bundle install
 ```
 
 ### Requirements
 
 - Ruby 3.3+
-- `eth` for Tempo signing (optional)
-- `stripe` for Stripe method (optional)
+- `eth` and `rlp` to pay with Tempo. Servers only need `mpp-rb`.
+- `stripe` for the Stripe method (optional)
 - `async` + `async-http` for async HTTP (optional)
 
 ## Quick start
 
+A server that charges 0.10 OUSD for `GET /resource` on Tempo testnet, and a client that pays it.
+
 ### Server example
 
-```ruby [server.rb]
+```ruby [config.ru]
+require "json"
 require "mpp-rb"
 
-server = Mpp.create(
+handler = Mpp.create(
   method: Mpp::Methods::Tempo.tempo(
     chain_id: 42431, # Tempo testnet (Moderato)
-    currency: "0x20c0000000000000000000006a37DA5C996874BE", # OUSD on Tempo
+    currency: "0x20c0000000000000000000006a37DA5C996874BE", # OUSD
     intents: { "charge" => Mpp::Methods::Tempo::ChargeIntent.new },
-    recipient: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    recipient: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266", # receives payments
   ),
-  secret_key: ENV["MPP_SECRET_KEY"],
 )
 
-# In your request handler
-result = server.charge(
-  request.get_header("HTTP_AUTHORIZATION"),
-  "0.50",
-  description: "Paid resource",
-)
+# GET /resource costs 0.10 OUSD. Every other path is free.
+use Mpp::Server::Middleware,
+    handler: handler,
+    pricing: ->(env) { { amount: "0.10" } if env["PATH_INFO"] == "/resource" }
 
-if result.is_a?(Mpp::Challenge)
-  resp = Mpp::Server::Decorator.make_challenge_response(result, server.realm)
-  [resp["status"], resp["headers"], [resp["body"]]]
-else
-  credential, receipt = result
-  [200, { "Payment-Receipt" => receipt.to_payment_receipt }, [{ data: "paid content", payer: credential.source }.to_json]]
-end
+run ->(_env) { [200, { "content-type" => "application/json" }, [{ data: "paid content" }.to_json]] }
 ```
 
-Set `MPP_SECRET_KEY` in your environment before you start the server, or pass `secret_key` explicitly to `Mpp.create()`. Run `openssl rand -hex 32` to create one.
+Run it. `Mpp.create` reads `MPP_SECRET_KEY`, which signs Challenges:
+
+```bash [test.sh]
+export MPP_SECRET_KEY=$(openssl rand -hex 32)
+bundle exec rackup -E production -p 9292
+```
+
+Use `-E production`: in development, `rackup` wraps the app in `Rack::Lint`, which rejects the SDK's `WWW-Authenticate` header name and returns `500`.
+
+Check that the route asks for payment:
+
+```bash [test.sh]
+curl -i http://localhost:9292/resource
+# HTTP/1.1 402 Payment Required
+# www-authenticate: Payment id="…", method="tempo", intent="charge", …
+```
 
 ### Fund a testnet wallet
 
-Create a key and send it test OUSD and pathUSD with [Foundry](https://getfoundry.sh), or use the [Tempo faucet](https://tempo.com/developers/docs/quickstart/faucet):
+Create a key and fund it with test OUSD and pathUSD:
 
 ```bash [test.sh]
-$ cast wallet new
-$ cast rpc tempo_fundAddress <YOUR_ADDRESS> --rpc-url https://rpc.moderato.tempo.xyz
+cast wallet new # prints an address and a private key
+export MPP_PRIVATE_KEY=0x… # the private key
+cast rpc tempo_fundAddress <address> --rpc-url https://rpc.moderato.tempo.xyz
 ```
+
+No Foundry? Use the [Tempo faucet](https://tempo.com/developers/docs/quickstart/faucet).
 
 ### Client example
 
 ```ruby [client.rb]
 require "mpp-rb"
 
-account = Mpp::Methods::Tempo::Account.from_env
+account = Mpp::Methods::Tempo::Account.from_env("MPP_PRIVATE_KEY")
 
 transport = Mpp::Client::Transport.new(
   methods: [
@@ -95,12 +111,25 @@ transport = Mpp::Client::Transport.new(
   ],
 )
 
-response = transport.get("https://mpp.dev/api/ping/paid")
+response = transport.get(ARGV.fetch(0, "http://localhost:9292/resource"))
+puts response.code
 puts response.body
 ```
 
+`Account.from_env` reads `TEMPO_PRIVATE_KEY` unless you pass a variable name, so pass `"MPP_PRIVATE_KEY"` to match the other SDKs. Pay your server, then the mpp.dev demo:
+
+```bash [test.sh]
+bundle exec ruby client.rb
+# 200
+# {"data":"paid content"}
+
+bundle exec ruby client.rb https://mpp.dev/api/ping/paid
+# 200
+# tm! thanks for paying
+```
+
 :::info[Go live]
-Before going live, remove `chain_id: 42431` (the default is Tempo mainnet) and fund a mainnet account.
+Remove `chain_id: 42431` from the server and client (the default is Tempo mainnet), and fund a mainnet account.
 :::
 
 ## Module layout
@@ -282,7 +311,7 @@ For manual Challenge and Credential handling, see [Core types](#core-types).
 
 ## Server
 
-Create an `Mpp` handler with `Mpp.create()` and call `charge()` with a human-readable amount, as in the [server example](#server-example). The `Mpp::Methods::Tempo.tempo()` factory creates a Tempo payment method—configure `currency` and `recipient` once, then every `charge()` call uses those defaults.
+Create an `Mpp` handler with `Mpp.create()`, then gate Rack routes with `Mpp::Server::Middleware`, as in the [server example](#server-example), or call `charge()` with a human-readable amount. The `Mpp::Methods::Tempo.tempo()` factory creates a Tempo payment method—configure `currency` and `recipient` once, then every `charge()` call uses those defaults.
 
 `Mpp.create()` auto-detects `realm` from environment variables (`FLY_APP_NAME`, `HEROKU_APP_NAME`, `VERCEL_URL`, and others). It reads `MPP_SECRET_KEY` from the environment unless you pass `secret_key` explicitly:
 

@@ -7,8 +7,65 @@ import { SigningAccountTabs } from '../../components/SigningAccountTabs'
 import { Cards, Tab, Tabs } from 'vocs'
 import { OneTimePaymentsCard, PayAsYouGoCard, PaymentMethodsCard } from '../../components/cards'
 import { PromptBlock } from '../../components/PromptBlock'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Accept multiple payment methods [Stablecoins, cards, and Bitcoin on a single endpoint]
+
+<BaselineStartsFrom />
+
+## Add Stripe to the baseline
+
+1. **Register Stripe next to Tempo.** Install `stripe`, then add `stripe.spt` to `methods` in `server.ts`. Set `STRIPE_SECRET_KEY` to a Stripe test-mode secret key and `STRIPE_NETWORK_ID` to your Stripe Business Network profile ID:
+
+   ```ts [server.ts]
+   import { Mppx, tempo } from 'mppx/hono' // [!code --]
+   import { Mppx, stripe, tempo } from 'mppx/hono' // [!code ++]
+   import Stripe from 'stripe' // [!code ++]
+
+   const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!) // [!code ++]
+
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({
+         // ...
+       }),
+       stripe.spt({ // [!code ++]
+         client: stripeClient, // [!code ++]
+         currency: 'usd', // [!code ++]
+         decimals: 2, // [!code ++]
+         networkId: process.env.STRIPE_NETWORK_ID!, // [!code ++]
+         paymentMethodTypes: ['card'], // [!code ++]
+       }), // [!code ++]
+     ],
+     secretKey: process.env.MPP_SECRET_KEY,
+   })
+   ```
+
+2. **Raise the price to $1.** Stripe rejects charges under $0.50, and a method that can't take the amount is silently left out of the 402. `mppx.charge` already offers every registered method, so the route changes only in its amount:
+
+   ```ts [server.ts]
+   app.get(
+     '/resource',
+     mppx.charge({ amount: '0.1' }), // 0.10 OUSD per request // [!code --]
+     mppx.charge({ amount: '1' }), // $1.00: 1 OUSD or 1 USD by card // [!code ++]
+     (c) => c.json({ data: 'paid content' }),
+   )
+   ```
+
+3. **Verify.** Restart the server with `STRIPE_SECRET_KEY` set. The 402 now advertises both methods, and the Tempo-only baseline client still pays:
+
+   ```bash [test.sh]
+   curl -si http://localhost:3000/resource | grep -i '^www-authenticate' | grep -o 'method="[a-z]*"'
+   # method="tempo"
+   # method="stripe"
+
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts
+   # 200 {"data":"paid content"}
+   ```
+
+   A card-paying client needs `stripe` from `mppx/client` with a `createToken` function. See [Client preferences](#client-preferences).
+
+The rest of this page explains how multiple payment methods work, and adds Lightning.
 
 ## Choose a signing account
 
