@@ -71,7 +71,7 @@ generate: async function* (stream) {
 
 ## Return type
 
-```ts
+```ts twoslash
 type ReturnType = Promise<void>
 ```
 
@@ -256,7 +256,7 @@ type Message =
 
 ### Socket
 
-```ts
+```ts twoslash
 type Socket = {
   addEventListener?: (type: string, listener: (event: any) => void) => unknown
   readonly bufferedAmount?: number
@@ -270,7 +270,7 @@ type Socket = {
 
 ### SessionRoute
 
-```ts
+```ts twoslash
 type SessionRouteResult =
   | { status: 402; challenge: Response }
   | { status: 200; withReceipt(response?: Response): Response | Promise<Response> }

@@ -270,7 +270,7 @@ payment.on('payment.success', ({ method, receipt, request }) => { // [!code hl]
 
 `settlement.failed` fires when a scheduled settlement or Credential-driven close fails. Explicit `settle` calls report errors to their caller instead.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Mppx, tempo } from 'mppx/server'
 
 const payment = Mppx.create({

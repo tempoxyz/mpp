@@ -24,7 +24,7 @@ Pass route amounts as decimal strings without currency symbols. For example, use
 
 Register multiple methods with the same intent, then use the intent shorthand. `mppx.charge()` configures every matching charge method and implicitly composes them into one handler.
 
-```ts
+```ts twoslash
 import Stripe from 'stripe'
 import { Mppx, stripe, tempo } from 'mppx/server'
 
@@ -202,7 +202,7 @@ Route verification compares all application and scope metadata while excluding t
 
 When a route rejects the request's identity, the result stays on the non-`200` branch: `result.challenge` holds the rejection response (`401`, `403`, or `503`, with no Payment Challenge) and `result.rejection` is set. Return `result.challenge` as is. See [Route identity](#route-identity).
 
-```ts
+```ts twoslash
 type Rejection = {
   reason: string
   stage: 'payment' | 'request' // 'payment' for the payment check on the paid retry

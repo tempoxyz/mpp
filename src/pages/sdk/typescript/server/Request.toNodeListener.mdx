@@ -28,7 +28,7 @@ http.createServer(listener).listen(3000)
 
 Converts a Node.js `IncomingMessage`/`ServerResponse` pair into a Fetch API `Request`. Useful when you need to manually construct a `Request` inside existing Node.js middleware.
 
-```ts
+```ts twoslash
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Request } from 'mppx/server'
 

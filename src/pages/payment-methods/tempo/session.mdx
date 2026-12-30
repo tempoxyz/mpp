@@ -240,7 +240,7 @@ Cloudflare's queue enables this recovery automatically. After upgrading an older
 
 A Session Receipt's `reference` is the channel ID, not a transaction hash as in a charge Receipt. Closing the channel returns a Receipt whose `txHash` is the settlement transaction.
 
-```ts
+```ts twoslash
 type SessionReceipt = {
   acceptedCumulative: string
   challengeId: string

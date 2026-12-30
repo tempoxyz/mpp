@@ -96,7 +96,7 @@ Set up an `Mppx` instance with the `tempo` method.
 - `recipient` is the address where you receive payments.
 - `currencies: [address]` accepts only OUSD when configuring a Tempo factory. Per-route overrides use singular `currency`.
 
-```ts [app/api/photo/route.ts]
+```ts twoslash [app/api/photo/route.ts]
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
@@ -113,7 +113,7 @@ export const mppx = Mppx.create({
 
 Create the photo route. This route is **currently unpaid**.
 
-```ts [app/api/photo/route.ts]
+```ts twoslash [app/api/photo/route.ts]
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
@@ -197,7 +197,7 @@ Set up an `Mppx` instance with the `tempo` method.
 - `recipient` is the address where you receive payments.
 - `currencies: [address]` accepts only OUSD when configuring a Tempo factory. Per-route overrides use singular `currency`.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -217,7 +217,7 @@ const mppx = Mppx.create({
 
 Create the photo route. This route is **currently unpaid**.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -309,7 +309,7 @@ Set up an `Mppx` instance with the `tempo` method. Workers read secrets from the
 - `recipient` is the address where you receive payments.
 - `currencies: [address]` accepts only OUSD when configuring a Tempo factory. Per-route overrides use singular `currency`.
 
-```ts [src/index.ts]
+```ts twoslash [src/index.ts]
 import { Mppx, tempo } from 'mppx/server'
 
 type Env = { MPP_SECRET_KEY: string }
@@ -330,7 +330,7 @@ function createMppx(env: Env) {
 
 Create the photo route. This route is **currently unpaid**.
 
-```ts [src/index.ts]
+```ts twoslash [src/index.ts]
 import { Mppx, tempo } from 'mppx/server'
 
 type Env = { MPP_SECRET_KEY: string }
@@ -431,7 +431,7 @@ Set up an `Mppx` instance with the `tempo` method.
 - `recipient` is the address where you receive payments.
 - `currencies: [address]` accepts only OUSD when configuring a Tempo factory. Per-route overrides use singular `currency`.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
@@ -451,7 +451,7 @@ const mppx = Mppx.create({
 
 Create the photo route. This route is **currently unpaid**.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
@@ -548,7 +548,7 @@ Set up an `Mppx` instance with the `tempo` method.
 - `recipient` is the address where you receive payments.
 - `currencies: [address]` accepts only OUSD when configuring a Tempo factory. Per-route overrides use singular `currency`.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({

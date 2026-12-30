@@ -21,7 +21,7 @@ Choose a local viem account for development or use a Privy wallet when the MCP c
 $ pnpm add mppx viem @modelcontextprotocol/sdk
 ```
 
-```ts [payments.ts]
+```ts twoslash [payments.ts]
 import { Mppx, tempo } from 'mppx/client'
 import { privateKeyToAccount } from 'viem/accounts'
 
@@ -118,7 +118,7 @@ Register an EVM method beside your Tempo method when the agent needs to call API
 <Tabs stateKey="wallet-provider">
 <Tab title="Direct">
 
-```ts [payments.ts]
+```ts twoslash [payments.ts]
 import { Mppx, evm, tempo } from 'mppx/client'
 import { privateKeyToAccount } from 'viem/accounts'
 

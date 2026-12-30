@@ -273,7 +273,7 @@ console.log(response.status)
 
 Cancellation is a server-side state change. Have the buyer call your cancellation endpoint, look up the record by the same key `resolve` returned for that payer, and atomically mark that record with `canceledAt`; the next paid request returns `402` and requires a new subscription activation.
 
-```ts [client.ts]
+```ts twoslash [client.ts]
 await fetch('/api/subscription/cancel', {
   method: 'POST',
 })

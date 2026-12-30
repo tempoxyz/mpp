@@ -26,7 +26,7 @@ Use `evm.charge` when you want one integration for MPP Challenges and compatible
 
 Configure one EVM charge method. Add `x402.facilitator` when the endpoint accepts x402 `exact` payments.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Mppx, evm } from 'mppx/server'
 
 const mppx = Mppx.create({
@@ -53,7 +53,7 @@ const paid = mppx.evm.charge({
 
 The client signs MPP Challenges and compatible x402 Challenges. It selects a protocol from the payment methods available to the request.
 
-```ts [client.ts]
+```ts twoslash [client.ts]
 import { Fetch, evm } from 'mppx/client'
 import { privateKeyToAccount } from 'viem/accounts'
 
