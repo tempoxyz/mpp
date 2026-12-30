@@ -354,7 +354,9 @@ const mppx = Mppx.create({
 
 The server detects the `Accept` header and returns a payment page for browsers. Programmatic clients get the standard `402` flow.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+declare const Bun: { serve(options: { fetch(request: Request): Response | Promise<Response> }): unknown }
+// ---cut---
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({

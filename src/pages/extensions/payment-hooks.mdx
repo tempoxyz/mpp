@@ -118,7 +118,14 @@ payment.on('payment.failed', ({ error, method, submittedChallenge }) => { // [!c
 
 Check `context.method` in a `payment.success` handler when the side effect belongs only to one payment method or intent. The context carries the associated Challenge, method-specific request, its Receipt, and the HTTP input when available.
 
-```ts
+```ts twoslash
+declare function recordCharge(parameters: {
+  amount: string
+  challengeId: string | undefined
+  path: string | undefined
+  reference: string
+}): Promise<void>
+// ---cut---
 import { Mppx, tempo } from 'mppx/server'
 
 const payment = Mppx.create({

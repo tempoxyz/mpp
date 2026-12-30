@@ -217,7 +217,49 @@ interface Document {
 
 Feature-detect WebMCP so the website continues to work in browsers that do not support it. Describe the price in the tool metadata and leave `readOnlyHint` unset because calling the tool creates a payment.
 
-```ts [client/webmcp.ts]
+```ts twoslash [client/webmcp.ts]
+// @filename: client/payments.ts
+import { Provider } from 'accounts'
+import { Mppx, tempo } from 'mppx/client'
+
+export const provider = Provider.create({ mpp: false })
+
+await provider.request({ method: 'wallet_connect' })
+
+export const mppx = Mppx.create({
+  methods: [
+    tempo({
+      account: provider.getAccount({ signable: true }),
+      getClient: provider.getClient,
+    }),
+  ],
+  polyfill: false,
+})
+
+// @filename: client/webmcp.d.ts
+type WebMcpTool = {
+  annotations?: {
+    readOnlyHint?: boolean
+    untrustedContentHint?: boolean
+  }
+  description: string
+  execute(input: Record<string, unknown>): Promise<unknown>
+  inputSchema: Record<string, unknown>
+  name: string
+  title?: string
+}
+
+interface Document {
+  modelContext?: {
+    registerTool(
+      tool: WebMcpTool,
+      options?: { signal?: AbortSignal },
+    ): Promise<void>
+  }
+}
+
+// @filename: client/webmcp.ts
+// ---cut---
 import { mppx } from './payments.js'
 
 if (typeof document.modelContext?.registerTool === 'function') {

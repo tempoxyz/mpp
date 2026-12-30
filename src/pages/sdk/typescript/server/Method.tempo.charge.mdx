@@ -244,7 +244,9 @@ export async function handler(request: Request) {
 
 Returns a non-empty, ordered array of server methods, one per accepted currency. `Mppx.create({ methods: [tempo.charge(options)] })` accepts the group directly.
 
-```ts
+```ts twoslash
+import type { Method } from 'mppx'
+// ---cut---
 type ReturnType = readonly [Method.Server, ...Method.Server[]]
 ```
 

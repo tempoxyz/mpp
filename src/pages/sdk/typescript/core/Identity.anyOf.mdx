@@ -59,7 +59,9 @@ The client's attestation prover meets the group with the first alternative that 
 
 ## Return type
 
-```ts
+```ts twoslash
+import type * as Identity from 'mppx/identity'
+// ---cut---
 type ReturnType = Identity.Verifier<{
   index: number // index of the first valid member
   value: unknown // that member's value

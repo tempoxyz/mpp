@@ -44,7 +44,14 @@ The adapter streams Node request bodies with backpressure and rejects bodies lar
 
 Waits for a Node-backed Fetch request body to finish. It resolves immediately for other requests.
 
-```ts
+```ts twoslash
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { Request } from 'mppx/server'
+
+declare const req: IncomingMessage
+declare const res: ServerResponse
+declare function handler(request: globalThis.Request): Promise<Response>
+// ---cut---
 const request = Request.fromNodeListener(req, res)
 const response = await handler(request)
 await Request.waitForBody(request)

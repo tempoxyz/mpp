@@ -90,7 +90,9 @@ Viem `2.57.1` doesn't include a Moderato OUSD entry. Use the SDK defaults on Mod
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Method } from 'mppx'
+// ---cut---
 type ReturnType = readonly [Method.Server, Method.Server, ...Method.Server[]]
 ```
 

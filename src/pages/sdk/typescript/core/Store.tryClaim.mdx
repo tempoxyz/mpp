@@ -32,7 +32,10 @@ console.log(replayed)
 
 Implement optional `AtomicStore.tryClaim` as one insert-if-absent-with-expiry operation. Reject non-finite expiries and check `expires <= Date.now()` inside it, not just before asynchronous work. Tempo charge uses owned claims. A custom store with an optimized `tryClaim` must accept the owner and implement atomic `releaseClaim(key, owner)`; the method rejects unsupported stores before recording a claim. Without this fast path, include `ReplayMarker` in the store's item map:
 
-```ts
+```ts twoslash
+import type { Store } from 'mppx'
+type StoreItemMap = Store.StoreItemMap
+// ---cut---
 type TryClaim<itemMap extends StoreItemMap = StoreItemMap> = <
   key extends keyof itemMap & string,
 >(key: key, expires: number, owner?: string) => boolean | Promise<boolean>
@@ -50,7 +53,20 @@ type ReplayMarker = {
 
 `Store.from` preserves an adapter’s native `tryClaim` and applies `keyPrefix` to its keys. The example handles owner-free claims; add atomic owner-aware `releaseClaim` before using it for Tempo charge:
 
-```ts [store.ts]
+```ts twoslash [store.ts]
+import type { Store as Store_ } from 'mppx'
+
+declare const redis: {
+  del(key: string): Promise<unknown>
+  get(key: string): Promise<unknown>
+  set(key: string, value: unknown, options?: { nx?: boolean; pxat?: number; px?: number }): Promise<unknown>
+}
+declare function atomicUpdate<result>(
+  redis: unknown,
+  key: string,
+  fn: (current: unknown | null) => Store_.Change<unknown, result>,
+): Promise<result>
+// ---cut---
 import { Store } from 'mppx'
 
 const adapter = Store.upstash({
@@ -64,7 +80,7 @@ const store = Store.from(
   {
     ...adapter,
     // [!code hl:start]
-    async tryClaim(key, expires) {
+    async tryClaim(key: string, expires: number) {
       if (!Number.isFinite(expires) || expires <= Date.now()) return false
       const result = await redis.set(key, { expires, type: 'mppx:replay' }, {
         nx: true,

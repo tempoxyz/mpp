@@ -91,19 +91,20 @@ This method is best for single API calls, content access, or one-off purchases.
 
 Use `stellar.charge` to gate any endpoint behind a one-time SEP-41 token payment. The method handles Challenge generation, Credential verification, transaction broadcast, and Receipt creation.
 
-```ts
+```ts twoslash
 import express from 'express'
-import { Mppx } from 'mppx/server'
+import { Mppx, Store } from 'mppx/server'
 import { stellar } from '@stellar/mpp/charge/server'
 import { USDC_SAC_TESTNET } from '@stellar/mpp'
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY,
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [
     stellar.charge({
-      recipient: process.env.STELLAR_RECIPIENT,
+      recipient: process.env.STELLAR_RECIPIENT!,
       currency: USDC_SAC_TESTNET,
       network: 'stellar:testnet',
+      store: Store.memory(),
     }),
   ],
 })
@@ -141,23 +142,24 @@ app.listen(3000)
 
 When `feePayer` is configured, the server adds its own source account and optionally wraps the transaction in a fee bump before broadcasting. The client doesn't need XLM for gas – it signs only the Stellar auth entries.
 
-```ts
-import { Mppx } from 'mppx/server'
+```ts twoslash
+import { Mppx, Store } from 'mppx/server'
 import { stellar } from '@stellar/mpp/charge/server'
 import { USDC_SAC_TESTNET } from '@stellar/mpp'
 import { Keypair } from '@stellar/stellar-sdk'
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY,
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [
     stellar.charge({
-      recipient: process.env.STELLAR_RECIPIENT,
+      recipient: process.env.STELLAR_RECIPIENT!,
       currency: USDC_SAC_TESTNET,
       network: 'stellar:testnet',
+      store: Store.memory(),
       // [!code hl:start]
       feePayer: {
-        envelopeSigner: Keypair.fromSecret(process.env.FEE_PAYER_SECRET),
-        feeBumpSigner: Keypair.fromSecret(process.env.FEE_BUMP_SECRET), // optional
+        envelopeSigner: Keypair.fromSecret(process.env.FEE_PAYER_SECRET!),
+        feeBumpSigner: Keypair.fromSecret(process.env.FEE_BUMP_SECRET!), // optional
       },
       // [!code hl:end]
     }),
@@ -186,7 +188,7 @@ const mppx = Mppx.create({
 
 Use `stellar.charge` with `Mppx.create` to automatically handle `402` responses. The client signs SEP-41 transfer auth entries and retries with the Credential.
 
-```ts
+```ts twoslash
 import { Keypair } from '@stellar/stellar-sdk'
 import { Mppx } from 'mppx/client'
 import { stellar } from '@stellar/mpp/charge/client'
@@ -211,7 +213,7 @@ const data = await response.json()
 
 In push mode, the client broadcasts the transaction and sends the hash for server verification:
 
-```ts
+```ts twoslash
 import { Keypair } from '@stellar/stellar-sdk'
 import { Mppx } from 'mppx/client'
 import { stellar } from '@stellar/mpp/charge/client'
@@ -230,7 +232,7 @@ Mppx.create({
 
 If you don't want to patch `globalThis.fetch`, use `mppx.fetch` directly:
 
-```ts
+```ts twoslash
 import { Keypair } from '@stellar/stellar-sdk'
 import { Mppx } from 'mppx/client'
 import { stellar } from '@stellar/mpp/charge/client'
@@ -342,16 +344,16 @@ Either party can close the channel. The server calls `close()` on the channel co
 
 Use `stellar.channel` to accept payment channels. The server needs the channel contract address, commitment public key, and a storage backend for channel state.
 
-```ts
+```ts twoslash
 import { Mppx, Store } from 'mppx/server'
 import { stellar } from '@stellar/mpp/channel/server'
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY,
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [
     stellar.channel({
-      channel: process.env.CHANNEL_CONTRACT, // C... address
-      commitmentKey: process.env.COMMITMENT_PUBLIC_KEY,
+      channel: process.env.CHANNEL_CONTRACT!, // C... address
+      commitmentKey: process.env.COMMITMENT_PUBLIC_KEY!,
       network: 'stellar:testnet',
       store: Store.memory(),
     }),
@@ -363,16 +365,16 @@ During a session, the server verifies each commitment by simulating `prepare_com
 
 Use `mppx.session` in your request handler to meter access:
 
-```ts
+```ts twoslash
 import { Mppx, Store } from 'mppx/server'
 import { stellar } from '@stellar/mpp/channel/server'
 
 const mppx = Mppx.create({
-  secretKey: process.env.MPP_SECRET_KEY,
+  secretKey: process.env.MPP_SECRET_KEY!,
   methods: [
     stellar.channel({
-      channel: process.env.CHANNEL_CONTRACT,
-      commitmentKey: process.env.COMMITMENT_PUBLIC_KEY,
+      channel: process.env.CHANNEL_CONTRACT!,
+      commitmentKey: process.env.COMMITMENT_PUBLIC_KEY!,
       network: 'stellar:testnet',
       store: Store.memory(),
     }),
@@ -380,7 +382,7 @@ const mppx = Mppx.create({
 })
 
 export async function handler(request: Request) {
-  const result = await mppx.session({
+  const result = await mppx.channel({
     amount: '0.01',
     description: 'API access',
   })(request)
@@ -420,7 +422,7 @@ export async function handler(request: Request) {
 
 Use `stellar.channel` with `Mppx.create` to sign commitment amounts automatically when the server requests payment channels.
 
-```ts
+```ts twoslash
 import { Keypair } from '@stellar/stellar-sdk'
 import { Mppx } from 'mppx/client'
 import { stellar } from '@stellar/mpp/channel/client'
@@ -444,7 +446,7 @@ const response = await fetch('http://localhost:3000/my-service')
 
 If you don't want to patch `globalThis.fetch`, use `mppx.fetch` directly:
 
-```ts
+```ts twoslash
 import { Keypair } from '@stellar/stellar-sdk'
 import { Mppx } from 'mppx/client'
 import { stellar } from '@stellar/mpp/channel/client'
@@ -465,7 +467,7 @@ const response = await mppx.fetch('http://localhost:3000/my-service')
 
 Register both charge and channel methods so the client can handle servers that offer either:
 
-```ts
+```ts twoslash
 import { Keypair } from '@stellar/stellar-sdk'
 import { Mppx } from 'mppx/client'
 import { stellar } from '@stellar/mpp/charge/client'
@@ -498,7 +500,9 @@ Mppx.create({
 
 The server closes the channel by submitting the highest cumulative commitment amount and signature on-chain. The `close` function is exported from the server package:
 
-```ts
+```ts twoslash
+declare const lastCommitmentSignature: Uint8Array
+// ---cut---
 import { close } from '@stellar/mpp/channel/server'
 import { Keypair } from '@stellar/stellar-sdk'
 
@@ -519,7 +523,7 @@ Channels do not close automatically. If you don't call `close()`, the deposit st
 
 Use `getChannelState` to query the on-chain state of a channel, and `watchChannel` to poll for contract events:
 
-```ts
+```ts twoslash
 import { getChannelState, watchChannel } from '@stellar/mpp/channel/server'
 
 // Query current state
@@ -533,7 +537,7 @@ const stop = watchChannel({
   channel: 'CABC...',
   rpcUrl: 'https://soroban-testnet.stellar.org',
   onEvent(event) {
-    console.log(event.type, event.data)
+    console.log(event.type, event.txHash)
   },
 })
 

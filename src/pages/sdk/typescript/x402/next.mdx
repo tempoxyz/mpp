@@ -11,8 +11,8 @@ Wraps official x402 Next.js route handlers and proxies so they also accept MPP C
 
 ### Wrap a route handler
 
-```ts [route.ts]
-import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server'
+```ts twoslash [route.ts]
+import { HTTPFacilitatorClient, type RouteConfig, x402ResourceServer } from '@x402/core/server'
 import { ExactEvmScheme } from '@x402/evm/exact/server'
 import { mpp } from 'mppx/x402/next'
 
@@ -30,7 +30,7 @@ const route = {
     price: '$0.01',
     scheme: 'exact',
   },
-}
+} satisfies RouteConfig
 
 export const GET = mpp( // [!code hl]
   () => Response.json({ data: 'premium content' }),
@@ -46,7 +46,12 @@ Additional Next.js route context arguments are passed to the wrapped handler unc
 
 Use `mppProxy` in `proxy.ts` when the x402 configuration protects multiple routes. Successful payments use `NextResponse.next()` continuation semantics for both protocols.
 
-```ts [proxy.ts]
+```ts twoslash [proxy.ts]
+import type { RoutesConfig, x402ResourceServer } from '@x402/core/server'
+
+declare const routes: RoutesConfig
+declare const server: x402ResourceServer
+// ---cut---
 import { mppProxy } from 'mppx/x402/next'
 
 export default mppProxy(routes, server, {

@@ -208,7 +208,10 @@ An x402 facilitator returned a non-`2xx` response or malformed success body from
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Errors, Challenge as Challenge_ } from 'mppx'
+type Challenge = Challenge_.Challenge
+// ---cut---
 type PaymentOutcomeUnknownError = Errors.PaymentError & {
   challenge: Challenge
   credential: string

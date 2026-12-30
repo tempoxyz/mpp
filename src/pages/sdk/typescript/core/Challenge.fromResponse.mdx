@@ -34,7 +34,10 @@ if (response.status === 402) {
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Challenge as Challenge_ } from 'mppx'
+type Challenge = Challenge_.Challenge
+// ---cut---
 type ReturnType = Challenge
 ```
 

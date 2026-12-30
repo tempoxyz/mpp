@@ -240,7 +240,7 @@ In Node.js or other server-side runtimes without a global `WebSocket`, pass the 
 <Tabs stateKey="account-source">
 <Tab title="Accounts SDK">
 
-```ts
+```ts twoslash
 import { WebSocket } from 'isows'
 import { tempo } from 'mppx/client'
 import { Provider } from 'accounts'
@@ -259,7 +259,7 @@ const session = tempo.session.manager({
 </Tab>
 <Tab title="viem">
 
-```ts
+```ts twoslash
 import { WebSocket } from 'isows'
 import { tempo } from 'mppx/client'
 import { privateKeyToAccount } from 'viem/accounts'
@@ -372,7 +372,12 @@ const session = tempo.session.manager({
 - Migrate only after independently verifying the origin and descriptor—never assign the next request's origin.
 - Preserve funded channels for reconciliation; don't discard them to bypass this check.
 
-```ts
+```ts twoslash
+import type { Account, Client } from 'viem'
+
+declare const account: Account
+declare const client: Client
+// ---cut---
 import { createJsonChannelStore, tempo } from 'mppx/client'
 
 const storageKey = 'mppx-session:api.example.com:user-123'
@@ -404,7 +409,16 @@ With `bootstrap: true` and no active or stored channel, the manager sends a same
 
 `tempo.session.manager()` returns a `SessionManager` object:
 
-```ts
+```ts twoslash
+import type { Session } from 'mppx/tempo'
+import type { Hex } from 'viem'
+
+type SessionManagedWebSocket = Session.Client.SessionManagedWebSocket
+type SessionManagerSseOptions = Session.Client.SessionManagerSseOptions
+type SessionManagerWebSocketOptions = Session.Client.SessionManagerWebSocketOptions
+type SessionReceipt = Session.Precompile.Protocol.SessionReceipt
+type SessionState = Session.Client.SessionState
+// ---cut---
 type SessionManager = {
   readonly channelId: Hex | undefined
   readonly cumulative: bigint
@@ -422,7 +436,11 @@ type SessionManager = {
 
 Optional persistence for channel hints, not payment authorization. The server still verifies snapshots and voucher signatures.
 
-```ts
+```ts twoslash
+import type { Session } from 'mppx/tempo'
+
+type ChannelEntry = Parameters<Session.Client.ChannelStore['set']>[0]
+// ---cut---
 type ChannelStore = {
   get(key: string): Promise<ChannelEntry | undefined> | ChannelEntry | undefined
   set(entry: ChannelEntry): Promise<void> | void
@@ -432,7 +450,12 @@ type ChannelStore = {
 
 ### `ChannelEntry`
 
-```ts
+```ts twoslash
+import type { Session } from 'mppx/tempo'
+import type { Address, Hex } from 'viem'
+
+type ChannelDescriptor = Session.Precompile.Channel.ChannelDescriptor
+// ---cut---
 type ChannelEntry = {
   chainId: number
   channelId: Hex
@@ -462,7 +485,12 @@ type ChannelEntry = {
 
 `SessionSnapshot` is the server-provided channel state used by `bootstrap` and `channelStore` hydration.
 
-```ts
+```ts twoslash
+import type { Session } from 'mppx/tempo'
+import type { Address, Hex } from 'viem'
+
+type ChannelDescriptor = Session.Precompile.Channel.ChannelDescriptor
+// ---cut---
 type SessionSnapshot = {
   acceptedCumulative: string
   chainId: number
@@ -493,7 +521,13 @@ const snapshot = tempo.session.manager.deserializeSnapshot(header)
 
 `session.fetch()` returns a standard `Response` extended with payment metadata:
 
-```ts
+```ts twoslash
+import type { Session } from 'mppx/tempo'
+import type { Hex } from 'viem'
+
+type SessionReceipt = Session.Precompile.Protocol.SessionReceipt
+type TempoSessionChallenge = NonNullable<Session.Client.PaymentResponse['challenge']>
+// ---cut---
 type PaymentResponse = Response & {
   challenge: TempoSessionChallenge | null
   channelId: Hex | null
@@ -506,7 +540,11 @@ type PaymentResponse = Response & {
 
 `session.sse()` accepts standard `RequestInit` fields plus Receipt and cancellation hooks.
 
-```ts
+```ts twoslash
+import type { Session } from 'mppx/tempo'
+
+type SessionReceipt = Session.Precompile.Protocol.SessionReceipt
+// ---cut---
 type SessionManagerSseOptions = RequestInit & {
   onReceipt?: (receipt: SessionReceipt) => void
   signal?: AbortSignal
@@ -517,7 +555,11 @@ type SessionManagerSseOptions = RequestInit & {
 
 `signal` cancels discovery, Credential creation, or connection setup. Cancellation rejects `session.ws()` and prevents authorization before the socket opens. A socket that closes or fails before opening also rejects.
 
-```ts
+```ts twoslash
+import type { Session } from 'mppx/tempo'
+
+type SessionReceipt = Session.Precompile.Protocol.SessionReceipt
+// ---cut---
 type SessionManagerWebSocketOptions = {
   onReceipt?: (receipt: SessionReceipt) => void
   protocols?: string | string[]
@@ -570,7 +612,9 @@ type SessionManagedWebSocket = {
 
 The Receipt returned by `session.close()` and available on `PaymentResponse.receipt`:
 
-```ts
+```ts twoslash
+import type { Hex } from 'viem'
+// ---cut---
 type SessionReceipt = {
   acceptedCumulative: string
   challengeId: string
@@ -717,8 +761,14 @@ Preferred automatic top-up size in human-readable units. When omitted, `mppx` us
 
 Maps trusted HTTP origins to exact Challenge realms for bootstrap proofs and Session payments. By default, the realm must match the request hostname. Configure aliases yourself, never from a Challenge or redirect. Cross-origin channel reuse stays prohibited.
 
-```ts
+```ts twoslash
+import { tempo } from 'mppx/client'
+
+const parameters: Partial<Parameters<typeof tempo.session.manager>[0]> = {
+// ---cut---
 trustedTempoProofRealms: { 'https://api.example.com': 'MPP Payment' }
+// ---cut-after---
+}
 ```
 
 ### webSocket (optional)

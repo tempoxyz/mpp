@@ -175,11 +175,11 @@ payment.on('payment.success', ({ payer, receipt, request, requestInput }) => {
 
 ## Return type
 
-```ts
+```ts twoslash
 import type { Method } from 'mppx'
 import type { Mppx, Transport } from 'mppx/server'
 
-type ReturnType = Mppx<[Method.Server], Transport.Http>
+type ReturnType = Mppx.Mppx<[Method.Server], Transport.Http>
 ```
 
 The returned object includes intent functions (for example, `charge`), `broadcastCredential`, `challenge`, `compose`, payment hooks, and `validateCredential`. An intent function calls its only matching method directly or implicitly composes every matching method.
