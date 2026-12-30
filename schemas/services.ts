@@ -11531,6 +11531,42 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Edge Signals ────────────────────────────────────────────────────────
+  {
+    id: "edge-signals",
+    name: "Edge Signals",
+    owners: [{ id: 46592428, login: "konstantinbozukov" }],
+    url: "https://signals.edge.report",
+    serviceUrl: "https://signals.edge.report",
+    description:
+      "Graded token due diligence for AI agents: a letter grade (A-F), SAFE/CAUTION/AVOID band, score 0-100, and reasons from token-security scanner flags, on-chain ERC-20 metadata, and Base liquidity.",
+    categories: ["blockchain", "data"],
+    integration: "third-party",
+    tags: ["token", "due-diligence", "base", "risk", "x402", "security"],
+    status: "active",
+    docs: {
+      homepage: "https://signals.edge.report/?ref=mppdev",
+      llmsTxt: "https://signals.edge.report/llms.txt",
+      apiReference: "https://signals.edge.report/openapi.json",
+    },
+    provider: { name: "Edge Signals", url: "https://signals.edge.report" },
+    realm: "signals.edge.report",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT, STRIPE_PAYMENT],
+    endpoints: [
+      {
+        route: "GET /v1/token-verdict",
+        desc: "Grade a token A-F with SAFE/CAUTION/AVOID band, score, and reasons",
+        dynamic: true,
+        amountHint:
+          "$0.01 per call via Tempo USDC.e; Stripe card pack is $0.50 for 50 calls",
+        healthCheck: {
+          path: "/v1/token-verdict?chain=base&token=0x4200000000000000000000000000000000000006",
+        },
+      },
+    ],
+  },
 ];
 
 export {
