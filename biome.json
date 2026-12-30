@@ -10,6 +10,7 @@
     "includes": [
       "**",
       "!public/vendor",
+      "!src/snippets/baseline",
       "!schemas/discovery.json",
       "!schemas/mpp-proxy.json",
       "!schemas/discovery.example.json"

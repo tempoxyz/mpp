@@ -3428,3 +3428,24 @@ body:has(.marketing-route, [data-layout="minimal"]) [data-docs-header] {
     display: none;
   }
 }
+
+/* Expandable blocks, such as "Starts from: Baseline" at the top of guides. */
+.mpp-expandable {
+  border: 1px solid var(--vocs-color-border, rgba(127, 127, 127, 0.25));
+  border-radius: 8px;
+  margin: 1rem 0 1.5rem;
+}
+
+.mpp-expandable > summary {
+  cursor: pointer;
+  font-weight: 500;
+  padding: 0.75rem 1rem;
+}
+
+.mpp-expandable[open] > summary {
+  border-bottom: 1px solid var(--vocs-color-border, rgba(127, 127, 127, 0.25));
+}
+
+.mpp-expandable-body {
+  padding: 0.25rem 1rem 1rem;
+}
