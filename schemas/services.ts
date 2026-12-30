@@ -144,6 +144,90 @@ export interface ServiceDef {
 
 // prettier-ignore
 export const services: ServiceDef[] = [
+  {
+    id: "aftergreen",
+    name: "AfterGreen",
+    owners: [{ id: 268711627, login: "gulyetkin" }],
+    url: "https://aftergreen-evidence-verdict.gul-59e.workers.dev",
+    serviceUrl: "https://aftergreen-evidence-verdict.gul-59e.workers.dev",
+    description:
+      "Verify public GitHub Actions run attempts and required jobs for coding and release agents, or evaluate caller-supplied CI evidence. Returns advisory source, execution and acceptance results.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["ci", "devops", "code-review", "git"],
+    status: "active",
+    docs: {
+      llmsTxt:
+        "https://aftergreen-evidence-verdict.gul-59e.workers.dev/llms.txt",
+      apiReference:
+        "https://aftergreen-evidence-verdict.gul-59e.workers.dev/openapi.json",
+    },
+    provider: {
+      name: "Synthetic Sequence",
+      url: "https://syntheticsequence.com",
+    },
+    realm: "aftergreen-evidence-verdict.gul-59e.workers.dev",
+    intent: "charge",
+    payments: [
+      {
+        method: "tempo",
+        currency: "0x20C000000000000000000000b9537d11c60E8b50",
+        decimals: 6,
+      },
+      STRIPE_PAYMENT,
+    ],
+    endpoints: [
+      {
+        route: "POST /v1/github-actions-verdict",
+        desc: "Verify the intended public GitHub Actions run attempt and required jobs. Acceptance uses caller-supplied criterion records.",
+        dynamic: true,
+        amountHint: "$0.05 USDC on Tempo or $0.50 USD via Stripe per verdict",
+        docs: "https://aftergreen-evidence-verdict.gul-59e.workers.dev/openapi.json",
+        healthCheck: {
+          body: {
+            target: {
+              repository: "example-org/example-repo",
+              repositoryId: 123,
+              workflowId: 456,
+              runId: 789,
+              attempt: 1,
+              headSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              branch: "main",
+              requiredJobs: ["unit-tests"],
+            },
+          },
+        },
+      },
+      {
+        route: "POST /v1/evidence-verdict",
+        desc: "Evaluate supplied CI metadata for $0.05 USDC on Tempo or $0.50 USD via Stripe MPP. Exclude source code and credentials.",
+        dynamic: true,
+        amountHint: "$0.05 USDC on Tempo or $0.50 USD via Stripe per verdict",
+        docs: "https://aftergreen-evidence-verdict.gul-59e.workers.dev/openapi.json",
+        healthCheck: {
+          body: {
+            policy: {
+              policy_version: "aftergreen-v1",
+              required_jobs: ["unit-tests"],
+            },
+            case: {
+              case_id: "ci-check",
+              base_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              head_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              changed_files: ["src/calculator.py"],
+              jobs: [
+                {
+                  name: "unit-tests",
+                  status: "success",
+                  commit_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                },
+              ],
+            },
+          },
+        },
+      },
+    ],
+  },
   // AIsa: fixed-price read-only operations from the public OpenAPI catalog.
   {
     id: "aisa",
