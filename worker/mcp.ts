@@ -19,6 +19,7 @@ type Section = {
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_QUERY_LENGTH = 200;
 const MAX_QUERY_TERMS = 8;
+const MAX_BATCH_SIZE = 10;
 const MAX_PATH_LENGTH = 300;
 const MAX_SEARCH_RESULTS = 20;
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -67,9 +68,9 @@ const TOOLS = [
 const LOAD_TIMEOUT_MS = 10_000;
 
 let sections: Section[] | undefined;
-// Concurrent cold requests share one load. A load belongs to the request that
-// started it and can stall if that request is canceled, so other requests wait
-// for it at most LOAD_TIMEOUT_MS before starting their own.
+// Concurrent cold requests share one load. Every request, including the one
+// that started it, waits at most LOAD_TIMEOUT_MS on its own timer; after that
+// the load is dropped so the next request starts a fresh one.
 let loading: { promise: Promise<Section[]>; started: number } | undefined;
 
 function fetchAsset(assets: Assets, origin: string, pathname: string) {
@@ -144,7 +145,7 @@ function startLoad(assets: Assets, origin: string) {
     ),
   };
   loading = current;
-  return current.promise;
+  return current;
 }
 
 async function loadSections(
@@ -152,11 +153,10 @@ async function loadSections(
   origin: string,
 ): Promise<Section[]> {
   if (sections) return sections;
-  const shared = loading;
-  const remaining = shared
-    ? LOAD_TIMEOUT_MS - (Date.now() - shared.started)
-    : 0;
-  if (!shared || remaining <= 0) return startLoad(assets, origin);
+  let shared = loading;
+  if (!shared || Date.now() - shared.started >= LOAD_TIMEOUT_MS)
+    shared = startLoad(assets, origin);
+  const remaining = LOAD_TIMEOUT_MS - (Date.now() - shared.started);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timedOut = new Promise<undefined>((resolve) => {
     timer = setTimeout(resolve, remaining, undefined);
@@ -165,10 +165,8 @@ async function loadSections(
     clearTimeout(timer),
   );
   if (result) return result;
-  if (sections) return sections;
-  return loading === shared
-    ? startLoad(assets, origin)
-    : loadSections(assets, origin);
+  if (loading === shared) loading = undefined;
+  throw new Error("Documentation export timed out");
 }
 
 async function fetchSections(assets: Assets, origin: string) {
@@ -447,18 +445,31 @@ export async function handleMcp(request: Request, assets: Assets) {
       400,
     );
   }
-  // MCP 2025-06-18 dropped JSON-RPC batching, and MCP SDK clients send one
-  // message per request, so batches are rejected rather than fanned out.
-  if (Array.isArray(parsed))
-    return json(
-      {
-        jsonrpc: "2.0",
-        id: null,
-        error: { code: -32600, message: "Batch requests are not supported" },
-      },
-      400,
-    );
   const origin = new URL(request.url).origin;
+  // MCP 2025-03-26 and earlier allow JSON-RPC batches. They're capped and run
+  // one message at a time so a batch can't fan out work.
+  if (Array.isArray(parsed)) {
+    if (parsed.length === 0 || parsed.length > MAX_BATCH_SIZE)
+      return json(
+        {
+          jsonrpc: "2.0",
+          id: null,
+          error: {
+            code: -32600,
+            message: `Batches must contain 1 to ${MAX_BATCH_SIZE} messages`,
+          },
+        },
+        400,
+      );
+    const replies = [];
+    for (const item of parsed) {
+      const reply = await respond(item, assets, origin);
+      if (reply) replies.push(reply);
+    }
+    return replies.length
+      ? json(replies)
+      : new Response(null, { status: 202, headers: corsHeaders });
+  }
   const reply = await respond(parsed, assets, origin);
   return reply
     ? json(reply)

@@ -151,15 +151,31 @@ describe("docs MCP server", () => {
     expect(performance.now() - start).toBeLessThan(50);
   });
 
-  it("rejects batch requests", async () => {
+  it("answers small batches and rejects large ones", async () => {
     const response = await rpc([
       { jsonrpc: "2.0", id: 1, method: "ping" },
+      { jsonrpc: "2.0", method: "notifications/initialized" },
       { jsonrpc: "2.0", id: 2, method: "ping" },
     ]);
-    expect(response.status).toBe(400);
-    expect(
-      ((await response.json()) as { error: { code: number } }).error.code,
-    ).toBe(-32600);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual([
+      { jsonrpc: "2.0", id: 1, result: {} },
+      { jsonrpc: "2.0", id: 2, result: {} },
+    ]);
+    for (const batch of [
+      [],
+      Array.from({ length: 11 }, (_, id) => ({
+        jsonrpc: "2.0",
+        id,
+        method: "ping",
+      })),
+    ]) {
+      const rejected = await rpc(batch);
+      expect(rejected.status).toBe(400);
+      expect(
+        ((await rejected.json()) as { error: { code: number } }).error.code,
+      ).toBe(-32600);
+    }
   });
 
   it("searches the documentation", async () => {
@@ -249,11 +265,20 @@ describe("docs MCP server", () => {
           }),
           stalling,
         );
-      void search();
+      const errorCode = async (response: Promise<Response>) =>
+        ((await (await response).json()) as { error?: { code: number } }).error
+          ?.code;
+      const owner = search();
       await vi.advanceTimersByTimeAsync(0);
       const waiting = search();
       await vi.advanceTimersByTimeAsync(10_001);
-      expect((await waiting).status).toBe(200);
+      // Both the request that started the stalled load and the one waiting on
+      // it fail after the deadline instead of hanging.
+      expect(await errorCode(owner)).toBe(-32603);
+      expect(await errorCode(waiting)).toBe(-32603);
+      const next = await search();
+      expect(next.status).toBe(200);
+      expect(await errorCode(Promise.resolve(next))).toBeUndefined();
       expect(loads).toBe(2);
     } finally {
       vi.useRealTimers();
