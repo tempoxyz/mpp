@@ -61,6 +61,27 @@ describe("renderDiff", () => {
     );
   });
 
+  it("keeps adjacent regions' lines apart", () => {
+    const target = [
+      "import { a } from 'a'",
+      "// [!region step-1]",
+      "import { b } from 'b'",
+      "// [!endregion step-1]",
+      "// [!region step-2]",
+      "import { c } from 'c'",
+      "// [!endregion step-2]",
+      ...base.split("\n").slice(1),
+    ].join("\n");
+    expect(renderDiff(base, target, { region: "step-1" })).toBe(
+      ["import { a } from 'a'", "import { b } from 'b' // [!code ++]"].join(
+        "\n",
+      ),
+    );
+    expect(renderDiff(base, target, { region: "step-2" })).toBe(
+      "import { c } from 'c' // [!code ++]",
+    );
+  });
+
   it("collects a region that appears more than once", () => {
     const target = [
       "import { a } from 'a'",
