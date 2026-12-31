@@ -41,12 +41,12 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
    }) // [!code ++]
    ```
 
-2. **Route requests to it.** Services mount at `/{serviceId}/`, so `/weather/v1/forecast` proxies to `https://api.open-meteo.com/v1/forecast`. Routes not listed return `404`:
+2. **Route requests to it.** Services mount at `/{serviceId}/`, so `/weather/v1/forecast` proxies to `https://api.open-meteo.com/v1/forecast`. Mount it with `app.get` so only the `GET` route you priced reaches the proxy; routes not listed return `404`:
 
    ```ts [server.ts]
    app.get('/free', (c) => c.json({ data: 'free content' }))
 
-   app.all('/weather/*', (c) => proxy.fetch(c.req.raw)) // [!code ++]
+   app.get('/weather/*', (c) => proxy.fetch(c.req.raw)) // [!code ++]
    ```
 
 3. **Verify.** Restart the server, then request the proxied route. The client pays 0.1 OUSD and receives the upstream response; `/free` still works:

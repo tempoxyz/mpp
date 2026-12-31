@@ -34,7 +34,7 @@ const app = new Hono()
 
 app.get('/free', (c) => c.json({ data: 'free content' }))
 
-app.all('/weather/*', (c) => proxy.fetch(c.req.raw))
+app.get('/weather/*', (c) => proxy.fetch(c.req.raw))
 
 app.get(
   '/resource',
