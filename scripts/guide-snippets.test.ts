@@ -3,19 +3,15 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   baselineGuides,
-  baselineProgram,
-  containsLine,
-  containsRun,
-  guideHunks,
-  guideProgram,
+  guideBlocks,
   guideSnippetsDir,
   programFiles,
 } from "./guide-snippets.ts";
 
-// Each guide that starts from the baseline shows its changes as diff blocks.
-// The finished programs live in src/snippets/guides/<guide>/, where CI
-// type-checks them and `pnpm check:guides` runs them against Tempo testnet.
-// These tests keep the diffs on the page in step with those programs.
+// Each guide that starts from the baseline shows its changes with
+// `// [!diff]` blocks generated from its finished programs in
+// src/snippets/guides/<guide>/, which CI type-checks and `pnpm check:guides`
+// runs against Tempo testnet. These tests keep code out of the pages.
 describe("guide snippets", () => {
   const guides = baselineGuides();
 
@@ -29,33 +25,29 @@ describe("guide snippets", () => {
   });
 
   for (const guide of guides) {
-    const hunks = guideHunks(guide);
+    const blocks = guideBlocks(guide);
+
+    for (const block of blocks)
+      it(`${guide}.mdx:${block.line} generates its code from the ${block.file} program`, () => {
+        const marker = new RegExp(
+          `^// \\[!diff ~/snippets/baseline/${block.file} ~/snippets/guides/${guide}/${block.file}(:[\\w-]+)?\\]$`,
+        );
+        expect(
+          block.body.length === 1 && marker.test(block.body[0]),
+          `write the change in src/snippets/guides/${guide}/${block.file} and show it with // [!diff ~/snippets/baseline/${block.file} ~/snippets/guides/${guide}/${block.file}]`,
+        ).toBe(true);
+      });
 
     for (const file of programFiles) {
       const own = existsSync(join(guideSnippetsDir, guide, file));
-      const edited = hunks.some((hunk) => hunk.file === file);
-      it(`${guide}: ${file} ${edited ? "has a finished copy" : "is the baseline"}`, () => {
+      const shown = blocks.some((block) => block.file === file);
+      it(`${guide}: ${file} ${shown ? "has a finished copy" : "is the baseline"}`, () => {
         expect(
           own,
-          edited
-            ? `add src/snippets/guides/${guide}/${file} with the page's changes applied to the baseline`
+          shown
+            ? `add src/snippets/guides/${guide}/${file}: the baseline with the page's changes applied`
             : `remove src/snippets/guides/${guide}/${file}: the page doesn't change it`,
-        ).toBe(edited);
-      });
-    }
-
-    for (const hunk of hunks) {
-      it(`${guide}.mdx:${hunk.line} matches the ${hunk.file} programs`, () => {
-        for (const line of hunk.removed)
-          expect(
-            containsLine(baselineProgram(hunk.file), line),
-            `removed line is not in src/snippets/baseline/${hunk.file}: ${line.trim()}`,
-          ).toBe(true);
-        for (const run of hunk.after)
-          expect(
-            containsRun(guideProgram(guide, hunk.file), run),
-            `src/snippets/guides/${guide}/${hunk.file} doesn't contain:\n${run.join("\n")}`,
-          ).toBe(true);
+        ).toBe(shown);
       });
     }
   }

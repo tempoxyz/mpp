@@ -1,8 +1,10 @@
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
+// [!region proxy]
 import { Proxy, Service } from 'mppx/proxy'
 import { Mppx as MppxServer, Store } from 'mppx/server'
+// [!endregion proxy]
 
 const mppx = Mppx.create({
   methods: [
@@ -16,6 +18,7 @@ const mppx = Mppx.create({
   secretKey: process.env.MPP_SECRET_KEY,
 })
 
+// [!region proxy]
 const proxy = Proxy.create({
   services: [
     Service.from('weather', {
@@ -29,12 +32,15 @@ const proxy = Proxy.create({
     }),
   ],
 })
+// [!endregion proxy]
 
 const app = new Hono()
 
 app.get('/free', (c) => c.json({ data: 'free content' }))
 
+// [!region route]
 app.get('/weather/*', (c) => proxy.fetch(c.req.raw))
+// [!endregion route]
 
 app.get(
   '/resource',

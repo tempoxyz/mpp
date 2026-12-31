@@ -18,42 +18,13 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 1. **Accept a Zone on the server.** In `server.ts`, add the Zone IDs you accept to `tempo.charge`. Other buyers still pay on Tempo:
 
    ```ts [server.ts]
-   const mppx = Mppx.create({
-     methods: [
-       tempo.charge({
-         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
-         recipient: process.env.MPP_RECIPIENT as `0x${string}`,
-         store: Store.memory(), // use a shared store in production
-         testnet: true, // Tempo testnet (Moderato)
-         zones: [3], // Zone IDs you accept // [!code ++]
-       }),
-     ],
-     secretKey: process.env.MPP_SECRET_KEY,
-   })
+   // [!diff ~/snippets/baseline/server.ts ~/snippets/guides/private-payments/server.ts]
    ```
 
 2. **Pay from a Zone on the client.** In `client.ts`, create a viem client for your Zone's RPC and pass it as `zone.client`. Get `zoneChain`, `ZONE_RPC_URL` and `ZONE_AUTH_TOKEN` from your Zone operator:
 
    ```ts [client.ts]
-   import { createClient, http } from 'viem' // [!code ++]
-   import { privateKeyToAccount } from 'viem/accounts'
-   import { zoneChain } from './zone.config' // [!code ++]
-
-   const account = privateKeyToAccount(process.env.MPP_PRIVATE_KEY as `0x${string}`)
-
-   const zone = createClient({ // [!code ++]
-     account, // [!code ++]
-     chain: zoneChain, // [!code ++]
-     transport: http(process.env.ZONE_RPC_URL, { // [!code ++]
-       fetchOptions: { headers: { 'X-Authorization-Token': process.env.ZONE_AUTH_TOKEN! } }, // [!code ++]
-     }), // [!code ++]
-   }) // [!code ++]
-
-   const mppx = Mppx.create({
-     methods: [tempo.charge({ account })], // [!code --]
-     methods: [tempo.charge({ account, zone: { client: zone } })], // [!code ++]
-     polyfill: false,
-   })
+   // [!diff ~/snippets/baseline/client.ts ~/snippets/guides/private-payments/client.ts]
    ```
 
 3. **Verify.** Restart the server, then call `/resource` with a key that holds a Zone balance. The client withdraws from the Zone, waits for settlement, then retries:

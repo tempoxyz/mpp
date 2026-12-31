@@ -18,17 +18,7 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 1. **Add a paid `/api/analyze` route.** In `server.ts`, charge `0.01` OUSD for the endpoint the WebMCP tool will call. Validate `topic` before payment:
 
    ```ts [server.ts]
-   app.get('/free', (c) => c.json({ data: 'free content' }))
-
-   app.get( // [!code ++]
-     '/api/analyze', // [!code ++]
-     async (c, next) => { // [!code ++]
-       if (!c.req.query('topic')?.trim()) return c.json({ error: 'topic is required' }, 400) // [!code ++]
-       await next() // [!code ++]
-     }, // [!code ++]
-     mppx.charge({ amount: '0.01', description: 'Topic analysis' }), // [!code ++]
-     (c) => c.json({ summary: `Analysis for ${c.req.query('topic')}`, topic: c.req.query('topic') }), // [!code ++]
-   ) // [!code ++]
+   // [!diff ~/snippets/baseline/server.ts ~/snippets/guides/webmcp-payments/server.ts]
    ```
 
 2. **Verify.** Restart the server, then call the route with the baseline client. `mppx.fetch` is the same call the WebMCP tool makes in the browser. Without a topic the route returns `400` before any payment:
