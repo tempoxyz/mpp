@@ -11563,6 +11563,114 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+
+  // ── Zap Capital ──────────────────────────────────────────────────────
+  {
+    id: "zap-capital",
+    name: "Zap Capital",
+    owners: [{ id: 267415047, login: "Zapcapital" }],
+    url: "https://zap.capital",
+    serviceUrl: "https://zap-usdc-hurdle.fly.dev",
+    description:
+      "Pay-per-request DeFi vs. tokenized US Treasury (RWA) USDC yield data, Base Aerodrome pool hurdle and Allocation Power feeds, and agent screening utilities. Informational data only, not financial advice.",
+    categories: ["blockchain", "data"],
+    integration: "first-party",
+    tags: ["defi", "usdc", "rwa", "base", "aerodrome", "yields", "x402"],
+    status: "active",
+    docs: {
+      homepage: "https://docs.zap.capital/paid/usdc-hurdle/",
+      llmsTxt: "https://zap-usdc-hurdle.fly.dev/llms.txt",
+      apiReference: "https://zap-usdc-hurdle.fly.dev/openapi.json",
+    },
+    provider: {
+      name: "Zap Capital",
+      url: "https://zap.capital",
+    },
+    realm: "zap-usdc-hurdle.fly.dev",
+    intent: "charge",
+    payments: [
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      TEMPO_PAYMENT,
+    ],
+    endpoints: [
+      {
+        route: "GET /v1/usdc-rwa-hurdle",
+        desc: "Compare live DeFi USDC lending yields against tokenized US Treasury (RWA) yields across chains",
+        dynamic: true,
+        amountHint: "$0.01 one chain, $0.02 all chains",
+        unitType: "request",
+      },
+      {
+        route: "GET /v1/allocate-check",
+        desc: "Check which Base USDC venue fits a deposit size and risk profile",
+        amount: "2000",
+        unitType: "request",
+      },
+      {
+        route: "GET /v1/usdc-park",
+        desc: "Compare parking USDC in Base lending markets versus an Aerodrome pool",
+        amount: "10000",
+        unitType: "request",
+      },
+      {
+        route: "GET /v1/usdc-hurdle",
+        desc: "List Aerodrome Base pools clearing the live Base USDC lending hurdle",
+        dynamic: true,
+        amountHint: "$0.01 one pool, $0.02 all pools",
+        unitType: "request",
+      },
+      {
+        route: "GET /v1/usdc-hurdle/decision",
+        desc: "Decision feed comparing Base USDC liquidity provision vs. lending and Allocation Power earnings",
+        amount: "30000",
+        unitType: "request",
+      },
+      {
+        route: "GET /v1/aero/check-deposit",
+        desc: "Pre-deposit safety check for Aerodrome Base pools",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        route: "GET /v1/protocol-risk",
+        desc: "Protocol TVL, chain footprint, and exploit history screening",
+        amount: "2000",
+        unitType: "request",
+        healthCheck: { path: "/v1/protocol-risk?protocol=aave" },
+      },
+      {
+        route: "GET /v1/wallet-profile",
+        desc: "Base address EOA/contract check, ETH and USDC balances, and activity",
+        amount: "2000",
+        unitType: "request",
+        healthCheck: {
+          path: "/v1/wallet-profile?address=0xaa7aFBDeAB4D33949777d834E201E9D44346c862",
+        },
+      },
+      {
+        route: "GET /v1/domain-enrich",
+        desc: "Public company and website metadata enrichment for a domain",
+        amount: "2000",
+        unitType: "request",
+        healthCheck: { path: "/v1/domain-enrich?domain=zap.capital" },
+      },
+      {
+        route: "GET /v1/mpp-x402-check",
+        desc: "Check an agent API's live status, MPP/x402 payment rails, pricing, and discovery files",
+        amount: "2000",
+        unitType: "request",
+        healthCheck: {
+          path: "/v1/mpp-x402-check?url=https://zap-usdc-hurdle.fly.dev/v1/ping",
+        },
+      },
+      {
+        route: "GET /v1/ping",
+        desc: "End-to-end $0.001 MPP and x402 payment client verification ping",
+        amount: "1000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
