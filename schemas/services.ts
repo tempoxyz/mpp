@@ -4412,6 +4412,49 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Mailman API ─────────────────────────────────────────────────────────
+  {
+    id: "mailmanapi",
+    name: "Mailman API",
+    owners: [{ id: 365059618, login: "mailmanapi" }],
+    url: "https://mailmanapi.com",
+    serviceUrl: "https://mailmanapi.com",
+    description:
+      "Send physical mail from your code: letters, postcards and USPS Certified Mail, printed and mailed for you. Test it free, without an account.",
+
+    categories: ["web"],
+    integration: "first-party",
+    tags: ["mail", "postal", "letters", "certified-mail", "postcards"],
+    docs: {
+      homepage: "https://mailmanapi.com/developers",
+      llmsTxt: "https://mailmanapi.com/llms.txt",
+      apiReference: "https://mailmanapi.com/openapi.json",
+    },
+    provider: { name: "Mailman API", url: "https://mailmanapi.com" },
+    realm: "mailmanapi.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: false,
+        route: "POST /v1/mail",
+        desc: "Draft a letter or postcard: address check, exact price, page previews and its pay_url",
+      },
+      {
+        healthCheck: false,
+        route: "POST /v1/approvals/bundle",
+        desc: "Put several drafts into one order with one pay_url",
+      },
+      {
+        healthCheck: false,
+        route: "POST /v1/pay/:order",
+        desc: "Pay for a draft or an order; it is printed and mailed after 30 minutes to cancel",
+        dynamic: true,
+        amountHint: "$1.49 for a one-page letter, $9.80 for Certified Mail",
+      },
+    ],
+  },
+
   // ── PostalForm ──────────────────────────────────────────────────────────
   {
     id: "postalform",
