@@ -5875,6 +5875,66 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── Headless ─────────────────────────────────────────────────────────
+  {
+    id: "business-people-finder",
+    name: "Business People Finder by Headless",
+    owners: [{ id: 18354260, login: "pbudlong" }],
+    url: "https://headles.sh/agents/business-people-finder",
+    serviceUrl: "https://substation.sh",
+    description:
+      "Find one verified work email, verify an existing address or look up a professional phone number. Search profiles and get quotes free. No subscription, deposit or credit pack required. Wallet funding and network fees are separate.",
+    categories: ["data", "search"],
+    integration: "first-party",
+    tags: [
+      "email-finder",
+      "email-verification",
+      "email-validation",
+      "phone-lookup",
+      "contact-enrichment",
+      "people-search",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://headles.sh/agents/business-people-finder",
+      llmsTxt: "https://headles.sh/llms.txt",
+      apiReference: "https://substation.sh/openapi.json",
+    },
+    provider: { name: "BB Labs LLC", url: "https://headles.sh" },
+    realm: "substation.sh",
+    intent: "charge",
+    payments: [
+      TEMPO_PAYMENT,
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        healthCheck: { body: {} },
+        route: "POST /business/email",
+        desc: "Find one verified work email by full name and employer domain. Includes mailbox status, domain match and last verification date when available. No charge for a miss, ambiguity or unverified address.",
+        amount: "30000",
+        unitType: "verified email",
+        docs: "https://headles.sh/agents/business-people-finder/email-finder",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /business/verify",
+        desc: "Email verification for an address you supply. Pay for a valid or invalid mailbox verdict with a timestamp. Inconclusive mailbox verdicts are free. A catch-all domain alone does not determine the verdict.",
+        amount: "10000",
+        unitType: "conclusive verdict",
+        docs: "https://headles.sh/agents/business-people-finder/email-verification",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /business/mobile",
+        desc: "Find one professional phone number by full name and employer domain. Mobile preferred. Landlines, VoIP and other lines qualify. No charge for missing or ambiguous matches.",
+        amount: "200000",
+        unitType: "number returned",
+        docs: "https://headles.sh/agents/business-people-finder/mobile-number-lookup",
+      },
+    ],
+  },
+
   // ── Hunter ───────────────────────────────────────────────────────────
   {
     id: "hunter",
