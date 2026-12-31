@@ -132,12 +132,12 @@ export function renderDiff(
         else if (ops[k].kind === "+") {
           if (ops[k].inRegion) lines.push(k);
         } else {
-          // A removal belongs with the added lines right after it, or else
-          // with the ones right before it.
-          let next = k;
-          while (next < end && ops[next].kind === "-") next++;
-          const owner = next < end ? ops[next] : ops[k - 1];
-          if (owner?.kind === "+" && owner.inRegion) lines.push(k);
+          // A removal belongs with the first non-blank added line after it,
+          // or else the last one before it.
+          const isOwner = (op: Op) => op.kind === "+" && op.text.trim() !== "";
+          let owner = ops.slice(k, end).find(isOwner);
+          owner ??= ops.slice(i, k).reverse().find(isOwner);
+          if (owner?.inRegion) lines.push(k);
         }
       }
       // Blank added lines outside the region go with the change beside them.
