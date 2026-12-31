@@ -1693,6 +1693,40 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // APIMaster issues a short-lived order ID after a wallet-signed quote.
+  {
+    id: "apimaster",
+    name: "APIMaster",
+    owners: [{ id: 116579184, login: "lisaluoyf" }],
+    url: "https://apimaster.ai/agent-payments",
+    serviceUrl: "https://api.apimaster.ai/api/agent-payments",
+    description:
+      "Buy prepaid API credits for text, image and video models with USDC on Base. Sign a quote with an EOA, pay the order and claim an API key after finality. No email required. Credits do not expire.",
+    categories: ["ai", "media"],
+    integration: "first-party",
+    tags: ["llm", "inference", "prepaid", "usdc", "base"],
+    status: "active",
+    docs: {
+      homepage: "https://apimaster.ai/agent-payments",
+      llmsTxt: "https://apimaster.ai/llms.txt",
+      apiReference: "https://apimaster.ai/agent-payments/openapi.json",
+    },
+    provider: { name: "APIMaster", url: "https://apimaster.ai" },
+    realm: "api.apimaster.ai",
+    intent: "charge",
+    payments: [{ method: "evm", currency: usdc(8453).address, decimals: 6 }],
+    endpoints: [
+      {
+        route: "POST /pay/:id",
+        desc: "Use the pay_url from your signed MPP quote. On 202, sign a status request and wait for finality. Do not repay.",
+        dynamic: true,
+        amountHint: "1–20 USDC per prepaid order, chosen at quote time",
+        docs: "https://apimaster.ai/agent-payments",
+        healthCheck: false,
+      },
+    ],
+  },
+
   // ── Architect Inference ────────────────────────────────────────────────
   {
     id: "architect-inference",
