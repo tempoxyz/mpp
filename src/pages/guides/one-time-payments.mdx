@@ -18,14 +18,7 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 1. **Add a paid photo route.** In `server.ts`, add a `/photo` route above `serve(...)`. Each request is charged $0.01 once, and the handler runs only after payment is verified:
 
    ```ts [server.ts]
-   app.get( // [!code ++]
-     '/photo', // [!code ++]
-     mppx.charge({ amount: '0.01', description: 'Random stock photo' }), // [!code ++]
-     async (c) => { // [!code ++]
-       const res = await fetch('https://picsum.photos/1024/1024') // [!code ++]
-       return c.json({ url: res.url }) // [!code ++]
-     }, // [!code ++]
-   ) // [!code ++]
+   // [!diff ~/snippets/baseline/server.ts ~/snippets/guides/one-time-payments/server.ts]
    ```
 
 2. **Verify.** Restart the server, then request the route. `client.ts` pays and retries automatically:

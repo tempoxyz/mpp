@@ -1,8 +1,10 @@
+import { resolve } from "node:path";
 import ruby from "shiki/langs/ruby.mjs";
 import { defineConfig, McpSource } from "vocs/config";
 import { loadBlogPosts } from "./scripts/blog";
 import { transformMarkdownOutput } from "./scripts/markdown-output.ts";
 import remarkMppMarkdown from "./scripts/remark-mpp-markdown.ts";
+import remarkSnippetDiff from "./scripts/remark-snippet-diff.ts";
 import { readLastModifiedDates } from "./scripts/sitemap.ts";
 import { shikiStyleToClass } from "./src/shiki-style-to-class.js";
 import { viemTokenLinks } from "./src/shiki-viem-links.js";
@@ -446,6 +448,11 @@ export default defineConfig({
     },
   },
   markdown: {
+    // Expands `// [!diff ~/base ~/target]` before code renders and Markdown
+    // exports, so pages and .md output show the same generated diff.
+    remarkPlugins: [
+      [remarkSnippetDiff, { srcDir: resolve(import.meta.dirname, "src") }],
+    ],
     output: { validation: "fail", transform: transformMarkdownOutput },
     outputRemarkPlugins: [
       // Production bundles may omit source MDX after Markdown artifacts exist.

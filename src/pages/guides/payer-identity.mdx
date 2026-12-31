@@ -16,27 +16,13 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 1. **Return the payer from the paid route.** In `server.ts`, import `Credential` and read the verified payer after the charge passes:
 
    ```ts [server.ts]
-   import { Credential } from 'mppx' // [!code ++]
-
-   app.get(
-     '/resource',
-     mppx.charge({ amount: '0.1' }),
-     (c) => c.json({ data: 'paid content' }), // [!code --]
-     (c) => { // [!code ++]
-       const payer = Credential.fromRequest(c.req.raw).source // [!code ++]
-       return c.json({ data: 'paid content', payer }) // [!code ++]
-     }, // [!code ++]
-   )
+   // [!diff ~/snippets/baseline/server.ts ~/snippets/guides/payer-identity/server.ts:payer]
    ```
 
 2. **Add a zero-dollar route.** `amount: '0'` makes the client sign a proof instead of paying, so `/me` identifies the caller without moving funds:
 
    ```ts [server.ts]
-   app.get( // [!code ++]
-     '/me', // [!code ++]
-     mppx.charge({ amount: '0' }), // [!code ++]
-     (c) => c.json({ payer: Credential.fromRequest(c.req.raw).source }), // [!code ++]
-   ) // [!code ++]
+   // [!diff ~/snippets/baseline/server.ts ~/snippets/guides/payer-identity/server.ts:me-route]
    ```
 
 3. **Verify.** Restart the server, then call both routes with the same key. Both return the same payer:

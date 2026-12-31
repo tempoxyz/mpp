@@ -1,0 +1,50 @@
+name: Guide Snippets
+
+# Runs each guide's finished server and client (src/snippets/guides) against
+# Tempo testnet. Pull requests that touch the guides, their programs or the
+# dependencies run it, and a daily run catches testnet or SDK drift.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/snippets/**"
+      - "src/pages/guides/**"
+      - "scripts/check-guide-snippets.ts"
+      - "scripts/guide-snippets.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
+  push:
+    branches: [main]
+    paths:
+      - "src/snippets/**"
+      - "src/pages/guides/**"
+      - "scripts/check-guide-snippets.ts"
+      - "scripts/guide-snippets.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
+  schedule:
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: guide-snippets-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run:
+    name: Run guides on testnet
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Secure runner
+        uses: tempoxyz/gh-actions/actions/secure-runner@950044104088d130ec45d773d3fab41f9f0240b5 # 2026-12-24T10-00-34Z-95004410
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup-pnpm
+      - run: pnpm check:guides

@@ -14,6 +14,7 @@ pnpm check:markdown                     # audit generated Markdown output
 pnpm check:generated                    # src/pages.gen.ts matches pnpm generate:pages
 pnpm check:installs                     # run each documented npm install block in a fresh project (network, npm)
 pnpm check:snippets                     # compile the Rust, Python and Go quickstarts against the latest SDKs (network, cargo, go, uv)
+pnpm check:guides [guide…]              # run each guide's finished server and client against Tempo testnet (network)
 pnpm build                              # production build, type-checks every twoslash snippet; needs MPP_SECRET_KEY (CI uses a placeholder)
 pnpm mcp-services:check                 # workers/mcp-services Worker
 pnpm playground:check                   # workers/playground Worker
@@ -78,6 +79,7 @@ vocs.config.ts     — config file
 - **Include type information**: always show the Type for each parameter.
 - **Bash terminal blocks**: use ` ```bash [test.sh] ` with `$` prefixes for shell commands.
 - **TypeScript twoslash**: every TypeScript example uses ` ```ts twoslash ` and type-checks against the installed packages. For a fragment, put the imports and setup it depends on above `// ---cut---` so the page shows only the new code. When an example imports a package the repo doesn't have, add the package to `devDependencies` instead of leaving the block unchecked. `scripts/check-doc-code-fences.test.ts` enforces this. Pages in `scripts/unchecked-typescript-blocks.json` may keep the listed number of plain ` ```ts ` blocks until they are converted; lower the count when you convert one, and never add a page or raise a count.
+- **Guide programs**: a guide that starts from the baseline keeps its finished `server.ts` and `client.ts` in `src/snippets/guides/<guide>/` (only the files it changes). The program is the only copy of the code: each step on the page is a `// [!diff ~/snippets/baseline/<file> ~/snippets/guides/<guide>/<file>]` block, with `:region` and `// [!region name]` markers in the program when a guide changes one file over several steps. Change the program, never code on the page: `scripts/guide-snippets.test.ts` rejects hand-written blocks, `pnpm check:types` type-checks the programs, and `pnpm check:guides <guide>` runs them against Tempo testnet.
 - **Spec link Cards**: use the shared `<SpecCard to="..." />` component. Defaults to title `"IETF Specification"` and description `"Read the full specification"`. Override with `title` and `description` props when linking to a specific draft.
 - **"IETF Specification"**: use "IETF Specification" (singular) when referring to the specifications collectively, not "Specs" or "Specifications".
 - **Sequence diagrams**: use `<MermaidDiagram>` from `../../components/MermaidDiagram` for sequence diagrams and flow visualizations. Never use ASCII art diagrams. Follow the pattern: `<MermaidDiagram chart={\`sequenceDiagram ...\`} />`
@@ -363,7 +365,11 @@ export function SidebarHeader() {
 // [!region regionName]                  — start region
 // [!endregion regionName]               — end region
 // [!include file.ts /find/replace/]     — include with find/replace
+// [!diff ~/base.ts ~/target.ts]         — changes from base to target, as [!code ++]/[!code --] lines
+// [!diff ~/base.ts ~/target.ts:region]  — only the changes inside the target's named region
 ```
+
+Use `[!diff]` to show how a runnable program changes another (for example a guide's program against `src/snippets/baseline/`) instead of writing `[!code ++]`/`[!code --]` lines by hand: edit the program, and the page follows. `scripts/remark-snippet-diff.ts` expands it and fails the build on a missing file or region, or when there are no changes.
 
 <!-- BEGIN MPP SHARED: synced from tempoxyz/mpp-tools agents/shared.md. Edit it there; changes here are overwritten. -->
 

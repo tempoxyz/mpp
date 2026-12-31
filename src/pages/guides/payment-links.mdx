@@ -18,18 +18,7 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 1. **Turn on the payment page.** In `server.ts`, set `html: true` on `tempo.charge`. Browsers that open `/resource` now get a payment page instead of a bare `402`:
 
    ```ts [server.ts]
-   const mppx = Mppx.create({
-     methods: [
-       tempo.charge({
-         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
-         html: true, // [!code ++]
-         recipient: process.env.MPP_RECIPIENT as `0x${string}`,
-         store: Store.memory(),
-         testnet: true,
-       }),
-     ],
-     secretKey: process.env.MPP_SECRET_KEY,
-   })
+   // [!diff ~/snippets/baseline/server.ts ~/snippets/guides/payment-links/server.ts]
    ```
 
 2. **Verify.** Restart the server. Browsers send `Accept: text/html` and get the page; `client.ts` still pays through the standard `402` flow. Share `http://localhost:3000/resource` as the link:

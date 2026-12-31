@@ -16,18 +16,7 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 1. **Cap what the client will pay.** In `client.ts`, set SDK limits on `tempo.charge`. The client rejects any Challenge outside them before signing. `maxAmount` needs `currencies` and `decimals`:
 
    ```ts [client.ts]
-   const mppx = Mppx.create({
-     methods: [
-       tempo.charge({
-         account,
-         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD // [!code ++]
-         decimals: 6, // [!code ++]
-         expectedRecipients: [process.env.MPP_RECIPIENT as `0x${string}`], // [!code ++]
-         maxAmount: process.env.MPP_MAX_AMOUNT ?? '0.05', // [!code ++]
-       }),
-     ],
-     polyfill: false,
-   })
+   // [!diff ~/snippets/baseline/client.ts ~/snippets/guides/managing-agent-spend/client.ts]
    ```
 
 2. **Verify.** The baseline route costs 0.10 OUSD, so the default 0.05 cap blocks it. Raise the cap to pay:

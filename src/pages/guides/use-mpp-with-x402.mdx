@@ -19,37 +19,13 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 1. **Accept x402 on the paid route.** In `server.ts`, add an `evm.charge` method with a Base Sepolia USDC recipient and an x402 facilitator. `/resource` now offers Tempo and x402 payment from the same `mppx.charge`:
 
    ```ts [server.ts]
-   import { Mppx, tempo } from 'mppx/hono' // [!code --]
-   import { Mppx, evm, tempo } from 'mppx/hono' // [!code ++]
-
-   const mppx = Mppx.create({
-     methods: [
-       tempo.charge({
-         // ...
-       }),
-       evm.charge({ // [!code ++]
-         currency: evm.assets.baseSepolia.USDC, // [!code ++]
-         recipient: process.env.X402_RECIPIENT as `0x${string}`, // [!code ++]
-         x402: { facilitator: 'https://x402.org/facilitator' }, // [!code ++]
-       }), // [!code ++]
-     ],
-     secretKey: process.env.MPP_SECRET_KEY,
-   })
+   // [!diff ~/snippets/baseline/server.ts ~/snippets/guides/use-mpp-with-x402/server.ts]
    ```
 
 2. **Let the client pay either way.** In `client.ts`, add `evm.charge` after `tempo.charge`. The client pays on Tempo when it can and uses x402 otherwise:
 
    ```ts [client.ts]
-   import { Mppx, tempo } from 'mppx/client' // [!code --]
-   import { Mppx, evm, tempo } from 'mppx/client' // [!code ++]
-
-   const mppx = Mppx.create({
-     methods: [
-       tempo.charge({ account }),
-       evm.charge({ account, currencies: [evm.assets.baseSepolia.USDC], maxAmount: '1.00' }), // [!code ++]
-     ],
-     polyfill: false,
-   })
+   // [!diff ~/snippets/baseline/client.ts ~/snippets/guides/use-mpp-with-x402/client.ts]
    ```
 
 3. **Verify.** Set `X402_RECIPIENT` to a Base Sepolia address, restart the server, and call `/resource`. A plain request now returns both offers; the client pays on Tempo:
