@@ -17,15 +17,17 @@ The reference implementation is provided by [`@stellar/mpp`](https://github.com/
 
 :::code-group
 ```bash [npm]
-$ npm install @stellar/mpp mppx @stellar/stellar-sdk
+$ npm install @stellar/mpp mppx@^0.6.29 @stellar/stellar-sdk@^15.1.0 viem@~2.54.0
 ```
 ```bash [pnpm]
-$ pnpm add @stellar/mpp mppx @stellar/stellar-sdk
+$ pnpm add @stellar/mpp mppx@^0.6.29 @stellar/stellar-sdk@^15.1.0 viem@~2.54.0
 ```
 ```bash [bun]
-$ bun add @stellar/mpp mppx @stellar/stellar-sdk
+$ bun add @stellar/mpp mppx@^0.6.29 @stellar/stellar-sdk@^15.1.0 viem@~2.54.0
 ```
 :::
+
+`@stellar/mpp` supports `mppx` 0.6 (0.6.29 or later) and `@stellar/stellar-sdk` 15. `viem` 2.57 and later don't accept that `mppx` version, so the command also pins `viem`.
 
 ## Why Stellar
 
@@ -175,14 +177,14 @@ const mppx = Mppx.create({
 | `decimals` | `number` | `7` | Token decimal precision |
 | `feePayer` | `object` | – | Fee sponsorship configuration |
 | `maxFeeBumpStroops` | `number` | `10,000,000` | Maximum fee bump amount in stroops |
-| `network` | `string` | – | `'stellar:testnet'` or `'stellar:pubnet'` |
+| `network` | `string` | `'stellar:testnet'` | `'stellar:testnet'` or `'stellar:pubnet'` |
 | `pollDelayMs` | `number` | `1,000` | Delay between transaction poll attempts |
-| `pollMaxAttempts` | `number` | `30` | Maximum transaction poll attempts |
-| `pollTimeoutMs` | `number` | `30,000` | Total poll timeout |
+| `pollMaxAttempts` | `number` | `20` | Maximum transaction poll attempts |
+| `pollTimeoutMs` | `number` | `20,000` | Total poll timeout |
 | `recipient` | `string` | – | Stellar public key (`G...`) or contract (`C...`) |
 | `rpcUrl` | `string` | – | Stellar RPC endpoint |
 | `simulationTimeoutMs` | `number` | `10,000` | Simulation timeout |
-| `store` | `Store` | – | State store for replay protection |
+| `store` | `Store.AtomicStore` | Required | Replay protection store. Share a durable store across instances in production |
 
 ### Client
 
@@ -258,8 +260,8 @@ const response = await mppx.fetch('http://localhost:3000/my-service')
 | `mode` | `'pull' \| 'push'` | `'pull'` | Credential mode |
 | `onProgress` | `function` | – | Lifecycle event callback |
 | `pollDelayMs` | `number` | `1,000` | Delay between poll attempts (push mode) |
-| `pollMaxAttempts` | `number` | `30` | Maximum poll attempts (push mode) |
-| `pollTimeoutMs` | `number` | `30,000` | Total poll timeout (push mode) |
+| `pollMaxAttempts` | `number` | `20` | Maximum poll attempts (push mode) |
+| `pollTimeoutMs` | `number` | `20,000` | Total poll timeout (push mode) |
 | `rpcUrl` | `string` | – | Stellar RPC endpoint |
 | `secretKey` | `string` | – | Stellar secret key (alternative to `keypair`) |
 | `simulationTimeoutMs` | `number` | `10,000` | Simulation timeout |
@@ -363,7 +365,7 @@ const mppx = Mppx.create({
 
 During a session, the server verifies each commitment by simulating `prepare_commitment` on the channel contract. On-chain interaction only happens during open and close.
 
-Use `mppx.session` in your request handler to meter access:
+Use `mppx.channel` in your request handler to meter access:
 
 ```ts twoslash
 import { Mppx, Store } from 'mppx/server'
@@ -398,22 +400,21 @@ export async function handler(request: Request) {
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `channel` | `string` | – | On-chain channel contract address (`C...`) |
-| `checkOnChainState` | `boolean` | `false` | Verify on-chain state during voucher verification |
+| `checkOnChainState` | `boolean` | `true` | Verify on-chain state during voucher verification |
 | `commitmentKey` | `string \| Keypair` | – | Commitment verification public key |
 | `decimals` | `number` | `7` | Token decimal precision |
 | `feePayer` | `object` | – | Fee sponsorship configuration for close transactions |
 | `feePayer.envelopeSigner` | `Keypair \| string` | – | Signer for close transaction envelopes |
 | `feePayer.feeBumpSigner` | `Keypair \| string` | – | Optional fee bump signer for close transactions |
 | `maxFeeBumpStroops` | `number` | `10,000,000` | Maximum fee bump amount |
-| `network` | `string` | – | `'stellar:testnet'` or `'stellar:pubnet'` |
+| `network` | `string` | `'stellar:testnet'` | `'stellar:testnet'` or `'stellar:pubnet'` |
 | `onDisputeDetected` | `function` | – | Callback when on-chain dispute is detected |
 | `pollDelayMs` | `number` | `1,000` | Delay between poll attempts |
-| `pollMaxAttempts` | `number` | `30` | Maximum poll attempts |
-| `pollTimeoutMs` | `number` | `30,000` | Total poll timeout |
+| `pollMaxAttempts` | `number` | `20` | Maximum poll attempts |
+| `pollTimeoutMs` | `number` | `20,000` | Total poll timeout |
 | `rpcUrl` | `string` | – | Stellar RPC endpoint |
 | `simulationTimeoutMs` | `number` | `10,000` | Simulation timeout |
-| `sourceAccount` | `string` | – | Source account for transactions |
-| `store` | `Store` | – | State store for channel data |
+| `store` | `Store.AtomicStore` | Required | State store for channel data |
 
   </div>
   </Tab>
@@ -430,6 +431,7 @@ import { stellar } from '@stellar/mpp/channel/client'
 Mppx.create({
   methods: [
     stellar.channel({
+      allowedChannels: [process.env.CHANNEL_CONTRACT!], // C... address
       commitmentKey: Keypair.fromSecret('S...'),
       onProgress(event) {
         console.log(event.type) // challenge → signing → signed
@@ -454,6 +456,7 @@ import { stellar } from '@stellar/mpp/channel/client'
 const mppx = Mppx.create({
   methods: [
     stellar.channel({
+      allowedChannels: [process.env.CHANNEL_CONTRACT!], // C... address
       commitmentKey: Keypair.fromSecret('S...'),
     }),
   ],
@@ -476,7 +479,10 @@ import { stellar as stellarChannel } from '@stellar/mpp/channel/client'
 Mppx.create({
   methods: [
     stellar.charge({ keypair: Keypair.fromSecret('S...') }),
-    stellarChannel.channel({ commitmentKey: Keypair.fromSecret('S...') }),
+    stellarChannel.channel({
+      allowedChannels: [process.env.CHANNEL_CONTRACT!], // C... address
+      commitmentKey: Keypair.fromSecret('S...'),
+    }),
   ],
 })
 ```
@@ -485,12 +491,12 @@ Mppx.create({
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
+| `allowedChannels` | `string[]` | Required | Channel contracts the client signs for. The client throws without one, unless you set `allowUnpinnedChannel: true` |
 | `commitmentKey` | `Keypair` | – | Ed25519 keypair for signing commitments |
 | `commitmentSecret` | `string` | – | Secret key (alternative to `commitmentKey`) |
 | `onProgress` | `function` | – | Lifecycle event callback |
 | `rpcUrl` | `string` | – | Stellar RPC endpoint |
 | `simulationTimeoutMs` | `number` | `10,000` | Simulation timeout |
-| `sourceAccount` | `string` | – | Source account for transactions |
 
   </div>
   </Tab>
@@ -532,7 +538,7 @@ const state = await getChannelState({
   rpcUrl: 'https://soroban-testnet.stellar.org',
 })
 
-// Watch for events (close, refund, top_up)
+// Watch for events (open, close, withdraw, refund)
 const stop = watchChannel({
   channel: 'CABC...',
   rpcUrl: 'https://soroban-testnet.stellar.org',

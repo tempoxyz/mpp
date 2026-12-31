@@ -129,7 +129,7 @@ const mppx = Mppx.create({
       },
     }),
   ],
-  secretKey: 'local-dev-secret',
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 
 app.get(

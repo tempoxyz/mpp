@@ -4,7 +4,7 @@
   "extensions/payment-hooks.mdx": 2,
   "guides/accept-card-payments.mdx": 4,
   "guides/managing-agent-spend.mdx": 2,
-  "guides/monetize-mcp-server.mdx": 2,
+  "guides/monetize-mcp-server.mdx": 1,
   "guides/multiple-payment-methods.mdx": 2,
   "guides/one-time-payments.mdx": 6,
   "guides/pay-for-sessions.mdx": 2,

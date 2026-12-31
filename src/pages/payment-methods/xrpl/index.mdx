@@ -16,15 +16,17 @@ The implementation is provided by [`xrpl-mpp-sdk`](https://github.com/ripple/xrp
 
 :::code-group
 ```bash [npm]
-$ npm install xrpl-mpp-sdk mppx xrpl
+$ npm install xrpl-mpp-sdk mppx@^0.9.0 xrpl viem@~2.54.0
 ```
 ```bash [pnpm]
-$ pnpm add xrpl-mpp-sdk mppx xrpl
+$ pnpm add xrpl-mpp-sdk mppx@^0.9.0 xrpl viem@~2.54.0
 ```
 ```bash [bun]
-$ bun add xrpl-mpp-sdk mppx xrpl
+$ bun add xrpl-mpp-sdk mppx@^0.9.0 xrpl viem@~2.54.0
 ```
 :::
+
+`xrpl-mpp-sdk` supports `mppx` 0.8 and 0.9. `viem` 2.57 and later don't accept that `mppx` version, so the command also pins `viem`.
 
 The package is published as [`xrpl-mpp-sdk`](https://www.npmjs.com/package/xrpl-mpp-sdk) on npm. `mppx` and `xrpl` are peer dependencies, so a host application controls both versions.
 

@@ -305,30 +305,16 @@ When the challenge sets `feePayer`, the server sponsors the cooperative on-chain
 
 ### Session Receipts
 
-Session Receipts differ from charge Receipts. The `reference` field contains the payment channel ID, not a transaction hash. The on-chain settlement signature is only available after the channel is settled or closed.
+Session Receipts use the same fields as charge Receipts. The `reference` depends on the session action:
 
-```ts twoslash
-type SolanaSessionReceipt = {
-  method: 'solana'
-  intent: 'session'
-  reference: string            // channel ID
-  status: 'success'
-  timestamp: string            // RFC 3339
-  acceptedCumulative: string   // highest voucher amount accepted
-  spent: string                // total charged so far
-  challengeId?: string
-  txHash?: string              // settlement signature (close)
-  refunded?: string            // unused deposit refunded to the client (close)
-}
-```
+| Action | `reference` |
+|---|---|
+| Open | Transaction signature, or the channel ID when there isn't one |
+| Voucher | `<channel ID>:<cumulative amount>` |
+| Commit | `<channel ID>:<delivery ID>:<cumulative amount>` |
+| Close | Settlement transaction signature, or the channel ID when the server doesn't submit one |
 
-| Field | Charge Receipt | Session Receipt |
-|-------|---------------|-----------------|
-| `reference` | Transaction signature | Channel ID |
-| `status` | `"success"` | `"success"` |
-| `method` | `"solana"` | `"solana"` |
-
-To get the settlement transaction signature, close the channel and read the `txHash` field from the returned Receipt.
+To get the settlement transaction signature, close the channel and read `reference` from the returned Receipt.
 
 ### Escrow safety and forced close
 
