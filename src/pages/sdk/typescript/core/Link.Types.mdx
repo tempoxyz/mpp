@@ -74,7 +74,12 @@ One verification failure. `code: 'issuer_unavailable'` maps to `503` in the Link
 
 Structural subset of `LinkVerifier` from `@stripe/agent-identity` that `mppx` consumes:
 
-```ts
+```ts twoslash
+type Failure = {
+  readonly code: string
+  readonly message: string
+}
+// ---cut---
 // Shape only; Failure is defined above.
 type LinkVerifier = {
   attestationChallenge(): Promise<{ wwwAuthenticate: string[] }>

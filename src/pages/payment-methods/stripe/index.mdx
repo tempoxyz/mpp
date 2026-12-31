@@ -137,7 +137,25 @@ Pass `paymentIntentOptions` with route options to associate a Stripe Customer, a
 
 Pass `metadata` to `stripe.create()` to attach key-value pairs to every `PaymentIntent` created or recorded by its SPT and stablecoin charge methods. Pass `metadata` to an individual `payments.base.charge()` or `payments.tempo.charge()` call to add or override keys for that method. For a standalone SPT method, pass `metadata` to `stripe.spt()`.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import Stripe from 'stripe'
+import { Mppx, Store, stripe } from 'mppx/server'
+
+const client = new Stripe(process.env.STRIPE_SECRET_KEY!)
+declare const store: Store.AtomicStore
+const base = stripe.create({
+  client,
+  depositAddresses: (network) => stripe.findOrCreateDepositAddress(client, network),
+  livemode: false,
+  networkId: process.env.STRIPE_PROFILE_ID!,
+  store,
+})
+const mppx = Mppx.create({
+  methods: await base.defaultMethods(),
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+declare const request: Request
+// ---cut---
 const payments = stripe.create({
   client,
   livemode: !process.env.STRIPE_SECRET_KEY!.includes('_test_'),
@@ -163,7 +181,25 @@ For completed stablecoin payments, `paymentIntentOptions` are best-effort. If St
 
 Pass a resolver when the options depend on the verified Credential or canonical request. The resolver runs after non-mutating method validation, when available, and before `mppx` creates an SPT `PaymentIntent` or broadcasts a pull-mode stablecoin payment. It doesn't run for the initial Challenge or Credential failures detected before method execution. Stripe can still reject an SPT after the resolver runs.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import Stripe from 'stripe'
+import { Mppx, Store, stripe } from 'mppx/server'
+
+const client = new Stripe(process.env.STRIPE_SECRET_KEY!)
+declare const store: Store.AtomicStore
+const base = stripe.create({
+  client,
+  depositAddresses: (network) => stripe.findOrCreateDepositAddress(client, network),
+  livemode: false,
+  networkId: process.env.STRIPE_PROFILE_ID!,
+  store,
+})
+const mppx = Mppx.create({
+  methods: await base.defaultMethods(),
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+declare const request: Request
+// ---cut---
 declare function findOrCreateTaxCalculation(parameters: {
   amount: unknown
   idempotencyKey: string
@@ -171,7 +207,7 @@ declare function findOrCreateTaxCalculation(parameters: {
 
 const result = await mppx.charge({
   amount: '1.00',
-  paymentIntentOptions: async ({ challenge, request }) => ({
+  paymentIntentOptions: async ({ challenge, request }: stripe.ResolvePaymentIntentOptionsContext) => ({
     hooks: {
       inputs: {
         tax: {
@@ -195,7 +231,13 @@ Resolver errors prevent SPT `PaymentIntent` creation and server-broadcast stable
 
 Set `hostedFeePayer: true` to sponsor transaction fees through Stripe for Tempo charge and Sessions methods created by the integration.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import Stripe from 'stripe'
+import { Mppx, Store, stripe } from 'mppx/server'
+
+const client = new Stripe(process.env.STRIPE_SECRET_KEY!)
+declare const store: Store.AtomicStore
+// ---cut---
 const payments = stripe.create({
   client,
   depositAddresses: (network) => stripe.findOrCreateDepositAddress(client, network),
@@ -220,8 +262,20 @@ Use an individual instance method when you don't want the complete set from [`de
 
 ### `stripe.spt.charge`
 
-```ts [server.ts]
-const method = stripe.spt.charge({
+```ts twoslash [server.ts]
+import Stripe from 'stripe'
+import { Mppx, Store, stripe } from 'mppx/server'
+
+const client = new Stripe(process.env.STRIPE_SECRET_KEY!)
+declare const store: Store.AtomicStore
+const payments = stripe.create({
+  client,
+  livemode: false,
+  networkId: process.env.STRIPE_PROFILE_ID!,
+  store,
+})
+// ---cut---
+const method = payments.spt.charge({
   paymentMethodTypes: ['card', 'link'],
 })
 ```
@@ -234,7 +288,13 @@ Use the standalone [`stripe.spt()`](/sdk/typescript/server/Method.stripe.spt) co
 
 Set `html` on the method to render a Stripe Elements payment form when a browser visits the endpoint. Programmatic clients with `Authorization` headers are unaffected.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import Stripe from 'stripe'
+import { Mppx, Store, stripe } from 'mppx/server'
+
+const client = new Stripe(process.env.STRIPE_SECRET_KEY!)
+declare const store: Store.AtomicStore
+// ---cut---
 const method = stripe.spt({
   client,
   html: {
@@ -386,7 +446,14 @@ Send only:
 The server then looks up the approved amount, currency, recipient, expiry, and rate/spend limits from its own records.
 :::
 
-```ts
+```ts twoslash
+declare function getSession(request: Request): Promise<{ userId: string } | null>
+declare const db: {
+  orders: {
+    get(id: string): Promise<{ amount: bigint; currency: string; userId: string } | null>
+  }
+}
+// ---cut---
 // Example: server derives all SPT parameters from a known order
 export async function POST(request: Request) {
   // 1. Authenticate the caller (session cookie, bearer token, etc.)

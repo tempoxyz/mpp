@@ -64,7 +64,16 @@ Register the appropriate Express body parser before a paid `POST`, `PUT`, or `PA
 
 Paid JSON responses preserve your Express JSON replacer, spacing, and escaping settings when the middleware attaches a Receipt.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import express from 'express'
+import { Mppx, tempo } from 'mppx/express'
+
+const app = express()
+const mppx = Mppx.create({
+  allowedHosts: ['api.example.com'],
+  methods: [tempo.charge({ testnet: true })],
+})
+// ---cut---
 app.use(express.json())
 
 app.post(

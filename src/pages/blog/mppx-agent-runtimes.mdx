@@ -26,7 +26,10 @@ Free requests pass through unchanged. When a service returns an MPP Challenge, `
 
 Call `Mppx.create` with the account already configured for your runtime:
 
-```ts [payments.ts]
+```ts twoslash [payments.ts]
+import { privateKeyToAccount } from 'viem/accounts'
+const account = privateKeyToAccount('0x1234567890123456789012345678901234567890123456789012345678901234')
+// ---cut---
 import { Mppx, tempo } from 'mppx/client'
 
 Mppx.create({
@@ -51,7 +54,12 @@ The same client can support native MPP and compatible x402 `exact` endpoints. Ad
 <Tabs>
   <Tab title="Cloudflare">
 
-```ts [cloudflare.ts]
+```ts twoslash [cloudflare.ts]
+import { privateKeyToAccount } from 'viem/accounts'
+const account = privateKeyToAccount('0x1234567890123456789012345678901234567890123456789012345678901234')
+import type { Client } from '@modelcontextprotocol/sdk/client/index.js'
+declare const mcpClient: Client
+// ---cut---
 import { tempo } from 'mppx/client'
 import { McpClient } from 'mppx/mcp/client'
 
@@ -63,7 +71,12 @@ const client = McpClient.wrap(mcpClient, {
   </Tab>
   <Tab title="Vercel">
 
-```ts [vercel.ts]
+```ts twoslash [vercel.ts]
+import { privateKeyToAccount } from 'viem/accounts'
+const account = privateKeyToAccount('0x1234567890123456789012345678901234567890123456789012345678901234')
+import type { MCPTransport } from '@ai-sdk/mcp'
+declare const transport: MCPTransport
+// ---cut---
 import { createMCPClient } from '@ai-sdk/mcp'
 import { Mppx, tempo } from 'mppx/client'
 
@@ -79,7 +92,13 @@ const mcp = await createMCPClient({
   </Tab>
   <Tab title="MCP SDK">
 
-```ts [mcp.ts]
+```ts twoslash [mcp.ts]
+import { privateKeyToAccount } from 'viem/accounts'
+const account = privateKeyToAccount('0x1234567890123456789012345678901234567890123456789012345678901234')
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+declare const client: Client
+declare const url: URL
+// ---cut---
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { Mppx, tempo } from 'mppx/client'
 

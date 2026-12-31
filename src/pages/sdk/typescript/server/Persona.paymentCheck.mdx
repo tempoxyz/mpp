@@ -92,7 +92,9 @@ KYC entry point sent as `Link: <url>; rel="kyc"` on `401` and `403`. The callbac
 
 Returns an authenticated payer or customer identifier. Return `undefined` or an empty string for `missing`. Match the exact value used at inquiry creation; normalize wallet DIDs consistently.
 
-```ts
+```ts twoslash
+import type { Challenge, Credential } from 'mppx'
+// ---cut---
 type PaymentParameters = {
   challenge: Challenge.Challenge
   credential?: Credential.Credential | undefined

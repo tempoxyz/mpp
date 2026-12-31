@@ -120,7 +120,20 @@ The server records the job and associates it with the verified `source` DID from
 
 After the payment middleware verifies the Credential, extract the client's verified payer identity from the request:
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [tempo.charge({
+    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    testnet: true,
+  })],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+
+declare function createJob(job: { owner: string | undefined }): string
+// ---cut---
 import { Credential } from 'mppx'
 
 export async function handler(request: Request) {
@@ -141,7 +154,23 @@ export async function handler(request: Request) {
 
 The client polls the job endpoint. The server issues a zero-dollar Challenge—the client signs it to prove they own the same key.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Credential } from 'mppx'
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [tempo.charge({
+    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    testnet: true,
+  })],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+
+type Job = { owner: string | undefined; result: unknown; status: string }
+declare function getJob(id: string): Job
+declare function jobIdFromUrl(request: Request): string
+// ---cut---
 export async function statusHandler(request: Request) {
   const result = await mppx.charge({ amount: '0' })(request) // [!code hl]
   if (result.status === 402) return result.challenge
@@ -169,7 +198,21 @@ A service charges once to unlock a resource, then grants repeated free access ti
 
 The client pays once to gain access. The server records the verified payer DID as an authorized user.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Credential } from 'mppx'
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [tempo.charge({
+    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    testnet: true,
+  })],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+
+declare function grantAccess(access: { dataset: string; owner: string | undefined }): void
+// ---cut---
 export async function unlockHandler(request: Request) {
   const result = await mppx.charge({ amount: '50.00' })(request)
   if (result.status === 402) return result.challenge
@@ -185,7 +228,22 @@ export async function unlockHandler(request: Request) {
 
 Subsequent requests use zero-dollar auth. The server checks the client's identity against the access list.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Credential } from 'mppx'
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [tempo.charge({
+    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    testnet: true,
+  })],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+
+declare function hasAccess(access: { dataset: string; owner: string | undefined }): boolean
+declare function getDataset(name: string): unknown
+// ---cut---
 export async function accessHandler(request: Request) {
   const result = await mppx.charge({ amount: '0' })(request) // [!code hl]
   if (result.status === 402) return result.challenge
@@ -211,7 +269,21 @@ An agent orchestrates a pipeline where one paid step kicks off several follow-up
 
 The agent pays to kick off generation. The server returns a pipeline ID tied to the agent's verified payer DID.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Credential } from 'mppx'
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [tempo.charge({
+    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    testnet: true,
+  })],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+
+declare function createPipeline(job: { owner: string | undefined }): string
+// ---cut---
 export async function createPipelineHandler(request: Request) {
   const result = await mppx.charge({ amount: '5.00' })(request)
   if (result.status === 402) return result.challenge
@@ -227,7 +299,28 @@ export async function createPipelineHandler(request: Request) {
 
 The agent polls each stage of the pipeline. Every request proves the same identity without additional payment.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Credential } from 'mppx'
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [tempo.charge({
+    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    testnet: true,
+  })],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+
+type Pipeline = {
+  finalResult: unknown
+  owner: string | undefined
+  stages: Record<string, { output: unknown; status: string }>
+}
+declare function getPipeline(id: string): Pipeline
+declare function pipelineIdFromUrl(request: Request): string
+declare function stageFromUrl(request: Request): string
+// ---cut---
 export async function stageHandler(request: Request) {
   const result = await mppx.charge({ amount: '0' })(request) // [!code hl]
   if (result.status === 402) return result.challenge
@@ -248,7 +341,27 @@ export async function stageHandler(request: Request) {
 
 The final download also uses zero-dollar auth—the server already collected payment at the start.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Credential } from 'mppx'
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [tempo.charge({
+    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    testnet: true,
+  })],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+
+type Pipeline = {
+  finalResult: unknown
+  owner: string | undefined
+  stages: Record<string, { output: unknown; status: string }>
+}
+declare function getPipeline(id: string): Pipeline
+declare function pipelineIdFromUrl(request: Request): string
+// ---cut---
 export async function resultHandler(request: Request) {
   const result = await mppx.charge({ amount: '0' })(request) // [!code hl]
   if (result.status === 402) return result.challenge

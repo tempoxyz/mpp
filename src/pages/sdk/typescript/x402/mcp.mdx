@@ -9,10 +9,14 @@ Wraps an official x402 MCP tool handler so calls can pay through MPP or x402 met
 
 ## Usage
 
-```ts [server.ts]
-import { x402ResourceServer } from '@x402/core/server'
+```ts twoslash [server.ts]
+import type { x402ResourceServer } from '@x402/core/server'
+import type { PaymentWrapperConfig } from '@x402/mcp'
 import { mpp } from 'mppx/x402/mcp'
 
+declare const resourceServer: x402ResourceServer
+declare const accepts: PaymentWrapperConfig['accepts']
+// ---cut---
 const paid = mpp(resourceServer, {
   accepts,
   resource: {
@@ -33,7 +37,9 @@ x402 Credentials and lifecycle hooks stay with `@x402/mcp`. MPP source-chain EVM
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { MCPToolCallback, PaymentWrappedHandler } from '@x402/mcp'
+// ---cut---
 type ReturnType = <arguments_ extends Record<string, unknown>>(
   handler: PaymentWrappedHandler<arguments_>,
 ) => MCPToolCallback<arguments_>

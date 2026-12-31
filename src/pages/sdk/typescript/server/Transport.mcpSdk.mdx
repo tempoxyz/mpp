@@ -41,7 +41,17 @@ server.registerTool('premium', { description: 'A premium tool' }, async (extra) 
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Transport as TransportModule } from 'mppx/server'
+
+type Transport<
+  input = unknown,
+  challengeOutput = unknown,
+  receiptResponse = challengeOutput,
+  receiptOutput = receiptResponse,
+> = TransportModule.Transport<input, challengeOutput, receiptResponse, receiptOutput>
+type Extra = TransportModule.InputOf<TransportModule.McpSdk>
+// ---cut---
 import type { CallToolResult, McpError } from '@modelcontextprotocol/sdk/types.js'
 
 type ReturnType = Transport<Extra, McpError, CallToolResult>

@@ -21,7 +21,9 @@ console.log(decoded?.claims.aud)
 
 ## Return type
 
-```ts
+```ts twoslash
+import type * as Attestation from 'mppx/extensions/identity/attestation'
+// ---cut---
 type Decoded = {
   claims: Partial<Attestation.Claims> & Record<string, unknown> // unverified
   header: { alg?: unknown; kid?: unknown; typ?: unknown }

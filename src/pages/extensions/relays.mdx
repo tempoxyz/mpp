@@ -50,7 +50,30 @@ Use `mppx`'s built-in `validate` and `broadcast` hooks to call a relay service.
 
 This example calls a networked relay from `validate` and `broadcast` instead of handling payment state locally, and assumes `relay` is an authenticated server-side client.
 
-```ts [methods.server.ts]
+```ts twoslash [methods.server.ts]
+// @filename: methods.ts
+import { Method, z } from 'mppx'
+
+export const charge = Method.from({
+  intent: 'charge',
+  name: 'example',
+  schema: {
+    credential: {
+      payload: z.object({ signature: z.string() }),
+    },
+    request: z.object({
+      amount: z.string(),
+      currency: z.string(),
+    }),
+  },
+})
+
+// @filename: methods.server.ts
+declare const relay: {
+  finalize(parameters: { credential: unknown; request: unknown }): Promise<{ reference: string; timestamp: string }>
+  validate(parameters: { credential: unknown; request: unknown }): Promise<{ accepted: boolean; details: Record<string, unknown> }>
+}
+// ---cut---
 import { Method, Receipt } from 'mppx'
 import * as Methods from './methods'
 

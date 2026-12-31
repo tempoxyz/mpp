@@ -40,7 +40,9 @@ const address = await stripe.findOrCreateDepositAddress(client, 'tempo', {
 
 ## Return type
 
-```ts
+```ts twoslash
+import { stripe } from 'mppx/server'
+// ---cut---
 type ReturnType<N extends stripe.Network> = Promise<stripe.DepositAddress<N>>
 ```
 

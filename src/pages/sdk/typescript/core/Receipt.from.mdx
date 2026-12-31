@@ -22,7 +22,10 @@ const receipt = Receipt.from({
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Receipt as Receipt_ } from 'mppx'
+type Receipt = Receipt_.Receipt
+// ---cut---
 type ReturnType = Receipt
 ```
 

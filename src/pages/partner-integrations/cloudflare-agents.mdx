@@ -50,7 +50,7 @@ $ bun add @privy-io/node agents mppx viem
 
 Use `@privy-io/node` version `0.20.0` or later. `createViemAccount` gives `mppx` an account that delegates signing to the Privy wallet.
 
-```ts [payments.ts]
+```ts twoslash [payments.ts]
 import { PrivyClient } from '@privy-io/node'
 import { createViemAccount } from '@privy-io/node/viem'
 
@@ -101,7 +101,13 @@ export class MyAgent extends Agent {
 
 Call `Mppx.create` before the agent makes HTTP requests. It installs the payment-aware fetch, so later `fetch` calls in the same runtime can handle free responses, paid MPP responses, and [x402 payment challenges](/guides/use-mpp-with-x402).
 
-```ts [agent.ts]
+```ts twoslash [agent.ts]
+// @filename: payments.ts
+import { privateKeyToAccount } from 'viem/accounts'
+export const account = privateKeyToAccount('0x1234567890123456789012345678901234567890123456789012345678901234')
+
+// @filename: agent.ts
+// ---cut---
 import { Mppx, tempo } from 'mppx/client'
 import { account } from './payments'
 
@@ -148,7 +154,7 @@ Mppx.create({
 </Tab>
 <Tab title="Privy">
 
-```ts [payments.ts]
+```ts twoslash [payments.ts]
 import { PrivyClient } from '@privy-io/node'
 import { createViemAccount } from '@privy-io/node/viem'
 import { Mppx, evm, tempo } from 'mppx/client'

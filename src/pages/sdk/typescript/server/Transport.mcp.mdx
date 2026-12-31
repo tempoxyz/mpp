@@ -30,7 +30,16 @@ Use this transport when handling raw JSON-RPC messages directly. For use with [`
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Transport as TransportModule } from 'mppx/server'
+
+type Transport<
+  input = unknown,
+  challengeOutput = unknown,
+  receiptResponse = challengeOutput,
+  receiptOutput = receiptResponse,
+> = TransportModule.Transport<input, challengeOutput, receiptResponse, receiptOutput>
+// ---cut---
 import type { Mcp } from 'mppx'
 
 type ReturnType = Transport<Mcp.JsonRpcRequest, Mcp.Response>

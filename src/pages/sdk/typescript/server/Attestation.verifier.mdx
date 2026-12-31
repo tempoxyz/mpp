@@ -53,7 +53,9 @@ const phone = Attestation.Server.verifier({
 
 `Identity.Verifier<Attestation.Verified>`. A successful result contains the verified claims:
 
-```ts
+```ts twoslash
+import type * as Attestation from 'mppx/extensions/identity/attestation'
+// ---cut---
 type Verified = {
   claims: {
     aud: string // your origin

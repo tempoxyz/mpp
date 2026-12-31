@@ -31,7 +31,9 @@ For Zone charges, the reservation includes the quoted withdrawal fee. `mppx` cou
 
 Use an asset total to cap one token in atomic units:
 
-```ts
+```ts twoslash
+import { Budget } from 'mppx/client'
+// ---cut---
 const budget = Budget.create({
   total: {
     amount: 5_000_000n,
@@ -43,7 +45,9 @@ const budget = Budget.create({
 
 ## Return type
 
-```ts
+```ts twoslash
+import { Spend } from 'mppx/client'
+// ---cut---
 type Budget = ((plan: Spend.Plan, context?: Spend.Context) => Spend.Authorization) & {
   readonly total: Spend.Money | Spend.AssetLimit
   remaining(): Spend.Money | Spend.AssetLimit

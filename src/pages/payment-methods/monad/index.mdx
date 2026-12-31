@@ -42,7 +42,7 @@ This method is best for fixed-price API calls, digital goods, and payments that 
 
 Use `monad.charge` to gate any endpoint behind a one-time ERC-20 payment. The method handles Challenge generation, Credential verification, on-chain settlement, and Receipt creation.
 
-```ts
+```ts twoslash
 import { Mppx } from "mppx/server";
 import { monad } from "@monad-crypto/mpp/server";
 
@@ -67,7 +67,7 @@ export async function handler(request: Request) {
 
 To accept pull mode Credentials, provide an `account` so the server can broadcast `transferWithAuthorization` and pay gas:
 
-```ts
+```ts twoslash
 import { Mppx } from "mppx/server";
 import { monad } from "@monad-crypto/mpp/server";
 import { privateKeyToAccount } from "viem/accounts";
@@ -85,7 +85,7 @@ const mppx = Mppx.create({
 
 Use `monad.charge` with `Mppx.create` to automatically handle `402` responses. The client parses the Challenge, creates a Credential (either a signed transfer or an ERC-3009 authorization), and retries with the Credential.
 
-```ts
+```ts twoslash
 import { Mppx } from "mppx/client";
 import { monad } from "@monad-crypto/mpp/client";
 import { privateKeyToAccount } from "viem/accounts";

@@ -565,7 +565,9 @@ const mppx = Mppx.create({
 
 Create the photo route. This route is **currently unpaid**.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+declare const Bun: { serve(options: { fetch(request: Request): Response | Promise<Response> }): unknown }
+// ---cut---
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
