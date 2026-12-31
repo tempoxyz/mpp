@@ -61,7 +61,7 @@ describe("renderDiff", () => {
     );
   });
 
-  it("keeps adjacent regions' lines apart", () => {
+  it("shows adjacent steps' lines as context, not as changes", () => {
     const target = [
       "import { a } from 'a'",
       "// [!region step-1]",
@@ -73,13 +73,67 @@ describe("renderDiff", () => {
       ...base.split("\n").slice(1),
     ].join("\n");
     expect(renderDiff(base, target, { region: "step-1" })).toBe(
-      ["import { a } from 'a'", "import { b } from 'b' // [!code ++]"].join(
+      [
+        "import { a } from 'a'",
+        "import { b } from 'b' // [!code ++]",
+        "import { c } from 'c'",
+      ].join("\n"),
+    );
+    expect(renderDiff(base, target, { region: "step-2" })).toBe(
+      ["import { b } from 'b'", "import { c } from 'c' // [!code ++]"].join(
         "\n",
       ),
     );
-    expect(renderDiff(base, target, { region: "step-2" })).toBe(
-      "import { c } from 'c' // [!code ++]",
+  });
+
+  it("gives each step only the removals its own lines replace", () => {
+    const target = base
+      .replace(
+        "const one = 1",
+        "// [!region step-1]\nconst one = 10\n// [!endregion step-1]",
+      )
+      .replace(
+        "const two = 2",
+        "// [!region step-2]\nconst two = 20\n// [!endregion step-2]",
+      );
+    expect(renderDiff(base, target, { context: 0, region: "step-2" })).toBe(
+      ["const two = 2 // [!code --]", "const two = 20 // [!code ++]"].join(
+        "\n",
+      ),
     );
+  });
+
+  it("keeps a removal replaced only by blank lines", () => {
+    const target = base.replace(
+      "run()",
+      "// [!region step]\n\n// [!endregion step]",
+    );
+    expect(renderDiff(base, target, { region: "step" })).toContain(
+      "run() // [!code --]",
+    );
+  });
+
+  it("shows a duplicated line inserted by a region", () => {
+    const before = ["a()", "b()", ""].join("\n");
+    const after = [
+      "a()",
+      "// [!region s]",
+      "a()",
+      "// [!endregion s]",
+      "b()",
+    ].join("\n");
+    expect(renderDiff(before, after, { region: "s" })).toContain(
+      "a() // [!code ++]",
+    );
+  });
+
+  it("rejects an unclosed region and reads CRLF files", () => {
+    expect(() =>
+      renderDiff(base, `${base}// [!region s]\nx()\n`, { region: "s" }),
+    ).toThrow("not closed");
+    expect(
+      renderDiff(base.replace(/\n/g, "\r\n"), base.replace("run()", "go()")),
+    ).toBe(["", "run() // [!code --]", "go() // [!code ++]"].join("\n").trim());
   });
 
   it("keeps a removal when its replacement starts with a blank line", () => {

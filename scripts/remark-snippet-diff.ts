@@ -53,7 +53,8 @@ export default function remarkSnippetDiff(options: Options = {}) {
             const match = line.match(MARKER);
             if (!match) return line;
             const [, indent, base, targetRef] = match;
-            const [target, region] = targetRef.split(":");
+            const [target, region, ...rest] = targetRef.split(":");
+            if (rest.length) throw new Error(`[!diff] bad target ${targetRef}`);
             return renderDiff(read(base), read(target), {
               comment: commentFor(node.lang),
               context: options.context,
@@ -106,12 +107,13 @@ export function renderDiff(
   if (region && !after.found)
     throw new Error(`[!diff] no region "${region}" in the target file`);
 
-  const ops = slide(diffLines(before, after.lines, after.inRegion));
-  // A change is a run of added and removed lines. With a region, show the
-  // changes that add a line inside it, or only remove lines next to it.
-  // Within a change, show only this region's added lines and the removals
-  // they replace, so a neighbouring step's lines never show as this step's.
-  const changes: { lines: number[] }[] = [];
+  const ops = slide(
+    diffLines(
+      region ? beforeRegion(before, after.lines, after.inRegion) : before,
+      after.lines,
+    ),
+  );
+  const changes: { end: number; start: number }[] = [];
   for (let i = 0; i < ops.length; ) {
     if (ops[i].kind === " ") {
       i++;
@@ -119,36 +121,7 @@ export function renderDiff(
     }
     let end = i;
     while (end < ops.length && ops[end].kind !== " ") end++;
-    const added = ops.slice(i, end).filter((op) => op.kind === "+");
-    const selected = !region
-      ? true
-      : added.length > 0
-        ? added.some((op) => op.inRegion)
-        : Boolean(ops[end]?.inRegion || ops[i - 1]?.inRegion);
-    if (selected) {
-      const lines: number[] = [];
-      for (let k = i; k < end; k++) {
-        if (!region || added.length === 0) lines.push(k);
-        else if (ops[k].kind === "+") {
-          if (ops[k].inRegion) lines.push(k);
-        } else {
-          // A removal belongs with the first non-blank added line after it,
-          // or else the last one before it.
-          const isOwner = (op: Op) => op.kind === "+" && op.text.trim() !== "";
-          let owner = ops.slice(k, end).find(isOwner);
-          owner ??= ops.slice(i, k).reverse().find(isOwner);
-          if (owner?.inRegion) lines.push(k);
-        }
-      }
-      // Blank added lines outside the region go with the change beside them.
-      const keep = new Set(lines);
-      const blank = (k: number) => ops[k].kind === "+" && !ops[k].text.trim();
-      for (let k = i; k < end; k++)
-        if (blank(k) && keep.has(k - 1)) keep.add(k);
-      for (let k = end - 1; k >= i; k--)
-        if (blank(k) && keep.has(k + 1)) keep.add(k);
-      changes.push({ lines: [...keep].sort((a, b) => a - b) });
-    }
+    changes.push({ end, start: i });
     i = end;
   }
   if (changes.length === 0)
@@ -156,12 +129,9 @@ export function renderDiff(
       `[!diff] no changes${region ? ` in region "${region}"` : ""}`,
     );
 
-  // Context is unchanged lines only, so it never shows another step's change.
   const shown = new Set<number>();
-  for (const { lines } of changes) {
-    for (const i of lines) shown.add(i);
-    const start = lines[0];
-    const end = lines[lines.length - 1] + 1;
+  for (const { end, start } of changes) {
+    for (let i = start; i < end; i++) shown.add(i);
     for (let i = start - 1; i >= start - context && ops[i]?.kind === " "; i--)
       shown.add(i);
     for (let i = end; i < end + context && ops[i]?.kind === " "; i++)
@@ -202,12 +172,66 @@ export function renderDiff(
     .join("\n");
 }
 
+/**
+ * The file as it stands before a region's step: the finished program without
+ * the region's added lines, and with the lines the step removes. Diffing it
+ * against the finished program shows exactly that step's changes, so other
+ * steps' lines appear only as unchanged context.
+ */
+function beforeRegion(base: string[], target: string[], inRegion: boolean[]) {
+  const ops = diffLines(base, target, inRegion);
+  const out: string[] = [];
+  for (let i = 0; i < ops.length; ) {
+    if (ops[i].kind === " ") {
+      out.push(ops[i].text);
+      i++;
+      continue;
+    }
+    let end = i;
+    while (end < ops.length && ops[end].kind !== " ") end++;
+    const run = ops.slice(i, end);
+    const added = run.filter((op) => op.kind === "+");
+    // Removals pair in order with the non-blank added lines that replace
+    // them (extra removals go with the last one), and belong to that line's
+    // step. A run that only removes belongs to the region it borders.
+    const code = added.filter((op) => op.text.trim());
+    const removals = run.filter((op) => op.kind === "-");
+    const owner = (removal: Op) =>
+      code[Math.min(removals.indexOf(removal), code.length - 1)] ?? added[0];
+    const borders = Boolean(ops[i - 1]?.inRegion || ops[end]?.inRegion);
+    // Blank added lines next to the region's lines belong to its step too.
+    const mine = run.map((op) => op.kind === "+" && op.inRegion);
+    const blank = (k: number) => run[k].kind === "+" && !run[k].text.trim();
+    for (let k = 1; k < run.length; k++)
+      if (blank(k) && mine[k - 1]) mine[k] = true;
+    for (let k = run.length - 2; k >= 0; k--)
+      if (blank(k) && mine[k + 1]) mine[k] = true;
+    if (!added.length) {
+      if (borders) out.push(...run.map((op) => op.text));
+    } else {
+      // Each kept removal goes where the line that replaces it goes.
+      run.forEach((op, k) => {
+        if (op.kind !== "+") return;
+        if (op.inRegion)
+          for (const removal of removals)
+            if (owner(removal) === op) out.push(removal.text);
+        if (!mine[k]) out.push(op.text);
+      });
+    }
+    i = end;
+  }
+  return out;
+}
+
 function stripRegions(code: string, region?: string) {
   const lines: string[] = [];
   const inRegion: boolean[] = [];
   let depth = 0;
   let found = false;
-  for (const line of code.replace(/\n$/, "").split("\n")) {
+  for (const line of code
+    .replace(/\r\n/g, "\n")
+    .replace(/\n$/, "")
+    .split("\n")) {
     const match = line.match(REGION);
     if (match) {
       if (match[2] === region) {
@@ -219,6 +243,7 @@ function stripRegions(code: string, region?: string) {
     lines.push(line);
     inRegion.push(depth > 0);
   }
+  if (depth !== 0) throw new Error(`[!diff] region "${region}" is not closed`);
   return { found, inRegion, lines };
 }
 
@@ -244,15 +269,8 @@ function slide(ops: Op[]): Op[] {
   };
   const shift = (from: number, to: number) => {
     // ops[from] (unchanged) and ops[to] (changed) hold the same text: swap
-    // their kinds, keeping each target line's region flag with its line.
-    const changed = ops[to];
-    const same = ops[from];
-    ops[from] = { ...changed, text: same.text };
-    ops[to] = { ...same, text: changed.text };
-    if (changed.kind === "-") {
-      ops[from].inRegion = false;
-      ops[to].inRegion = same.inRegion;
-    }
+    // their kinds.
+    [ops[from], ops[to]] = [ops[to], ops[from]];
   };
   for (let start = 0; start < ops.length; ) {
     const { kind } = ops[start];
@@ -301,7 +319,7 @@ function slide(ops: Op[]): Op[] {
 function diffLines(
   before: string[],
   after: string[],
-  inRegion: boolean[],
+  inRegion: boolean[] = [],
 ): Op[] {
   const n = before.length;
   const m = after.length;
@@ -319,14 +337,14 @@ function diffLines(
   let j = 0;
   while (i < n || j < m) {
     if (i < n && j < m && before[i] === after[j]) {
-      ops.push({ inRegion: inRegion[j], kind: " ", text: after[j] });
+      ops.push({ inRegion: inRegion[j] ?? false, kind: " ", text: after[j] });
       i++;
       j++;
     } else if (i < n && (j === m || lcs[i + 1][j] >= lcs[i][j + 1])) {
       ops.push({ inRegion: false, kind: "-", text: before[i] });
       i++;
     } else {
-      ops.push({ inRegion: inRegion[j], kind: "+", text: after[j] });
+      ops.push({ inRegion: inRegion[j] ?? false, kind: "+", text: after[j] });
       j++;
     }
   }
