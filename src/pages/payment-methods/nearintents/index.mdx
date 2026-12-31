@@ -190,6 +190,7 @@ import { nearintents } from '@defuse-protocol/nearintents-mpp-sdk/client'
 declare const walletClient: nearintents.charge.EvmWalletClient
 // ---cut---
 const mppx = Mppx.create({
+  fetch: nearintents.resume(), // presents the same Credential again after a 503 or 504
   methods: [
     nearintents.charge({
       walletClient, // viem WalletClient (+ public actions) for eip155 origins
@@ -221,6 +222,9 @@ const mppx = Mppx.create({ methods: [nearintents.charge()], polyfill: false })
 // ---cut---
 // 1. bring-your-own-chain: pay inside a callback and return the confirmed hash
 nearintents.charge({
+  policy: {
+    maxAmountIn: { 'bip122:000000000019d6689c085ae165831e93/slip44:0': '100000' }, // BTC, in satoshis
+  },
   sendDeposit: async ({ request }) => {
     const txid = await myBtcWallet.send(request.recipient, request.amount)
     await myBtcWallet.waitForConfirmation(txid)
@@ -238,13 +242,15 @@ await mppx.fetch('https://api.example.com/resource', {
 
 | Parameter | Type | Required | Default |
 | --- | --- | --- | --- |
-| `policy` | `{ allowedOriginNetworks?, allowedCurrencies?, maxAmountIn?, expectedDestination?, expectedRefundTo? }` | Optional | |
+| `policy` | `{ allowedOriginNetworks?, allowedCurrencies?, maxAmountIn?, expectedDestination?, expectedRefundTo? }` | `maxAmountIn` is required with `walletClient` or `sendDeposit` | |
 | `walletClient` | viem-style `WalletClient` | Optional | |
 | `sendDeposit` | `({ challenge, request }) => Promise<hash>` | Optional | |
 | `source` | `string` (`did:pkh`) | Optional | derived from `walletClient` |
 
 :::warning
-A `policy` is **strongly recommended for autonomous payers**. The client always schema-validates the Challenge and refuses expired ones, but the value checks — allowed origin networks/assets, per-asset `maxAmountIn` caps, expected destination leg, expected refund address — only run when a policy is configured. The client pays before delivery; the policy is its safety surface.
+A client that pays by itself, through `walletClient` or `sendDeposit`, throws without `policy.maxAmountIn`. The other value checks—allowed origin networks and assets, expected destination, expected refund address—run only when you configure them. The client pays before delivery, so the policy is its safety surface.
+
+A slow swap can answer `504` after the client has paid. Use `nearintents.resume()` as the client's `fetch`: it presents the same Credential again. A new `mppx.fetch()` call starts a second payment.
 :::
 
 ### Request fields

@@ -357,7 +357,7 @@ Uses `Payment-Authorization` for Payment Credentials so `Authorization` remains 
 - **Type:** `string | readonly string[]`
 - **Default:** Auto-detected from `MPP_SECRET_KEY` environment variable. Throws if neither provided nor set.
 
-Secret key for HMAC-bound Challenge IDs. Enables stateless verification—the server verifies that a Challenge was issued by itself without storing state. During rotation, pass the new key first and previous keys after it; new Challenges use the first key and existing Challenges verify against every key. Treat keys as root-of-trust material: store them in your secret manager, keep them server-side, and never log them. See [Security](/advanced/security).
+Secret key for HMAC-bound Challenge IDs. Each key must be at least 32 bytes; shorter keys throw. Generate one with `openssl rand -base64 32`. Enables stateless verification—the server verifies that a Challenge was issued by itself without storing state. During rotation, pass the new key first and previous keys after it; new Challenges use the first key and existing Challenges verify against every key. Treat keys as root-of-trust material: store them in your secret manager, keep them server-side, and never log them. See [Security](/advanced/security).
 
 ```ts twoslash
 import { Mppx, tempo } from 'mppx/server'
