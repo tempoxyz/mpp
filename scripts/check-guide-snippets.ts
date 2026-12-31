@@ -44,7 +44,10 @@ export const guideRuns: Record<string, GuideRun> = {
     skip: "needs Stripe test keys and a Stripe network profile",
   },
   "managing-agent-spend": { env: { MPP_MAX_AMOUNT: "0.1" }, expect: PAID },
-  "monetize-mcp-server": { expect: PAID },
+  "monetize-mcp-server": {
+    expect: PAID,
+    skip: "its program is an MCP stdio server; this runner only runs HTTP guides",
+  },
   "multiple-payment-methods": {
     env: {
       STRIPE_NETWORK_ID: "profile_test",
