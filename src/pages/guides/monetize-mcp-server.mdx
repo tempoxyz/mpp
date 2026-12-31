@@ -199,10 +199,10 @@ import { z } from 'zod'
 // [!code focus:start]
 const mppx = Mppx.create({
   methods: [tempo.charge({
-    testnet: true,
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     store: Store.memory(), // local development; use a shared store in production
+    testnet: true,
   })],
   transport: Transport.mcpSdk(), // [!code hl]
 })
@@ -234,10 +234,10 @@ import { z } from 'zod'
 
 const mppx = Mppx.create({
   methods: [tempo.charge({
-    testnet: true,
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     store: Store.memory(), // local development; use a shared store in production
+    testnet: true,
   })],
   transport: Transport.mcpSdk(),
 })
@@ -277,9 +277,28 @@ Three lines turn a free tool into a paid one:
 
 Reuse `mcp-client.ts` from [the baseline steps](#add-a-paid-mcp-tool-to-the-baseline), and change its `args` to start this server:
 
-```ts [mcp-client.ts]
-args: ['tsx', 'mcp-server.ts'], // [!code --]
-args: ['tsx', 'server.ts'], // [!code ++]
+```ts twoslash [mcp-client.ts]
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { tempo } from 'mppx/client'
+import { McpClient } from 'mppx/mcp/client'
+import { privateKeyToAccount } from 'viem/accounts'
+
+const account = privateKeyToAccount(process.env.MPP_PRIVATE_KEY as `0x${string}`)
+
+const client = new Client({ name: 'baseline-client', version: '1.0.0' })
+await client.connect(
+  new StdioClientTransport({
+    command: 'npx',
+    args: ['tsx', 'server.ts'], // [!code hl]
+    env: { ...process.env } as Record<string, string>,
+  }),
+)
+
+const mcp = McpClient.wrap(client, { methods: [tempo.charge({ account })] })
+const result = await mcp.callTool({ name: 'search', arguments: { query: 'hello' } })
+console.log(JSON.stringify(result.content), result.receipt?.status)
+await client.close()
 ```
 
 Run it with a funded testnet key. The client gets the Challenge, pays 0.01 OUSD and prints the result with its Receipt status:
@@ -342,10 +361,10 @@ import { z } from 'zod'
 
 const mppx = Mppx.create({
   methods: [tempo.charge({
-    testnet: true,
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     store: Store.memory(), // local development; use a shared store in production
+    testnet: true,
   })],
   transport: Transport.mcpSdk(),
 })
