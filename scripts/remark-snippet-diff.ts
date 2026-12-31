@@ -147,11 +147,12 @@ export function renderDiff(
     }
     const { kind, text } = ops[i];
     const note = kind === "+" ? "++" : "--";
-    // Blank lines carry no notation, so a page never shows a bare marker.
+    // Blank lines carry no notation, so a page never shows a bare marker. A
+    // line that is only a comment takes a `//` notation, which Shiki splits
+    // off the comment; inside one `#` comment it would mark the next line.
+    const mark = text.trim().startsWith(comment) ? "//" : comment;
     out.push(
-      kind === " " || !text.trim()
-        ? text
-        : `${text} ${comment} [!code ${note}]`,
+      kind === " " || !text.trim() ? text : `${text} ${mark} [!code ${note}]`,
     );
     last = i;
   }
@@ -179,7 +180,7 @@ export function renderDiff(
  * steps' lines appear only as unchanged context.
  */
 function beforeRegion(base: string[], target: string[], inRegion: boolean[]) {
-  const ops = diffLines(base, target, inRegion);
+  const ops = alignToRegion(diffLines(base, target, inRegion));
   const out: string[] = [];
   for (let i = 0; i < ops.length; ) {
     if (ops[i].kind === " ") {
@@ -196,8 +197,9 @@ function beforeRegion(base: string[], target: string[], inRegion: boolean[]) {
     // step. A run that only removes belongs to the region it borders.
     const code = added.filter((op) => op.text.trim());
     const removals = run.filter((op) => op.kind === "-");
-    const owner = (removal: Op) =>
-      code[Math.min(removals.indexOf(removal), code.length - 1)] ?? added[0];
+    const owners = removals.map(
+      (_, k) => code[Math.min(k, code.length - 1)] ?? added[0],
+    );
     const borders = Boolean(ops[i - 1]?.inRegion || ops[end]?.inRegion);
     // Blank added lines next to the region's lines belong to its step too.
     const mine = run.map((op) => op.kind === "+" && op.inRegion);
@@ -213,14 +215,58 @@ function beforeRegion(base: string[], target: string[], inRegion: boolean[]) {
       run.forEach((op, k) => {
         if (op.kind !== "+") return;
         if (op.inRegion)
-          for (const removal of removals)
-            if (owner(removal) === op) out.push(removal.text);
+          removals.forEach((removal, r) => {
+            if (owners[r] === op) out.push(removal.text);
+          });
         if (!mine[k]) out.push(op.text);
       });
     }
     i = end;
   }
   return out;
+}
+
+/**
+ * Places each run of only added lines, among the places a diff could put it,
+ * where most of its lines are in the region: a step that adds a line already
+ * in the file (`app.get(` above another `app.get(`) still owns its copy.
+ * Each op keeps its target line's `inRegion`; only the kinds move.
+ */
+function alignToRegion(ops: Op[]): Op[] {
+  for (let start = 0; start < ops.length; ) {
+    if (ops[start].kind !== "+") {
+      start++;
+      continue;
+    }
+    let end = start;
+    while (ops[end]?.kind === "+") end++;
+    if (ops[start - 1]?.kind === "-" || ops[end]?.kind === "-") {
+      start = end;
+      continue;
+    }
+    const length = end - start;
+    let first = start;
+    while (
+      ops[first - 1]?.kind === " " &&
+      ops[first - 1].text === ops[first - 1 + length].text
+    )
+      first--;
+    let last = start;
+    while (
+      ops[last + length]?.kind === " " &&
+      ops[last + length].text === ops[last].text
+    )
+      last++;
+    const inRegion = (at: number) =>
+      ops.slice(at, at + length).filter((op) => op.inRegion).length;
+    let best = start;
+    for (let at = first; at <= last; at++)
+      if (inRegion(at) > inRegion(best)) best = at;
+    for (let at = first; at < last + length; at++)
+      ops[at].kind = at >= best && at < best + length ? "+" : " ";
+    start = last + length;
+  }
+  return ops;
 }
 
 function stripRegions(code: string, region?: string) {
@@ -237,6 +283,8 @@ function stripRegions(code: string, region?: string) {
       if (match[2] === region) {
         depth += match[1] === "region" ? 1 : -1;
         found = true;
+        if (depth < 0)
+          throw new Error(`[!diff] region "${region}" ends before it starts`);
       }
       continue;
     }

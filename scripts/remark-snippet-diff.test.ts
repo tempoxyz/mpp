@@ -127,10 +127,41 @@ describe("renderDiff", () => {
     );
   });
 
+  it("gives a region its block that starts like the block after it", () => {
+    const before = ["app.get(", "  '/a',", ")", "", "serve()"].join("\n");
+    const after = [
+      "// [!region s]",
+      "app.get(",
+      "  '/b',",
+      ")",
+      "",
+      "// [!endregion s]",
+      "app.get(",
+      "  '/a',",
+      ")",
+      "",
+      "serve()",
+    ].join("\n");
+    expect(renderDiff(before, after, { region: "s" })).toBe(
+      [
+        "app.get( // [!code ++]",
+        "  '/b', // [!code ++]",
+        ") // [!code ++]",
+        "",
+        "app.get(",
+      ].join("\n"),
+    );
+  });
+
   it("rejects an unclosed region and reads CRLF files", () => {
     expect(() =>
       renderDiff(base, `${base}// [!region s]\nx()\n`, { region: "s" }),
     ).toThrow("not closed");
+    expect(() =>
+      renderDiff(base, `// [!endregion s]\n${base}// [!region s]\n`, {
+        region: "s",
+      }),
+    ).toThrow("ends before it starts");
     expect(
       renderDiff(base.replace(/\n/g, "\r\n"), base.replace("run()", "go()")),
     ).toBe(["", "run() // [!code --]", "go() // [!code ++]"].join("\n").trim());
@@ -198,6 +229,10 @@ describe("renderDiff", () => {
   it("uses the comment syntax it is given", () => {
     expect(renderDiff("a = 1\n", "a = 2\n", { comment: "#" })).toBe(
       ["a = 1 # [!code --]", "a = 2 # [!code ++]"].join("\n"),
+    );
+    // A `#` notation inside a comment-only line would mark the next line.
+    expect(renderDiff("a = 1\n", "# one\na = 1\n", { comment: "#" })).toBe(
+      ["# one // [!code ++]", "a = 1"].join("\n"),
     );
   });
 
