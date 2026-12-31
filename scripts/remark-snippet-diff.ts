@@ -227,8 +227,8 @@ function beforeRegion(base: string[], target: string[], inRegion: boolean[]) {
 }
 
 /**
- * Places each run of only added lines, among the places a diff could put it,
- * where most of its lines are in the region: a step that adds a line already
+ * Places each run of only added lines that is partly in the region, among
+ * the places a diff could put it, where most of its lines are in the region: a step that adds a line already
  * in the file (`app.get(` above another `app.get(`) still owns its copy.
  * Each op keeps its target line's `inRegion`; only the kinds move.
  */
@@ -240,7 +240,15 @@ function alignToRegion(ops: Op[]): Op[] {
     }
     let end = start;
     while (ops[end]?.kind === "+") end++;
-    if (ops[start - 1]?.kind === "-" || ops[end]?.kind === "-") {
+    // Only a run that mixes the region's lines with others' needs placing:
+    // moving any other run could hand it lines the region already had.
+    const run = ops.slice(start, end);
+    if (
+      ops[start - 1]?.kind === "-" ||
+      ops[end]?.kind === "-" ||
+      run.every((op) => op.inRegion) ||
+      !run.some((op) => op.inRegion)
+    ) {
       start = end;
       continue;
     }

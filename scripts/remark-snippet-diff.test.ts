@@ -153,6 +153,26 @@ describe("renderDiff", () => {
     );
   });
 
+  it("keeps a region's closing line when the next step's block repeats it", () => {
+    const before = ["function a() {", "  x()", "}", "", "serve()"].join("\n");
+    const after = [
+      "// [!region s]",
+      "function a() {",
+      "  x()",
+      "  y()",
+      "}",
+      "// [!endregion s]",
+      "",
+      "function b() {",
+      "}",
+      "",
+      "serve()",
+    ].join("\n");
+    expect(renderDiff(before, after, { region: "s" })).toBe(
+      ["  x()", "  y() // [!code ++]", "}"].join("\n"),
+    );
+  });
+
   it("rejects an unclosed region and reads CRLF files", () => {
     expect(() =>
       renderDiff(base, `${base}// [!region s]\nx()\n`, { region: "s" }),
