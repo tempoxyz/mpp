@@ -109,7 +109,9 @@ export function renderDiff(
   const ops = slide(diffLines(before, after.lines, after.inRegion));
   // A change is a run of added and removed lines. With a region, show the
   // changes that add a line inside it, or only remove lines next to it.
-  const changes: { end: number; start: number }[] = [];
+  // Within a change, show only this region's added lines and the removals
+  // they replace, so a neighbouring step's lines never show as this step's.
+  const changes: { lines: number[] }[] = [];
   for (let i = 0; i < ops.length; ) {
     if (ops[i].kind === " ") {
       i++;
@@ -123,7 +125,30 @@ export function renderDiff(
       : added.length > 0
         ? added.some((op) => op.inRegion)
         : Boolean(ops[end]?.inRegion || ops[i - 1]?.inRegion);
-    if (selected) changes.push({ end, start: i });
+    if (selected) {
+      const lines: number[] = [];
+      for (let k = i; k < end; k++) {
+        if (!region || added.length === 0) lines.push(k);
+        else if (ops[k].kind === "+") {
+          if (ops[k].inRegion) lines.push(k);
+        } else {
+          // A removal belongs with the added lines right after it, or else
+          // with the ones right before it.
+          let next = k;
+          while (next < end && ops[next].kind === "-") next++;
+          const owner = next < end ? ops[next] : ops[k - 1];
+          if (owner?.kind === "+" && owner.inRegion) lines.push(k);
+        }
+      }
+      // Blank added lines outside the region go with the change beside them.
+      const keep = new Set(lines);
+      const blank = (k: number) => ops[k].kind === "+" && !ops[k].text.trim();
+      for (let k = i; k < end; k++)
+        if (blank(k) && keep.has(k - 1)) keep.add(k);
+      for (let k = end - 1; k >= i; k--)
+        if (blank(k) && keep.has(k + 1)) keep.add(k);
+      changes.push({ lines: [...keep].sort((a, b) => a - b) });
+    }
     i = end;
   }
   if (changes.length === 0)
@@ -133,8 +158,10 @@ export function renderDiff(
 
   // Context is unchanged lines only, so it never shows another step's change.
   const shown = new Set<number>();
-  for (const { end, start } of changes) {
-    for (let i = start; i < end; i++) shown.add(i);
+  for (const { lines } of changes) {
+    for (const i of lines) shown.add(i);
+    const start = lines[0];
+    const end = lines[lines.length - 1] + 1;
     for (let i = start - 1; i >= start - context && ops[i]?.kind === " "; i--)
       shown.add(i);
     for (let i = end; i < end + context && ops[i]?.kind === " "; i++)
