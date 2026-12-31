@@ -8,8 +8,66 @@ import { SigningAccountTabs } from '../../components/SigningAccountTabs'
 import { Cards, Tab, Tabs } from 'vocs'
 import { MermaidDiagram } from '../../components/MermaidDiagram'
 import { OneTimePaymentsCard, PaymentMethodsCard, ServerQuickstartCard } from '../../components/cards'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Use MPP with x402 [Connect existing x402 services and clients]
+
+<BaselineStartsFrom />
+
+## Add x402 to the baseline
+
+1. **Accept x402 on the paid route.** In `server.ts`, add an `evm.charge` method with a Base Sepolia USDC recipient and an x402 facilitator. `/resource` now offers Tempo and x402 payment from the same `mppx.charge`:
+
+   ```ts [server.ts]
+   import { Mppx, tempo } from 'mppx/hono' // [!code --]
+   import { Mppx, evm, tempo } from 'mppx/hono' // [!code ++]
+
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({
+         // ...
+       }),
+       evm.charge({ // [!code ++]
+         currency: evm.assets.baseSepolia.USDC, // [!code ++]
+         recipient: process.env.X402_RECIPIENT as `0x${string}`, // [!code ++]
+         x402: { facilitator: 'https://x402.org/facilitator' }, // [!code ++]
+       }), // [!code ++]
+     ],
+     secretKey: process.env.MPP_SECRET_KEY,
+   })
+   ```
+
+2. **Let the client pay either way.** In `client.ts`, add `evm.charge` after `tempo.charge`. The client pays on Tempo when it can and uses x402 otherwise:
+
+   ```ts [client.ts]
+   import { Mppx, tempo } from 'mppx/client' // [!code --]
+   import { Mppx, evm, tempo } from 'mppx/client' // [!code ++]
+
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({ account }),
+       evm.charge({ account, currencies: [evm.assets.baseSepolia.USDC], maxAmount: '1.00' }), // [!code ++]
+     ],
+     polyfill: false,
+   })
+   ```
+
+3. **Verify.** Set `X402_RECIPIENT` to a Base Sepolia address, restart the server, and call `/resource`. A plain request now returns both offers; the client pays on Tempo:
+
+   ```bash [test.sh]
+   curl -si http://localhost:3000/resource
+   # HTTP/1.1 402 Payment Required
+   # payment-required: eyJhY2NlcHRzIjpb… (x402)
+   # www-authenticate: Payment id="…", method="tempo", intent="charge", …
+   # hint: tempo/charge: 0.1 OUSD (testnet) or evm/charge: 100000 …
+
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts
+   # 200 {"data":"paid content"}
+   ```
+
+   An x402 client, or an `mppx` client holding no OUSD but Base Sepolia USDC, pays the x402 offer instead.
+
+The rest of this page explains how MPP and x402 work together.
 
 MPP and x402 are complementary protocols. You can add MPP to an x402 client or server with a few lines of code while preserving x402 support.
 
@@ -56,7 +114,7 @@ $ bun add mppx viem
 
 Start with your existing x402 SDK route:
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { HTTPFacilitatorClient, type RoutesConfig, x402ResourceServer } from '@x402/core/server'
 import { ExactEvmScheme } from '@x402/evm/exact/server'
 import { paymentMiddleware } from '@x402/express'
@@ -94,7 +152,7 @@ app.get('/api/data', (req, res) => {
 
 Replace the x402 middleware import with the MPP compatibility wrapper. Keep the route table, resource server, facilitator, and handler unchanged:
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { HTTPFacilitatorClient, type RoutesConfig, x402ResourceServer } from '@x402/core/server'
 import { ExactEvmScheme } from '@x402/evm/exact/server'
 import express from 'express'
@@ -155,7 +213,7 @@ The same compatibility layer wraps official Hono, Next.js, and MCP integrations:
 
 For a new service, configure `mppx` directly when one route must serve native MPP and x402 clients.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Mppx, evm } from 'mppx/express'
 import express from 'express'
 
@@ -318,7 +376,7 @@ See the [CLI reference](/sdk/typescript/cli) for account and request options.
 
 Start with an existing x402 fetch client:
 
-```ts [client.ts]
+```ts twoslash [client.ts]
 import { x402Client } from '@x402/core/client'
 import { ExactEvmScheme } from '@x402/evm/exact/client'
 import { wrapFetchWithPayment } from '@x402/fetch'
@@ -556,7 +614,7 @@ export const GET = withX402(
 )
 ```
 
-```ts [Hono]
+```ts twoslash [Hono]
 import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server'
 import { ExactEvmScheme } from '@x402/evm/exact/server'
 import { paymentMiddleware } from '@x402/hono'
@@ -601,7 +659,7 @@ app.get('/api/data', (c) => c.json({ data: 'premium content' }))
 export default app
 ```
 
-```ts [Express]
+```ts twoslash [Express]
 import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server'
 import { ExactEvmScheme } from '@x402/evm/exact/server'
 import { paymentMiddleware } from '@x402/express'
@@ -669,7 +727,7 @@ $ bun add mppx hono
 
 :::
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, evm } from 'mppx/hono'
 

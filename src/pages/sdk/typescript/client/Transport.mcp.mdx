@@ -68,7 +68,12 @@ Tempo proofs and Session payments require an explicit realm pin on the client be
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Mcp } from 'mppx'
+import { Transport as ClientTransport } from 'mppx/client'
+
+type Transport<request, response> = ClientTransport.Transport<request, response>
+// ---cut---
 type McpTransport = Transport<Mcp.Request, Mcp.Response>
 ```
 

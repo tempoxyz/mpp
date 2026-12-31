@@ -21,7 +21,7 @@ Choose a local viem account for development or use a Privy wallet when the agent
 $ pnpm add mppx viem ai @ai-sdk/mcp zod
 ```
 
-```ts [payments.ts]
+```ts twoslash [payments.ts]
 import { Mppx, tempo } from 'mppx/client'
 import { privateKeyToAccount } from 'viem/accounts'
 
@@ -51,7 +51,7 @@ $ bun add @ai-sdk/mcp @privy-io/node ai mppx viem zod
 
 Use `@privy-io/node` version `0.20.0` or later. `createViemAccount` gives `mppx` an account that delegates signing to the Privy wallet.
 
-```ts [payments.ts]
+```ts twoslash [payments.ts]
 import { PrivyClient } from '@privy-io/node'
 import { createViemAccount } from '@privy-io/node/viem'
 import { Mppx, tempo } from 'mppx/client'
@@ -78,7 +78,15 @@ Mppx.create({
 
 Create the MCP client after `Mppx.create`. The AI SDK MCP transport uses the payment-aware fetch for both free and paid tool calls.
 
-```ts [agent.ts]
+```ts twoslash [agent.ts]
+// @filename: your-custom-provider.d.ts
+declare module 'your-custom-provider' {
+  import type { LanguageModel } from 'ai'
+  export function yourProvider(modelId: string): LanguageModel
+}
+
+// @filename: agent.ts
+// ---cut---
 import { createMCPClient } from '@ai-sdk/mcp'
 import { generateText } from 'ai'
 import { yourProvider } from 'your-custom-provider'
@@ -105,7 +113,15 @@ await mcp.close()
 
 Define a normal AI SDK tool and call `fetch` inside `execute`. Because `Mppx.create` ran first, the HTTP request is payment-aware.
 
-```ts [agent.ts]
+```ts twoslash [agent.ts]
+// @filename: your-custom-provider.d.ts
+declare module 'your-custom-provider' {
+  import type { LanguageModel } from 'ai'
+  export function yourProvider(modelId: string): LanguageModel
+}
+
+// @filename: agent.ts
+// ---cut---
 import { generateText, tool } from 'ai'
 import { yourProvider } from 'your-custom-provider'
 import { z } from 'zod'
@@ -138,7 +154,7 @@ Register an EVM method beside your Tempo method when the agent needs to call API
 <Tabs stateKey="wallet-provider">
 <Tab title="Direct">
 
-```ts [payments.ts]
+```ts twoslash [payments.ts]
 import { Mppx, evm, tempo } from 'mppx/client'
 import { privateKeyToAccount } from 'viem/accounts'
 
@@ -164,7 +180,7 @@ Mppx.create({
 </Tab>
 <Tab title="Privy">
 
-```ts [payments.ts]
+```ts twoslash [payments.ts]
 import { PrivyClient } from '@privy-io/node'
 import { createViemAccount } from '@privy-io/node/viem'
 import { Mppx, evm, tempo } from 'mppx/client'
@@ -228,7 +244,11 @@ Mppx.create({
 
 Configure spending limits with Privy wallet policies, then use the Privy-backed account from `payments.ts`.
 
-```ts [payments.ts]
+```ts twoslash [payments.ts]
+import { privateKeyToAccount } from 'viem/accounts'
+
+const account = privateKeyToAccount('0x1234567890123456789012345678901234567890123456789012345678901234')
+// ---cut---
 import { Mppx, tempo } from 'mppx/client'
 
 Mppx.create({

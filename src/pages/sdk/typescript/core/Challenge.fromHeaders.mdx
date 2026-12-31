@@ -30,7 +30,10 @@ const challenge = Challenge.fromHeaders(response.headers, { methods: [Methods.ch
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Challenge as Challenge_ } from 'mppx'
+type Challenge = Challenge_.Challenge
+// ---cut---
 type ReturnType = Challenge
 ```
 

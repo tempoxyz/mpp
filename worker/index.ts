@@ -8,6 +8,7 @@ const apiPatterns = build.apiPatterns.map(
   (pathname: string) => new URLPattern({ pathname }),
 );
 let api: Promise<typeof import("./api.js")> | undefined;
+let mcp: Promise<typeof import("./mcp.js")> | undefined;
 
 /** Runs API routes before the static documentation asset binding. */
 export default {
@@ -22,6 +23,10 @@ export default {
       const asset = await env.ASSETS.fetch(request);
       if (asset.status !== 404) response = asset;
       else await asset.body?.cancel();
+    }
+    if (!response && url.pathname === "/api/mcp") {
+      mcp ??= import("./mcp.js");
+      response = await (await mcp).handleMcp(request, env.ASSETS);
     }
     if (
       !response &&

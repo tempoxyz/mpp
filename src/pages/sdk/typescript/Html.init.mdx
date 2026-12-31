@@ -28,7 +28,13 @@ context.root.appendChild(button)
 
 Build a complete payment form that handles errors and submits Credentials.
 
-```ts [example.ts]
+```ts twoslash [example.ts]
+import type { Challenge } from 'mppx'
+
+declare const method: {
+  createCredential(parameters: { challenge: Challenge.Challenge; context: {} }): Promise<string>
+}
+// ---cut---
 import * as Html from 'mppx/html'
 
 const c = Html.init('tempo')

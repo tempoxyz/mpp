@@ -141,7 +141,7 @@ Migrate originless entries only after verifying their origin and descriptor agai
 
 ## Return type
 
-```ts
+```ts twoslash
 import type { Method } from 'mppx'
 
 type ReturnType = Method.Client
@@ -229,7 +229,7 @@ Pluggable persistence for reusable channels. Defaults to an in-memory store. Use
 
 - **Type:** `readonly Currency[]`
 
-Allowlist of session currency addresses, chain-indexed tokens, or resolved tokens from `viem/tokens`. Addresses match without case sensitivity; tokens match on the signing chain, and resolved tokens only match their own chain. Checked again before signing when the Challenge omits a chain. An empty list rejects all offers. Required with `maxAmount` or `maxAtomicAmount`. See [`Currency`](/sdk/typescript/core/Currency).
+Allowlist of session currency addresses, chain-indexed tokens, or resolved tokens from `viem/tokens`. Addresses match without case sensitivity; tokens match on the signing chain, and resolved tokens only match their own chain. Checked again on the signing chain when the Challenge omits `chainId` or sets it to `null`. An empty list rejects all offers. Required with `maxAmount` or `maxAtomicAmount`. See [`Currency`](/sdk/typescript/core/Currency).
 
 The client skips offers outside this list and matches an existing channel's currency when reusing that channel.
 
@@ -314,7 +314,14 @@ Preferred automatic top-up size in human-readable units. When omitted, `mppx` us
 
 Omit context for automatic channel management. Pass it to `method.createCredential()` for manual Credentials or per-call overrides.
 
-```ts
+```ts twoslash
+import type { Currency as CurrencyModule } from 'mppx'
+import type { Session } from 'mppx/tempo'
+import type { Account, Hex } from 'viem'
+
+type ChannelDescriptor = Session.Precompile.Channel.ChannelDescriptor
+type Currency = CurrencyModule.Currency
+// ---cut---
 type SessionContext = {
   account?: Account
   action?: 'open' | 'topUp' | 'voucher' | 'close'

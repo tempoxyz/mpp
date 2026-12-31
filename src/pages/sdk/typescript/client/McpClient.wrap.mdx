@@ -16,7 +16,7 @@ import { SigningAccountTabs } from '../../../../components/SigningAccountTabs'
 
 Wraps an MCP SDK client with automatic payment handling. When a tool call returns a `-32042` payment-required or `-32043` verification-failed error with Challenges, the wrapper creates a Credential and retries the call. It makes at most three payment attempts for one tool call.
 
-The wrapper retains control of approval and payment retries even when its HTTP transport uses a global mppx fetch polyfill. The polyfill doesn't pay ahead of the wrapper's approval hook.
+The wrapper retains control of approval and payment retries even when its HTTP transport uses a global mppx fetch polyfill. The polyfill doesn't pay ahead of the wrapper's approval hook. It recognizes an already attached Credential in either `params._meta` or the root-level `_meta`.
 
 If a caller-supplied Tempo Credential already broadcast the payment, the wrapper can throw `PaymentOutcomeUnknownError` rather than pay another Challenge. Reconcile the transaction before repeating the tool call.
 
@@ -29,7 +29,7 @@ If a caller-supplied Tempo Credential already broadcast the payment, the wrapper
 import { Provider } from 'accounts'
 import { Client } from '@modelcontextprotocol/sdk/client'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { McpClient, tempo } from 'mppx/mcp-sdk/client'
+import { McpClient, tempo } from 'mppx/mcp/client'
 
 const client = new Client({ name: 'my-client', version: '1.0.0' })
 await client.connect(
@@ -56,7 +56,7 @@ const result = await mcp.callTool({ name: 'premium_tool', arguments: {} })
 ```ts twoslash
 import { Client } from '@modelcontextprotocol/sdk/client'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { McpClient, tempo } from 'mppx/mcp-sdk/client'
+import { McpClient, tempo } from 'mppx/mcp/client'
 import { privateKeyToAccount } from 'viem/accounts'
 
 const client = new Client({ name: 'my-client', version: '1.0.0' })
@@ -79,7 +79,16 @@ const result = await mcp.callTool({ name: 'premium_tool', arguments: {} })
 
 Pass `context` and `timeout` through the third argument to `callTool`; the second argument is the optional MCP result schema.
 
-```ts
+```ts twoslash
+import { Client } from '@modelcontextprotocol/sdk/client'
+import { McpClient, tempo } from 'mppx/mcp/client'
+import { privateKeyToAccount } from 'viem/accounts'
+
+const client = new Client({ name: 'my-client', version: '1.0.0' })
+const mcp = McpClient.wrap(client, {
+  methods: [tempo.charge({ account: privateKeyToAccount('0x...') })],
+})
+// ---cut---
 const result = await mcp.callTool(
   { name: 'premium_tool', arguments: { query: 'hello' } },
   undefined,
@@ -87,7 +96,7 @@ const result = await mcp.callTool(
 )
 ```
 
-If an already submitted Credential receives `payment-expired`, the wrapper doesn't buy a new Challenge. It reuses the original Credential only when the server offers its Challenge again.
+If a submitted Credential receives `payment-expired`, the wrapper doesn't buy a new Challenge. It reuses the original Credential only when the server offers its Challenge again. If a pull charge receives [`payment-outcome-unknown`](/sdk/typescript/core/Errors#paymentoutcomeunknownerror), the wrapper can resend the same Credential even though no Challenge accompanies the error. If it stops without a settled payment, it throws `PaymentOutcomeUnknownError`. For a push payment, the error includes the hash to reconcile.
 
 ## Return type
 
@@ -109,7 +118,10 @@ type McpClient<client, methods> = Omit<client, 'callTool'> & {
 
 The `CallToolResult` type extends the SDK's return type with a `receipt` field:
 
-```ts
+```ts twoslash
+import type { Client } from '@modelcontextprotocol/sdk/client'
+import type { Mcp } from 'mppx'
+// ---cut---
 type CallToolResult = Awaited<ReturnType<Client['callTool']>> & {
   receipt: Mcp.Receipt | undefined
 }
@@ -157,7 +169,7 @@ Called before paying a Challenge, as on [`Mppx.create`](/sdk/typescript/client/M
 
 ```ts twoslash [client.ts]
 import type { Client } from '@modelcontextprotocol/sdk/client'
-import { McpClient, tempo } from 'mppx/mcp-sdk/client'
+import { McpClient, tempo } from 'mppx/mcp/client'
 import type { Account } from 'viem'
 
 declare const account: Account
@@ -173,12 +185,6 @@ McpClient.wrap(client, {
   // [!code hl:end]
 })
 ```
-
-### config.onPaymentRequired (optional, deprecated)
-
-- **Type:** `(challenge: Challenge) => boolean | Promise<boolean>`
-
-Deprecated: use `onChallenge`, returning `false` to decline. Still works and will be removed in a later release. Return `false` to refuse payment. A per-call `onPaymentRequired` overrides it; `null` bypasses the configured hook.
 
 ### config.orderChallenges (optional)
 

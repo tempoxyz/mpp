@@ -5,5 +5,5 @@
 # When updating docs from mppx changes, bump this SHA to HEAD of mppx main
 # after incorporating the new features/changes into the docs site.
 
-mppx_version=0.23.9
-mppx_sha=e52bfd007a7ebe95fad70bbaabfd23b11f8dbe39
+mppx_version=0.24.3
+mppx_sha=ba64205a85a6ee967d1ae1d89eabcbd0e7e34e29

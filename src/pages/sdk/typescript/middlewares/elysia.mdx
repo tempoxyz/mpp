@@ -123,7 +123,7 @@ const mppx = Mppx.create({
       },
     }),
   ],
-  secretKey: process.env.MPP_SECRET_KEY ?? 'local-dev-secret',
+  secretKey: process.env.MPP_SECRET_KEY!,
 })
 
 const app = new Elysia().guard(

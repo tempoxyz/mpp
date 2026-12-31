@@ -28,10 +28,8 @@ const member = Identity.from({
 
 An `Error` subclass:
 
-```ts
+```ts twoslash
 type Rejection = Error & {
-  /** @deprecated Read `status`. */
-  code: number
   name: 'Rejection'
   status: 'forbidden' | 'invalid' | 'unavailable'
 }
@@ -47,14 +45,8 @@ Public rejection reason.
 
 ### options (optional)
 
-- **Type:** `{ code?: number; status?: 'forbidden' | 'invalid' | 'unavailable' }`
+- **Type:** `{ status?: 'forbidden' | 'invalid' | 'unavailable' }`
 - **Default:** `{}`
-
-#### options.code (optional, deprecated)
-
-- **Type:** `number`
-
-HTTP status of the rejection. Use `status` instead. `403` maps to `forbidden`, `503` to `unavailable`, and any other code to `invalid`, sent with that code.
 
 #### options.status (optional)
 

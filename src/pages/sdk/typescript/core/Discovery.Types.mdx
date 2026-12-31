@@ -32,7 +32,9 @@ Import these types directly from `mppx/discovery`; they have no runtime validati
 
 ## Operation
 
-```ts
+```ts twoslash
+import type { OperationMethod, PaymentOffer } from 'mppx/discovery'
+// ---cut---
 // Shape only; OperationMethod and PaymentOffer are described below.
 type Operation = {
   method: OperationMethod
@@ -55,7 +57,7 @@ type Operation = {
 
 ## OperationMethod
 
-```ts
+```ts twoslash
 type OperationMethod =
   | 'delete'
   | 'get'
@@ -73,7 +75,7 @@ The HTTP methods supported in OpenAPI path items.
 
 One offer from `x-payment-info.offers`, also used by the normalized `PaymentInfo` output.
 
-```ts
+```ts twoslash
 type PaymentOffer = {
   amount?: string | null | undefined
   currency?: string | undefined
@@ -92,4 +94,4 @@ type PaymentOffer = {
 | `intent` (optional) | `string` | Payment intent, such as `charge` or `session` |
 | `method` (optional) | `string` | Payment method identifier, such as `tempo` or `stripe` |
 
-All fields are optional because discovery is advisory. Unknown offer fields remain available as `unknown`. Don't infer a zero price from a missing or `null` amount; use the runtime `402` Challenge for payment terms.
+The reader type accepts partial documents, but `validate()` from `mppx/discovery` requires `amount`, `intent`, and `method` on every offer. Publish `amount: null` for dynamic pricing; proxy discovery uses it when no amount is configured. Unknown fields remain available as `unknown`. Use the runtime `402` Challenge for actual payment terms.

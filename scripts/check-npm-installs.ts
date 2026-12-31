@@ -42,22 +42,6 @@ const blocks = allBlocks.filter(
 const exceptions: Record<string, { setup: string[] } | { skip: string }> = {
   // The TypeScript SDK page installs mppx in an earlier step.
   "npm install accounts": { setup: ["npm install mppx"] },
-  // Third-party packages whose mppx peer ranges conflict with the latest viem.
-  "npm install @buildonspark/lightning-mpp-sdk": {
-    skip: "@buildonspark/lightning-mpp-sdk peers on mppx ^0.3",
-  },
-  "npm install @redotpay/mpp mppx": {
-    skip: "@redotpay/mpp peers on mppx ^0.6",
-  },
-  "npm install @stellar/mpp mppx @stellar/stellar-sdk": {
-    skip: "@stellar/mpp peers on an old mppx",
-  },
-  "npm install mppx stripe @buildonspark/lightning-mpp-sdk viem": {
-    skip: "@buildonspark/lightning-mpp-sdk peers on mppx ^0.3",
-  },
-  "npm install xrpl-mpp-sdk mppx xrpl": {
-    skip: "xrpl-mpp-sdk peers on an old mppx",
-  },
 };
 
 // Pages repeat the same install block; run each distinct one once.

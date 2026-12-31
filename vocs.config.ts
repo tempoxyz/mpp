@@ -15,6 +15,16 @@ const mergedPageRedirects: {
   status: 308;
 }[] = [
   {
+    source: "/sdk/typescript/server/Method.stripe.charge",
+    destination: "/sdk/typescript/server/Method.stripe.spt",
+    status: 308,
+  },
+  {
+    source: "/sdk/typescript/server/Mppx.verifyCredential",
+    destination: "/sdk/typescript/server/Mppx.broadcastCredential",
+    status: 308,
+  },
+  {
     source: "/payment-methods/evm/charge",
     destination: "/payment-methods/evm#charge",
     status: 308,
@@ -204,6 +214,7 @@ const getStartedSidebar = [
           { text: "Add payments to your API", link: "/quickstart/server" },
           { text: "Use with agents", link: "/quickstart/agent" },
           { text: "Use with your app", link: "/quickstart/client" },
+          { text: "Baseline server and client", link: "/quickstart/baseline" },
         ],
       },
       { text: "Build with an LLM", link: "/guides/building-with-an-llm" },
@@ -951,10 +962,6 @@ export default defineConfig({
                     link: "/sdk/typescript/server/Method.stripe",
                   },
                   {
-                    text: "stripe.charge",
-                    link: "/sdk/typescript/server/Method.stripe.charge",
-                  },
-                  {
                     text: "stripe.create",
                     link: "/sdk/typescript/server/Method.stripe.create",
                   },
@@ -995,10 +1002,6 @@ export default defineConfig({
                   {
                     text: ".validateCredential",
                     link: "/sdk/typescript/server/Mppx.validateCredential",
-                  },
-                  {
-                    text: ".verifyCredential",
-                    link: "/sdk/typescript/server/Mppx.verifyCredential",
                   },
                 ],
               },

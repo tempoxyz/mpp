@@ -6,8 +6,52 @@ imageDescription: "Split payments across multiple recipients"
 import { SigningAccountTabs } from '../../components/SigningAccountTabs'
 import { Cards, Tab, Tabs } from 'vocs'
 import { OneTimePaymentsCard, PayAsYouGoCard, ServerQuickstartCard } from '../../components/cards'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Accept split payments [Distribute a charge across multiple recipients]
+
+<BaselineStartsFrom />
+
+## Add a platform fee to the baseline
+
+1. **Split the paid route.** In `server.ts`, add a `splits` array to the charge. The platform gets 0.02 OUSD and `MPP_RECIPIENT` keeps the remaining 0.08:
+
+   ```ts [server.ts]
+   app.get(
+     '/resource',
+     mppx.charge({ amount: '0.1' }), // 0.10 OUSD per request // [!code --]
+     mppx.charge({ // [!code ++]
+       amount: '0.1', // [!code ++]
+       splits: [{ amount: '0.02', recipient: process.env.PLATFORM as `0x${string}` }], // [!code ++]
+     }), // [!code ++]
+     (c) => c.json({ data: 'paid content' }),
+   )
+   ```
+
+2. **Pin the recipients on the client.** In `client.ts`, `expectedRecipients` makes the client refuse to sign if the server asks it to pay anyone else:
+
+   ```ts [client.ts]
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({ account }), // [!code --]
+       tempo.charge({ // [!code ++]
+         account, // [!code ++]
+         expectedRecipients: [process.env.MPP_RECIPIENT, process.env.PLATFORM] as `0x${string}`[], // [!code ++]
+       }), // [!code ++]
+     ],
+     polyfill: false,
+   })
+   ```
+
+3. **Verify.** Restart the server with a second address as `PLATFORM`. The client pays once and gets the same response; the 0.1 OUSD is split on-chain between the two addresses:
+
+   ```bash [test.sh]
+   PLATFORM=0x… MPP_RECIPIENT=0x… MPP_SECRET_KEY=… npx tsx server.ts
+   MPP_RECIPIENT=0x… PLATFORM=0x… MPP_PRIVATE_KEY=0x… npx tsx client.ts
+   # 200 {"data":"paid content"}
+   ```
+
+The rest of this page explains how split payments work.
 
 ## Choose a signing account
 

@@ -6,8 +6,72 @@ imageDescription: "Pay per request or per token, and keep what you don't spend"
 
 import { Cards } from 'vocs'
 import { ClientQuickstartCard, PayAsYouGoCard, TempoSessionCard } from '../../components/cards'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Pay for sessions [Reserve funds once, then pay per request or per token]
+
+<BaselineStartsFrom />
+
+## Add a session route to the baseline
+
+1. **Add a session method and route to the server.** Sessions need an `account` that settles and closes channels. The route accepts `POST` so the client can close the session:
+
+   ```ts [server.ts]
+   import { privateKeyToAccount } from 'viem/accounts' // [!code ++]
+
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({
+         // …
+       }),
+       tempo.session({ // [!code ++]
+         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD // [!code ++]
+         account: privateKeyToAccount(process.env.MPP_RECIPIENT_KEY as `0x${string}`), // [!code ++]
+         store: Store.memory(), // use a shared store in production // [!code ++]
+         chainId: 42431, // Tempo testnet (Moderato) // [!code ++]
+       }), // [!code ++]
+     ],
+     secretKey: process.env.MPP_SECRET_KEY,
+   })
+
+   app.on( // [!code ++]
+     ['GET', 'POST'], // [!code ++]
+     '/session', // [!code ++]
+     mppx.session({ amount: '0.01', unitType: 'request' }), // 0.01 OUSD per request // [!code ++]
+     (c) => c.json({ data: 'session content' }), // [!code ++]
+   ) // [!code ++]
+   ```
+
+2. **Pay with a session manager in the client.** The manager opens a channel on the first request, pays later requests with vouchers, and `close()` settles and refunds the unspent deposit:
+
+   ```ts [client.ts]
+   import { Mppx, tempo } from 'mppx/client' // [!code --]
+   import { tempo } from 'mppx/client' // [!code ++]
+
+   const mppx = Mppx.create({ // [!code --]
+     methods: [tempo.charge({ account })], // [!code --]
+     polyfill: false, // [!code --]
+   }) // [!code --]
+   const session = tempo.session.manager({ account, maxDeposit: '1' }) // [!code ++]
+
+   const url = process.argv[2] ?? 'http://localhost:3000/resource' // [!code --]
+   const url = process.argv[2] ?? 'http://localhost:3000/session' // [!code ++]
+   const response = await mppx.fetch(url) // [!code --]
+   const response = await session.fetch(url) // [!code ++]
+   console.log(response.status, await response.text())
+   const receipt = await session.close() // [!code ++]
+   console.log('spent', receipt?.spent) // [!code ++]
+   ```
+
+3. **Verify.** Set `MPP_RECIPIENT_KEY` to the private key of `MPP_RECIPIENT` (it needs a little testnet balance for fees), restart the server, then run the client. `spent` is in base units (6 decimals): 0.01 OUSD:
+
+   ```bash [test.sh]
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts
+   # 200 {"data":"session content"}
+   # spent 10000
+   ```
+
+The rest of this page explains how sessions work from the buyer's side.
 
 Use `mppx` to pay a seller that bills with [sessions](/payment-methods/tempo/session). This guide is for buyers: agents and apps that call paid APIs.
 

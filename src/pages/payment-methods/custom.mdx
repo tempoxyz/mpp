@@ -461,7 +461,7 @@ Define three entry points in `package.json`. Declare `mppx` as a peer dependency
 
 Define your schemas once in a shared file. Both client and server import from here.
 
-```ts [src/Methods.ts]
+```ts twoslash [src/Methods.ts]
 import { Method, z } from 'mppx'
 
 export const charge = Method.from({

@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { markdown } from "./SpecCard";
 
-const context = { inline: false, pageUrl: "/specs", renderChildren: () => [] };
+const context = {
+  children: () => "",
+  context: undefined,
+  inline: false,
+  name: "SpecCard",
+  pageUrl: "/specs",
+  props: {},
+  renderChildren: () => [],
+};
 describe("SpecCard Markdown", () => {
   it.each([
     [{ to: "/specs" }, "IETF Specification", "Read the full specification"],
