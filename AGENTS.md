@@ -363,7 +363,11 @@ export function SidebarHeader() {
 // [!region regionName]                  — start region
 // [!endregion regionName]               — end region
 // [!include file.ts /find/replace/]     — include with find/replace
+// [!diff ~/base.ts ~/target.ts]         — changes from base to target, as [!code ++]/[!code --] lines
+// [!diff ~/base.ts ~/target.ts:region]  — only the changes inside the target's named region
 ```
+
+Use `[!diff]` to show how a runnable program changes another (for example a guide's program against `src/snippets/baseline/`) instead of writing `[!code ++]`/`[!code --]` lines by hand: edit the program, and the page follows. `scripts/remark-snippet-diff.ts` expands it and fails the build on a missing file or region, or when there are no changes.
 
 <!-- BEGIN MPP SHARED: synced from tempoxyz/mpp-tools agents/shared.md. Edit it there; changes here are overwritten. -->
 

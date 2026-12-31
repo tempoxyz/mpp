@@ -1,0 +1,143 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import remarkSnippetDiff, { renderDiff } from "./remark-snippet-diff.ts";
+
+const base = [
+  "import { a } from 'a'",
+  "",
+  "const one = 1",
+  "const two = 2",
+  "const three = 3",
+  "const four = 4",
+  "const five = 5",
+  "",
+  "run()",
+  "",
+].join("\n");
+
+describe("renderDiff", () => {
+  it("marks added and removed lines with context and elisions", () => {
+    const target = base
+      .replace("import { a } from 'a'", "import { a, b } from 'a'")
+      .replace("run()", "run(b)");
+    expect(renderDiff(base, target)).toBe(
+      [
+        "import { a } from 'a' // [!code --]",
+        "import { a, b } from 'a' // [!code ++]",
+        "",
+        "const one = 1",
+        "// ...",
+        "const five = 5",
+        "",
+        "run() // [!code --]",
+        "run(b) // [!code ++]",
+      ].join("\n"),
+    );
+  });
+
+  it("shows only the changes in a region and strips its markers", () => {
+    const target = [
+      "import { a } from 'a'",
+      "// [!region step-1]",
+      "import { b } from 'b'",
+      "// [!endregion step-1]",
+      "",
+      "const one = 1",
+      "const two = 2",
+      "const three = 3",
+      "const four = 4",
+      "const five = 5",
+      "// [!region step-2]",
+      "const six = b(5)",
+      "// [!endregion step-2]",
+      "",
+      "run()",
+    ].join("\n");
+    expect(renderDiff(base, target, { region: "step-2" })).toBe(
+      [
+        "const four = 4",
+        "const five = 5",
+        "const six = b(5) // [!code ++]",
+        "",
+        "run()",
+      ].join("\n"),
+    );
+    expect(renderDiff(base, target, { region: "step-1" })).toBe(
+      [
+        "import { a } from 'a'",
+        "import { b } from 'b' // [!code ++]",
+        "",
+        "const one = 1",
+      ].join("\n"),
+    );
+  });
+
+  it("collects a region that appears more than once", () => {
+    const target = [
+      "import { a } from 'a'",
+      "// [!region step]",
+      "import { b } from 'b'",
+      "// [!endregion step]",
+      ...base.split("\n").slice(1, 8),
+      "// [!region step]",
+      "b()",
+      "// [!endregion step]",
+      "run()",
+    ].join("\n");
+    expect(renderDiff(base, target, { context: 0, region: "step" })).toBe(
+      [
+        "import { b } from 'b' // [!code ++]",
+        "// ...",
+        "b() // [!code ++]",
+      ].join("\n"),
+    );
+  });
+
+  it("uses the comment syntax it is given", () => {
+    expect(renderDiff("a = 1\n", "a = 2\n", { comment: "#" })).toBe(
+      ["a = 1 # [!code --]", "a = 2 # [!code ++]"].join("\n"),
+    );
+  });
+
+  it("fails on a missing region or no changes", () => {
+    expect(() => renderDiff(base, base, { region: "nope" })).toThrow(
+      'no region "nope"',
+    );
+    expect(() => renderDiff(base, base)).toThrow("no changes");
+  });
+});
+
+describe("remarkSnippetDiff", () => {
+  it("expands a marker from files under srcDir, keeping its indentation", () => {
+    const srcDir = mkdtempSync(join(tmpdir(), "snippet-diff-"));
+    mkdirSync(join(srcDir, "snippets"));
+    writeFileSync(join(srcDir, "snippets/base.ts"), "const a = 1\n");
+    writeFileSync(join(srcDir, "snippets/target.ts"), "const a = 2\n");
+    const code = {
+      lang: "ts",
+      type: "code",
+      value: "   // [!diff ~/snippets/base.ts ~/snippets/target.ts]",
+    };
+    remarkSnippetDiff({ srcDir })({ children: [code], type: "root" });
+    expect(code.value).toBe(
+      ["   const a = 1 // [!code --]", "   const a = 2 // [!code ++]"].join(
+        "\n",
+      ),
+    );
+  });
+
+  it("fails on a missing file", () => {
+    const code = {
+      type: "code",
+      value: "// [!diff ~/missing.ts ~/missing.ts]",
+    };
+    expect(() =>
+      remarkSnippetDiff({ srcDir: tmpdir() })({
+        children: [code],
+        type: "root",
+      }),
+    ).toThrow("can't read ~/missing.ts");
+  });
+});
