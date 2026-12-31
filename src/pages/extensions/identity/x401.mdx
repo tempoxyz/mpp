@@ -131,7 +131,7 @@ The client needs these environment variables:
 | `MPPX_PRIVATE_KEY` | A funded Tempo testnet account |
 | `PROOF_ACCESS_TOKEN` | The user's Proof access token, from `npx @proof.com/x401-cli token --sandbox` |
 
-```ts [client.ts]
+```ts twoslash [client.ts]
 import { awaitPresentation, createPresentation } from '@proof.com/x401-agent'
 import * as X401 from '@proof.com/x401-mpp'
 import { Mppx, tempo } from 'mppx/client'

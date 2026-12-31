@@ -32,7 +32,9 @@ Import these types directly from `mppx/discovery`; they have no runtime validati
 
 ## Operation
 
-```ts
+```ts twoslash
+import type { OperationMethod, PaymentOffer } from 'mppx/discovery'
+// ---cut---
 // Shape only; OperationMethod and PaymentOffer are described below.
 type Operation = {
   method: OperationMethod
@@ -55,7 +57,7 @@ type Operation = {
 
 ## OperationMethod
 
-```ts
+```ts twoslash
 type OperationMethod =
   | 'delete'
   | 'get'
@@ -73,7 +75,7 @@ The HTTP methods supported in OpenAPI path items.
 
 One offer from `x-payment-info.offers`, also used by the normalized `PaymentInfo` output.
 
-```ts
+```ts twoslash
 type PaymentOffer = {
   amount?: string | null | undefined
   currency?: string | undefined

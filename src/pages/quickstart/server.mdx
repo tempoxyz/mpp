@@ -52,7 +52,7 @@ Use the framework-specific middleware from `mppx` to integrate payment into your
 
 ::::code-group
 
-```ts [Next.js]
+```ts twoslash [Next.js]
 import { Mppx, tempo } from 'mppx/nextjs'
 
 // [!code hl:start]
@@ -71,7 +71,7 @@ export const GET =
   (() => Response.json({ data: '...' }))
 ```
 
-```ts [Hono]
+```ts twoslash [Hono]
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -117,7 +117,7 @@ const app = new Elysia()
   )
 ```
 
-```ts [Express]
+```ts twoslash [Express]
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
@@ -231,7 +231,7 @@ Request `http://localhost:3000/resource` to see the `402` Challenge, then pay it
 
 If you prefer full control over the payment flow, use `mppx/server` directly with the Fetch API.
 
-```ts
+```ts twoslash
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
@@ -322,29 +322,29 @@ Non-zero Tempo charges support two transaction submission modes, determined by t
 
 Your server handles these payload types automatically—no configuration required. The server inspects the Credential payload type (`proof` for zero-amount Challenges, `transaction` for pull, `hash` for push) and verifies accordingly. Payments from a Zone balance use a fourth type, `zone`, which the server accepts only when you set [`zones`](/guides/private-payments).
 
-If you would like to force a specific mode, you can set the `mode` parameter to `'pull'` or `'push'`.
+To accept only one mode, set `supportedModes` to `['pull']` or `['push']`.
 
-```ts
+```ts twoslash
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-    mode: 'push', // [!code focus]
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    supportedModes: ['push'], // [!code focus]
     testnet: true,
   })],
   secretKey: process.env.MPP_SECRET_KEY!,
 })
 ```
 
-The `mode` parameter only affects non-zero charges. When `amount` is `0`, the client always returns a `proof` payload and `feePayer` is irrelevant.
+`supportedModes` only affects non-zero charges. When `amount` is `0`, the client always returns a `proof` payload and `feePayer` is irrelevant.
 
 ### Fee sponsorship
 
 To sponsor gas fees for pull-mode clients, pass a `feePayer` account to `tempo.charge()`:
 
-```ts
+```ts twoslash
 import { Mppx, tempo } from 'mppx/server'
 import { privateKeyToAccount } from 'viem/accounts'
 
@@ -361,7 +361,7 @@ const mppx = Mppx.create({
 
 Pass a [fee payer service](https://docs.tempo.xyz/sdk/typescript/server/handler.feePayer) URL instead. Use the object form when the service requires authentication headers:
 
-```ts
+```ts twoslash
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
@@ -388,7 +388,10 @@ When a pull-mode client submits a signed transaction, the server co-signs with t
 
 By default, the server waits for onchain confirmation before returning a Receipt. For lower latency, set `waitForConfirmation: false` to return immediately after simulation:
 
-```ts
+```ts twoslash
+import { Mppx, tempo } from 'mppx/server'
+
+// ---cut---
 const mppx = Mppx.create({
   methods: [tempo.charge({
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
@@ -408,7 +411,7 @@ Optimistic verification simulates the transaction but does not wait for inclusio
 
 After your server is running, add [discovery](/extensions/discovery) so buyers can find your API and its payment terms automatically. The `discovery()` helper generates a `GET /openapi.json` endpoint from your route configuration:
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, discovery } from 'mppx/hono'
 import { tempo } from 'mppx/server'

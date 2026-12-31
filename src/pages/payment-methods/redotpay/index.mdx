@@ -15,15 +15,17 @@ This method is implemented as `method="redotpay"`, with a single intent: `intent
 
 :::code-group
 ```bash [npm]
-$ npm install @redotpay/mpp mppx
+$ npm install @redotpay/mpp mppx@^0.6.5 viem@~2.54.0
 ```
 ```bash [pnpm]
-$ pnpm add @redotpay/mpp mppx
+$ pnpm add @redotpay/mpp mppx@^0.6.5 viem@~2.54.0
 ```
 ```bash [bun]
-$ bun add @redotpay/mpp mppx
+$ bun add @redotpay/mpp mppx@^0.6.5 viem@~2.54.0
 ```
 :::
+
+`@redotpay/mpp` supports `mppx` 0.6 (0.6.5 or later). `viem` 2.57 and later don't accept that `mppx` version, so the command also pins `viem`.
 
 ## How it works
 
@@ -50,7 +52,7 @@ $ bun add @redotpay/mpp mppx
 
 The first-party SDK re-exports `Mppx` so users only need one import:
 
-```ts
+```ts twoslash
 import { Mppx, charge } from '@redotpay/mpp/server'
 import { charge as clientCharge } from '@redotpay/mpp/client'
 ```
@@ -63,8 +65,7 @@ The RedotPay `charge` intent is a one-time payment flow using MPP's `402 -> Cred
 
 Use a single import to get both `Mppx` and the RedotPay method factory:
 
-```ts
-import * as mppx from 'mppx'
+```ts twoslash
 import { Mppx, charge } from '@redotpay/mpp/server'
 
 const consumed = new Set<string>()
@@ -85,27 +86,17 @@ const payment = Mppx.create({
   secretKey: process.env.MPP_SECRET_KEY!,
 })
 
-export async function handler(req: Request) {
-  const authorization = req.headers.get('Authorization')
-  if (!authorization) {
-    const challenge = await payment.challenge.redotpay.charge({
-      amount: '1.00',
-      decimal: 0,
-      currency: 'usd',
-      methodDetails: { balance: {} },
-    } as any)
+export async function handler(request: Request) {
+  const result = await payment.charge({
+    amount: '1.00',
+    currency: 'usd',
+    decimal: 0,
+    methodDetails: { balance: {} },
+  })(request)
 
-    return new Response(null, {
-      status: 402,
-      headers: { 'WWW-Authenticate': mppx.Challenge.serialize(challenge) },
-    })
-  }
+  if (result.status === 402) return result.challenge
 
-  const receipt = await payment.broadcastCredential(authorization)
-  return new Response(JSON.stringify({ ok: true, receipt }), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' },
-  })
+  return result.withReceipt(Response.json({ ok: true }))
 }
 ```
 
@@ -113,7 +104,7 @@ export async function handler(req: Request) {
 
 The client handles `402 -> Credential -> retry`:
 
-```ts
+```ts twoslash
 import * as mppx from 'mppx'
 import { charge } from '@redotpay/mpp/client'
 

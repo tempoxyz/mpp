@@ -44,7 +44,11 @@ If approval precedes token availability, the callback retries the token read up 
 
 ## Return type
 
-```ts
+```ts twoslash
+import * as Link from 'mppx/extensions/identity/link'
+
+type StripeChargeTerms = Link.Client.spt.Terms
+// ---cut---
 type ReturnType = (terms: StripeChargeTerms) => Promise<string>
 ```
 

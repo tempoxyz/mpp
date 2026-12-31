@@ -77,7 +77,13 @@ const payment = await mppx.preparePayment(response, {
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Challenge as ChallengeModule, Method } from 'mppx'
+import type { Mppx } from 'mppx/client'
+
+type Challenge = ChallengeModule.Challenge
+type Context = Parameters<Mppx.PreparedPayment['createCredential']>[0]
+// ---cut---
 type PreparedPayment = Readonly<{
   challenge: Challenge
   challenges: readonly Challenge[]

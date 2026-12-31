@@ -61,7 +61,7 @@ This method is best for fixed-price API calls, digital goods, and payments that 
 
 Use `solana.charge` to gate endpoints behind native SOL or SPL token payments.
 
-```ts
+```ts twoslash
 import { Mppx } from 'mppx/server'
 import { solana } from '@solana/mpp/server'
 
@@ -78,12 +78,15 @@ const mppx = Mppx.create({
 
 Use `solana.charge` with `Mppx.create` to automatically handle Solana charge Challenges.
 
-```ts
+```ts twoslash
+import type { TransactionSigner } from '@solana/kit'
+declare const signer: TransactionSigner
+// ---cut---
 import { Mppx } from 'mppx/client'
 import { solana } from '@solana/mpp/client'
 
 const mppx = Mppx.create({
-  methods: [solana.charge()],
+  methods: [solana.charge({ signer })],
 })
 ```
 
@@ -91,7 +94,7 @@ const mppx = Mppx.create({
 
 Enable `html: true` on `solana.charge()` to turn any endpoint into a shareable payment link. Browsers see a payment page with a "Continue with Solana" button; programmatic clients get the standard `402` flow.
 
-```ts
+```ts twoslash
 import { Mppx } from 'mppx/server'
 import { solana } from '@solana/mpp/server'
 
@@ -191,7 +194,10 @@ The server cooperatively closes by submitting `settleAndFinalize` with the highe
 
 Register `solana.session` with `Mppx.create` to meter access behind a Solana payment channel. The server needs an `operator` and `recipient`, a spend `cap`, the `currency`, and a `pricing` hint. Supply a `signer` and `rpc` so the server can settle and close channels on-chain.
 
-```ts
+```ts twoslash
+import type { TransactionPartialSigner } from '@solana/kit'
+declare const signer: TransactionPartialSigner
+// ---cut---
 import { Mppx } from 'mppx/server'
 import { solana } from '@solana/mpp/server'
 import { createSolanaRpc } from '@solana/kit'
@@ -218,7 +224,10 @@ The in-memory session store works for local development. For multi-instance depl
 
 For streaming or reserve-then-commit billing, mount the session control plane with `solana.session.routes()`. This exposes a `deliveries` endpoint that reserves a metered unit and a `commit` endpoint that records the voucher once service is delivered, so the server never charges beyond authorized value.
 
-```ts
+```ts twoslash
+import { Mppx } from 'mppx/server'
+import { solana } from '@solana/mpp/server'
+// ---cut---
 // Share one parameters object so the method handler and the routes
 // meter against the same channel store.
 const sessionParams = {
@@ -242,7 +251,10 @@ const routes = solana.session.routes(sessionParams)
 
 Use `createSessionFetch` for the high-level client flow. It answers the `402` session Challenge, opens the channel through your `opener`, then signs and submits a cumulative voucher on each request.
 
-```ts
+```ts twoslash
+import type { SessionOpener } from '@solana/mpp/client'
+declare const myWalletOpener: SessionOpener
+// ---cut---
 import { createSessionFetch } from '@solana/mpp/client'
 
 const session = createSessionFetch({
@@ -255,7 +267,10 @@ const response = await session.fetchWithSession('https://api.example.com/v1/chat
 
 As usage accrues—for example, while streaming—advance the authorized amount and let the client batch commits:
 
-```ts
+```ts twoslash
+import { createSessionFetch, createEphemeralSessionOpener } from '@solana/mpp/client'
+const session = createSessionFetch({ opener: createEphemeralSessionOpener() })
+// ---cut---
 // Authorize up to a new cumulative total as tokens stream in
 session.recordCumulative('250')
 
@@ -265,7 +280,7 @@ await session.commitCumulative('250')
 
 The `opener` is where wallet approval and the on-chain deposit happen. For local gateways and demos, `createEphemeralSessionOpener()` fabricates push/pull open proofs with a generated key—never use it in production.
 
-```ts
+```ts twoslash
 import { createSessionFetch, createEphemeralSessionOpener } from '@solana/mpp/client'
 
 const session = createSessionFetch({
@@ -290,30 +305,16 @@ When the challenge sets `feePayer`, the server sponsors the cooperative on-chain
 
 ### Session Receipts
 
-Session Receipts differ from charge Receipts. The `reference` field contains the payment channel ID, not a transaction hash. The on-chain settlement signature is only available after the channel is settled or closed.
+Session Receipts use the same fields as charge Receipts. The `reference` depends on the session action:
 
-```ts
-type SolanaSessionReceipt = {
-  method: 'solana'
-  intent: 'session'
-  reference: string            // channel ID
-  status: 'success'
-  timestamp: string            // RFC 3339
-  acceptedCumulative: string   // highest voucher amount accepted
-  spent: string                // total charged so far
-  challengeId?: string
-  txHash?: string              // settlement signature (close)
-  refunded?: string            // unused deposit refunded to the client (close)
-}
-```
+| Action | `reference` |
+|---|---|
+| Open | Transaction signature, or the channel ID when there isn't one |
+| Voucher | `<channel ID>:<cumulative amount>` |
+| Commit | `<channel ID>:<delivery ID>:<cumulative amount>` |
+| Close | Settlement transaction signature, or the channel ID when the server doesn't submit one |
 
-| Field | Charge Receipt | Session Receipt |
-|-------|---------------|-----------------|
-| `reference` | Transaction signature | Channel ID |
-| `status` | `"success"` | `"success"` |
-| `method` | `"solana"` | `"solana"` |
-
-To get the settlement transaction signature, close the channel and read the `txHash` field from the returned Receipt.
+To get the settlement transaction signature, close the channel and read `reference` from the returned Receipt.
 
 ### Escrow safety and forced close
 

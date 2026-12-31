@@ -11539,7 +11539,7 @@ export const services: ServiceDef[] = [
     url: "https://ailayoffs.org",
     serviceUrl: "https://ailayoffs.org",
     description:
-      "Live US WARN Act layoff and plant-closure notices across 43 states and DC plus the verified AI Layoffs Register. Pay per call for complete company layoff dossiers since 2019 (by domain, ticker, or name) or filtered WARN notice feeds enriched with NAICS industries and company website domains.",
+      "Look up one employer by domain, ticker, or name for its US WARN notices since 2019 and source-cited job cuts worldwide. Filter a page of notices by state, industry, employer, or scheduled layoff date.",
     categories: ["data", "search"],
     integration: "first-party",
     tags: ["layoffs", "warn-notices", "labor-market", "finance", "recruiting", "workforce"],
@@ -11555,7 +11555,7 @@ export const services: ServiceDef[] = [
     payments: [TEMPO_PAYMENT],
     endpoints: [
       {
-        healthCheck: { path: "/api/pay/company?domain=amazon.com" },
+        healthCheck: { path: "/api/pay/company?domain=intel.com" },
         route: "GET /api/pay/company",
         desc: "Full company layoff dossier: all US WARN notices since 2019, global job cuts graded for AI, employer statements, tickers, and domains.",
         amount: "0.05",
@@ -11564,9 +11564,41 @@ export const services: ServiceDef[] = [
       {
         healthCheck: { path: "/api/pay/warn-notices?state=CA&upcoming=true" },
         route: "GET /api/pay/warn-notices",
-        desc: "Filtered US WARN Act layoff and closure notices across 43 states and DC (up to 250 notices, 365 days), with NAICS industry, website domains, and filing links.",
+        desc: "Filtered US WARN Act layoff and closure notices (up to 250 per page, 365 days of filings), with NAICS industry, website domains, and filing links.",
         amount: "0.15",
         unitType: "request",
+      },
+    ],
+  },
+  // Outside: hardware random bytes, sold by the company that runs the generator.
+  {
+    id: "outside",
+    name: "Outside",
+    owners: [{ id: 1757324, login: "RyanONeill1970" }],
+    url: "https://outside-api.com",
+    serviceUrl: "https://outside-api.com",
+    description:
+      "Hardware random bytes for agents, from a TectroLabs SwiftRNG. Each delivery names the batch and device it came from. Pay per byte on Tempo or by card.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["randomness", "random-bytes", "entropy", "hardware-rng", "trng"],
+    status: "active",
+    docs: {
+      homepage: "https://outside-api.com/docs",
+      llmsTxt: "https://outside-api.com/llms.txt",
+      apiReference: "https://outside-api.com/openapi.json",
+    },
+    provider: { name: "R & C O'Neill Ltd", url: "https://outside-api.com" },
+    realm: "outside-api.com",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT, STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: { path: "/hardware/bytes?n=32" },
+        route: "GET /hardware/bytes",
+        desc: "Buy 1 to 4,096 hardware random bytes",
+        dynamic: true,
+        amountHint: "$0.00001 per byte on Tempo; $0.50 per card payment",
       },
     ],
   },

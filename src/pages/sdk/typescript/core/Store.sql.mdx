@@ -37,7 +37,9 @@ Requires `ON CONFLICT` and `RETURNING`: Postgres, SQLite 3.35+, D1, or libSQL. H
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Store } from 'mppx'
+// ---cut---
 type ReturnType = Store.AtomicStore
 ```
 

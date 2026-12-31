@@ -18,15 +18,17 @@ The implementation is provided by [`@buildonspark/lightning-mpp-sdk`](https://gi
 
 :::code-group
 ```bash [npm]
-$ npm install @buildonspark/lightning-mpp-sdk
+$ npm install @buildonspark/lightning-mpp-sdk mppx@^0.3.15 viem@~2.54.0
 ```
 ```bash [pnpm]
-$ pnpm add @buildonspark/lightning-mpp-sdk
+$ pnpm add @buildonspark/lightning-mpp-sdk mppx@^0.3.15 viem@~2.54.0
 ```
 ```bash [bun]
-$ bun add @buildonspark/lightning-mpp-sdk
+$ bun add @buildonspark/lightning-mpp-sdk mppx@^0.3.15 viem@~2.54.0
 ```
 :::
+
+`@buildonspark/lightning-mpp-sdk` supports `mppx` 0.3 (0.3.15 or later). `viem` 2.57 and later don't accept that `mppx` version, so the command also pins `viem`.
 
 ## Payments on Lightning
 
@@ -72,7 +74,7 @@ const mppx = Mppx.create({
 export async function handler(request: Request) {
   const result = await mppx.charge({
     amount: '100',
-    currency: 'BTC',
+    currency: 'sat',
     description: 'Premium API access',
   })(request)
 
@@ -95,7 +97,7 @@ const mppx = Mppx.create({
 export async function handler(request: Request) {
   const result = await mppx.charge({
     amount: '100',
-    currency: 'BTC',
+    currency: 'sat',
     expires: Expires.minutes(10), // [!code hl]
   })(request)
 
@@ -182,7 +184,7 @@ The Challenge request includes the base charge fields plus Lightning method deta
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `amount` | `string` | Required | Invoice amount in satoshis |
-| `currency` | `string` | Optional | Must be `'BTC'` if present. Defaults to `'BTC'` |
+| `currency` | `string` | Required | Always `'sat'`. The server sets it when you omit it |
 | `description` | `string` | Optional | Human-readable memo. Maps to the BOLT11 description field |
 | `methodDetails.invoice` | `string` | Required | Full BOLT11-encoded payment request (`lnbc...`). Authoritative source for all payment parameters |
 | `methodDetails.paymentHash` | `string` | Optional | SHA-256 hash of the preimage, lowercase hex. Convenience field—must match the hash decoded from `invoice` |
@@ -297,10 +299,6 @@ Lightning has properties that make it a natural fit for session-based billing:
 
 Use `spark.session` to accept prepaid Lightning sessions. The method handles deposit invoice generation, preimage verification, balance tracking, and refund on close.
 
-:::info
-Session support in `@buildonspark/lightning-mpp-sdk` is coming soon. The API below shows the anticipated interface defined by the specification.
-:::
-
 ```ts
 import { Mppx, spark } from '@buildonspark/lightning-mpp-sdk/server'
 
@@ -312,7 +310,7 @@ const mppx = Mppx.create({
 export async function handler(request: Request) {
   const result = await mppx.session({
     amount: '2',
-    currency: 'BTC',
+    currency: 'sat',
     unitType: 'token',
   })(request)
 
@@ -327,7 +325,7 @@ export async function handler(request: Request) {
   <Tab title="Client">
   <div className="space-y-4">
 
-Use `spark.session` with `Mppx.create` to automatically handle deposits, bearer authentication, top-ups, and session close.
+Use `spark.session` with `Mppx.create` to automatically pay the deposit and authenticate later requests. Call `method.topUp(mppx.fetch, url)` to add funds, and `method.close(mppx.fetch, url)` to close the session and refund the unspent balance.
 
 ```ts
 import { Mppx, spark } from '@buildonspark/lightning-mpp-sdk/client'
@@ -359,6 +357,7 @@ const mppx = Mppx.create({
 try {
   const response = await mppx.fetch('https://api.example.com/v1/chat/completions')
   console.log(await response.json())
+  await method.close(mppx.fetch, 'https://api.example.com/v1/chat/completions')
 } finally {
   await method.cleanup()
 }

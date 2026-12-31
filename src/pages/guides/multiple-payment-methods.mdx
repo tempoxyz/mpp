@@ -1,21 +1,78 @@
 ---
-description: "Accept Tempo stablecoins, Stripe cards, and Lightning Bitcoin on a single API endpoint. Serve a multi-method 402 Challenge and let buyers choose."
-imageDescription: "Accept stablecoins, cards, and Lightning on one endpoint"
+description: "Accept Tempo stablecoins and Stripe cards on a single API endpoint. Serve a multi-method 402 Challenge and let buyers choose."
+imageDescription: "Accept stablecoins and cards on one endpoint"
 ---
 
 import { SigningAccountTabs } from '../../components/SigningAccountTabs'
 import { Cards, Tab, Tabs } from 'vocs'
 import { OneTimePaymentsCard, PayAsYouGoCard, PaymentMethodsCard } from '../../components/cards'
 import { PromptBlock } from '../../components/PromptBlock'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
-# Accept multiple payment methods [Stablecoins, cards, and Bitcoin on a single endpoint]
+# Accept multiple payment methods [Stablecoins and cards on a single endpoint]
+
+<BaselineStartsFrom />
+
+## Add Stripe to the baseline
+
+1. **Register Stripe next to Tempo.** Install `stripe`, then add `stripe.spt` to `methods` in `server.ts`. Set `STRIPE_SECRET_KEY` to a Stripe test-mode secret key and `STRIPE_NETWORK_ID` to your Stripe Business Network profile ID:
+
+   ```ts [server.ts]
+   import { Mppx, tempo } from 'mppx/hono' // [!code --]
+   import { Mppx, stripe, tempo } from 'mppx/hono' // [!code ++]
+   import Stripe from 'stripe' // [!code ++]
+
+   const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!) // [!code ++]
+
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({
+         // ...
+       }),
+       stripe.spt({ // [!code ++]
+         client: stripeClient, // [!code ++]
+         currency: 'usd', // [!code ++]
+         decimals: 2, // [!code ++]
+         networkId: process.env.STRIPE_NETWORK_ID!, // [!code ++]
+         paymentMethodTypes: ['card'], // [!code ++]
+       }), // [!code ++]
+     ],
+     secretKey: process.env.MPP_SECRET_KEY,
+   })
+   ```
+
+2. **Raise the price to $1.** Stripe rejects charges under $0.50, and a method that can't take the amount is silently left out of the 402. `mppx.charge` already offers every registered method, so the route changes only in its amount:
+
+   ```ts [server.ts]
+   app.get(
+     '/resource',
+     mppx.charge({ amount: '0.1' }), // 0.10 OUSD per request // [!code --]
+     mppx.charge({ amount: '1' }), // $1.00: 1 OUSD or 1 USD by card // [!code ++]
+     (c) => c.json({ data: 'paid content' }),
+   )
+   ```
+
+3. **Verify.** Restart the server with `STRIPE_SECRET_KEY` set. The 402 now advertises both methods, and the Tempo-only baseline client still pays:
+
+   ```bash [test.sh]
+   curl -si http://localhost:3000/resource | grep -i '^www-authenticate' | grep -o 'method="[a-z]*"'
+   # method="tempo"
+   # method="stripe"
+
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts
+   # 200 {"data":"paid content"}
+   ```
+
+   A card-paying client needs `stripe` from `mppx/client` with a `createToken` function. See [Client preferences](#client-preferences).
+
+The rest of this page explains how multiple payment methods work, and how to price each method differently.
 
 ## Choose a signing account
 
 <SigningAccountTabs />
 
 
-Build a payment-gated API that accepts [Tempo](/payment-methods/tempo) stablecoins, [Stripe](/payment-methods/stripe) cards, and [Lightning](/payment-methods/lightning) Bitcoin—all on the same endpoint. The server returns a `402` Challenge advertising every available method, and the client pays with whichever rail it supports.
+Build a payment-gated API that accepts [Tempo](/payment-methods/tempo) stablecoins and [Stripe](/payment-methods/stripe) cards on the same endpoint. The server returns a `402` Challenge advertising every available method, and the client pays with whichever rail it supports.
 
 :::info
 MPP's multi-method support is additive. Each payment method is independent—you can start with one and add more at any time without changing your route handlers.
@@ -28,7 +85,7 @@ Paste this into your coding agent to build the entire guide in one prompt:
 <PromptBlock>
 {`Use https://mpp.dev/guides/multiple-payment-methods.md as reference.
 Add mppx to my app with a payment-gated endpoint that accepts
-three payment methods: Tempo, Stripe, and Lightning. Charge $0.01 per request.
+two payment methods: Tempo and Stripe. Charge $1.00 per request.
 When payment is verified via any method, return a JSON response.`}
 </PromptBlock>
 
@@ -40,12 +97,15 @@ When multiple methods are registered, the `402` response includes a `WWW-Authent
 HTTP/1.1 402 Payment Required
 WWW-Authenticate: Payment method="tempo", intent="charge", ...
 WWW-Authenticate: Payment method="stripe", intent="charge", ...
-WWW-Authenticate: Payment method="lightning", intent="charge", ...
 ```
 
-The server verifies whichever Credential it receives. Intent shorthand such as `mppx.charge(options)` implicitly composes every registered method with that intent when they share compatible request units. Compose methods explicitly when one method needs different options—Lightning uses satoshis, while this guide prices Tempo and Stripe in US dollars.
+The server verifies whichever Credential it receives. Intent shorthand such as `mppx.charge(options)` implicitly composes every registered method with that intent when they share compatible request units. Compose methods explicitly when one method needs different options, such as a different amount. See [Price each method differently](#price-each-method-differently).
 
 ## Server setup
+
+:::warning[Lightning needs an SDK update]
+`@buildonspark/lightning-mpp-sdk` 0.1.4 is built for mppx 0.3. With current mppx, `Mppx.create` throws `lightning/charge has no broadcast function` at startup. Until the SDK is updated, this guide registers Tempo and Stripe. See [Lightning](/payment-methods/lightning).
+:::
 
 :::warning[Set MPP_SECRET_KEY before you start]
 You generate `MPP_SECRET_KEY`; run `openssl rand -hex 32` to create one. `Mppx.create()` reads it by default and throws if it is not set. Keep it server-side and never log it. See [Security](/advanced/security).
@@ -57,276 +117,225 @@ You generate `MPP_SECRET_KEY`; run `openssl rand -hex 32` to create one. `Mppx.c
 
 :::code-group
 ```bash [npm]
-$ npm install mppx stripe @buildonspark/lightning-mpp-sdk viem
+$ npm install mppx stripe viem hono @hono/node-server
 ```
 ```bash [pnpm]
-$ pnpm add mppx stripe @buildonspark/lightning-mpp-sdk viem
+$ pnpm add mppx stripe viem hono @hono/node-server
 ```
 ```bash [bun]
-$ bun add mppx stripe @buildonspark/lightning-mpp-sdk viem
+$ bun add mppx stripe viem hono @hono/node-server
 ```
 :::
 
 ### Configure payment methods
 
-Register all three methods in a single `Mppx.create` call. Each method has its own configuration—Tempo needs a recipient address and currency, Stripe needs API credentials, and Lightning needs a wallet mnemonic.
+Register both methods in one `Mppx.create` call. Tempo needs a recipient address and currency; Stripe needs a test-mode secret key and your Business Network profile ID.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import Stripe from 'stripe'
-import { Mppx, stripe, tempo } from 'mppx/server'
-import { spark } from '@buildonspark/lightning-mpp-sdk/server'
-
-const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!)
+import { Mppx, stripe, tempo } from 'mppx/hono'
+import { Store } from 'mppx/server'
 
 const mppx = Mppx.create({
   methods: [
     tempo.charge({
-      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
+      recipient: process.env.MPP_RECIPIENT as `0x${string}`,
+      store: Store.memory(), // use a shared store in production
       testnet: true,
     }),
     stripe.spt({
-      client: stripeClient,
+      client: new Stripe(process.env.STRIPE_SECRET_KEY!),
       currency: 'usd',
       decimals: 2,
-      networkId: 'internal',
+      networkId: process.env.STRIPE_NETWORK_ID!,
       paymentMethodTypes: ['card'],
-    }),
-    spark.charge({
-      mnemonic: process.env.MNEMONIC!,
     }),
   ],
   secretKey: process.env.MPP_SECRET_KEY!,
 })
 ```
 
-### Create a payment-gated route
+### Charge on a route
 
-Compose the methods explicitly so each offer receives an equivalent price in its native unit. Resolve the Lightning amount from a trusted BTC/USD price feed, then pass the dollar amount to Tempo and Stripe and the converted satoshi amount to Lightning.
+Tempo and Stripe both price in US dollars, so `mppx.charge` offers both methods at one amount. Charge at least $0.50: Stripe's minimum. Below it, Stripe is silently left out of the 402.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import Stripe from 'stripe'
-import { Mppx, stripe, tempo } from 'mppx/server'
-import { spark } from '@buildonspark/lightning-mpp-sdk/server'
-
-declare function quoteUsdInSats(usdAmount: string): Promise<string>
-
-const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!)
+import { Mppx, stripe, tempo } from 'mppx/hono'
+import { Store } from 'mppx/server'
 
 const mppx = Mppx.create({
   methods: [
     tempo.charge({
-      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
+      recipient: process.env.MPP_RECIPIENT as `0x${string}`,
+      store: Store.memory(), // use a shared store in production
       testnet: true,
     }),
     stripe.spt({
-      client: stripeClient,
+      client: new Stripe(process.env.STRIPE_SECRET_KEY!),
       currency: 'usd',
       decimals: 2,
-      networkId: 'internal',
+      networkId: process.env.STRIPE_NETWORK_ID!,
       paymentMethodTypes: ['card'],
-    }),
-    spark.charge({
-      mnemonic: process.env.MNEMONIC!,
     }),
   ],
   secretKey: process.env.MPP_SECRET_KEY!,
 })
+// ---cut---
+import { serve } from '@hono/node-server'
+import { Hono } from 'hono'
 
-// [!code focus:start]
-const description = 'Premium API access'
-const usdAmount = '0.01'
-const lightningSats = await quoteUsdInSats(usdAmount)
-const charge = mppx.compose(
-  [mppx.lightning.charge, { amount: lightningSats, description }],
-  [mppx.stripe.charge, { amount: usdAmount, description }],
-  [mppx.tempo.charge, { amount: usdAmount, description }],
-)
+const app = new Hono()
 
-Bun.serve({
-  async fetch(request) {
-    const result = await charge(request)
+app.get('/resource', mppx.charge({ amount: '1' }), (c) => c.json({ data: 'paid content' }))
 
-    if (result.status === 402) return result.challenge
-
-    return result.withReceipt(Response.json({ message: 'Paid content' }))
-  },
-})
-// [!code focus:end]
+serve({ fetch: app.fetch, port: 3000 })
 ```
 
 ### Test via the `mppx` CLI
 
-The `mppx` CLI uses Tempo by default. Each payment method has its own client SDK—see the individual method docs for client setup.
+The `mppx` CLI pays with Tempo. A card-paying client needs `stripe` from `mppx/client`; see [Client preferences](#client-preferences).
 
 ```bash [test.sh]
-# Validate the paid route
-$ npx mppx validate http://localhost:3000
+# The 402 advertises both methods
+$ curl -si http://localhost:3000/resource | grep -i '^www-authenticate' | grep -o 'method="[a-z]*"'
 
 # Create and fund a testnet account
 $ npx mppx account create --network testnet
 $ npx mppx account fund --network testnet
 
 # Make a paid request (pays with Tempo)
-$ npx mppx http://localhost:3000 --network testnet
+$ npx mppx http://localhost:3000/resource --network testnet
 ```
 
 ::::
 
 ## Framework examples
 
-The `Mppx.create` configuration is the same across frameworks—only the route handler syntax changes. These examples resolve the Lightning quote at startup for brevity; refresh it before it becomes stale according to your pricing policy.
-
-### Hono
-
-```ts [server.ts]
-import { Hono } from 'hono'
-import Stripe from 'stripe'
-import { Mppx, stripe, tempo } from 'mppx/hono'
-import { spark } from '@buildonspark/lightning-mpp-sdk/server'
-
-declare function quoteUsdInSats(usdAmount: string): Promise<string>
-
-const app = new Hono()
-const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!)
-
-const mppx = Mppx.create({
-  methods: [
-    tempo.charge({
-      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
-      testnet: true,
-    }),
-    stripe.spt({
-      client: stripeClient,
-      currency: 'usd',
-      decimals: 2,
-      networkId: 'internal',
-      paymentMethodTypes: ['card'],
-    }),
-    spark.charge({
-      mnemonic: process.env.MNEMONIC!,
-    }),
-  ],
-  secretKey: process.env.MPP_SECRET_KEY!,
-})
-
-const description = 'Premium API access'
-const usdAmount = '0.01'
-const lightningSats = await quoteUsdInSats(usdAmount)
-const charge = mppx.compose(
-  [mppx.lightning.charge, { amount: lightningSats, description }],
-  [mppx.stripe.charge, { amount: usdAmount, description }],
-  [mppx.tempo.charge, { amount: usdAmount, description }],
-)
-
-app.get(
-  '/api/resource',
-  charge,
-  async (c) => c.json({ message: 'Paid content' }),
-)
-```
+The `Mppx.create` configuration is the same in every framework; import `Mppx` from the framework's entry point and only the route changes.
 
 ### Express
 
-```ts [server.ts]
-import express from 'express'
+```ts twoslash [server.ts]
 import Stripe from 'stripe'
 import { Mppx, stripe, tempo } from 'mppx/express'
-import { spark } from '@buildonspark/lightning-mpp-sdk/server'
-
-declare function quoteUsdInSats(usdAmount: string): Promise<string>
-
-const app = express()
-const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!)
+import { Store } from 'mppx/server'
 
 const mppx = Mppx.create({
   methods: [
     tempo.charge({
-      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
+      recipient: process.env.MPP_RECIPIENT as `0x${string}`,
+      store: Store.memory(), // use a shared store in production
       testnet: true,
     }),
     stripe.spt({
-      client: stripeClient,
+      client: new Stripe(process.env.STRIPE_SECRET_KEY!),
       currency: 'usd',
       decimals: 2,
-      networkId: 'internal',
+      networkId: process.env.STRIPE_NETWORK_ID!,
       paymentMethodTypes: ['card'],
-    }),
-    spark.charge({
-      mnemonic: process.env.MNEMONIC!,
     }),
   ],
   secretKey: process.env.MPP_SECRET_KEY!,
 })
+// ---cut---
+import express from 'express'
 
-const description = 'Premium API access'
-const usdAmount = '0.01'
-const lightningSats = await quoteUsdInSats(usdAmount)
-const charge = mppx.compose(
-  [mppx.lightning.charge, { amount: lightningSats, description }],
-  [mppx.stripe.charge, { amount: usdAmount, description }],
-  [mppx.tempo.charge, { amount: usdAmount, description }],
-)
+const app = express()
 
-app.get(
-  '/api/resource',
-  charge,
-  async (req, res) => res.json({ message: 'Paid content' }),
-)
+app.get('/resource', mppx.charge({ amount: '1' }), (req, res) => {
+  res.json({ data: 'paid content' })
+})
+
+app.listen(3000)
 ```
 
 ### Next.js
 
-```ts [app/api/resource/route.ts]
+```ts twoslash [app/api/resource/route.ts]
 import Stripe from 'stripe'
 import { Mppx, stripe, tempo } from 'mppx/nextjs'
-import { spark } from '@buildonspark/lightning-mpp-sdk/server'
-
-declare function quoteUsdInSats(usdAmount: string): Promise<string>
-
-const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!)
+import { Store } from 'mppx/server'
 
 const mppx = Mppx.create({
   methods: [
     tempo.charge({
-      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
-      recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
+      recipient: process.env.MPP_RECIPIENT as `0x${string}`,
+      store: Store.memory(), // use a shared store in production
       testnet: true,
     }),
     stripe.spt({
-      client: stripeClient,
+      client: new Stripe(process.env.STRIPE_SECRET_KEY!),
       currency: 'usd',
       decimals: 2,
-      networkId: 'internal',
+      networkId: process.env.STRIPE_NETWORK_ID!,
       paymentMethodTypes: ['card'],
-    }),
-    spark.charge({
-      mnemonic: process.env.MNEMONIC!,
     }),
   ],
   secretKey: process.env.MPP_SECRET_KEY!,
 })
-
-const description = 'Premium API access'
-const usdAmount = '0.01'
-const lightningSats = await quoteUsdInSats(usdAmount)
-const charge = mppx.compose(
-  [mppx.lightning.charge, { amount: lightningSats, description }],
-  [mppx.stripe.charge, { amount: usdAmount, description }],
-  [mppx.tempo.charge, { amount: usdAmount, description }],
-)
-
-export const GET = charge(
-  async () => Response.json({ message: 'Paid content' }),
-)
+// ---cut---
+export const GET = mppx.charge({ amount: '1' })(() => Response.json({ data: 'paid content' }))
 ```
+
+## Price each method differently
+
+`mppx.charge` gives every method the same options. To set a different amount or description per method, create `Mppx` from `mppx/server` and combine the methods with `compose`. The composed handler takes a `Request`, so call it inside the route:
+
+```ts twoslash [server.ts]
+import Stripe from 'stripe'
+import { Mppx, stripe, tempo } from 'mppx/server'
+import { Store } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [
+    tempo.charge({
+      currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
+      recipient: process.env.MPP_RECIPIENT as `0x${string}`,
+      store: Store.memory(), // use a shared store in production
+      testnet: true,
+    }),
+    stripe.spt({
+      client: new Stripe(process.env.STRIPE_SECRET_KEY!),
+      currency: 'usd',
+      decimals: 2,
+      networkId: process.env.STRIPE_NETWORK_ID!,
+      paymentMethodTypes: ['card'],
+    }),
+  ],
+  secretKey: process.env.MPP_SECRET_KEY!,
+})
+// ---cut---
+import { Hono } from 'hono'
+
+// $1.00 in stablecoins, $1.05 by card to cover card fees
+const charge = mppx.compose(
+  [mppx.tempo.charge, { amount: '1' }],
+  [mppx.stripe.charge, { amount: '1.05' }],
+)
+
+const app = new Hono()
+
+app.get('/resource', async (c) => {
+  const result = await charge(c.req.raw)
+  if (result.status === 402) return result.challenge
+  return result.withReceipt(Response.json({ data: 'paid content' }))
+})
+```
+
+`compose` exists only on `Mppx` from `mppx/server`. The framework entry points (`mppx/hono`, `mppx/express`, `mppx/nextjs`) leave it out.
 
 ## Method-specific configuration
 
-Each payment method has its own parameters. Refer to the individual method docs for the full configuration reference:
+Each payment method has its own parameters. See the method docs for the full configuration reference:
+
+- [Tempo](/payment-methods/tempo)
+- [Stripe](/payment-methods/stripe)
+- [Lightning](/payment-methods/lightning)
 
 ## Client preferences
 

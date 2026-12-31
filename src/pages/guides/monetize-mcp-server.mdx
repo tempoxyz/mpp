@@ -8,8 +8,94 @@ import { OneTimePaymentsCard, WalletCliCard } from '../../components/cards'
 import { PromptBlock } from '../../components/PromptBlock'
 import { MermaidDiagram } from '../../components/MermaidDiagram'
 import { SpecCard } from '../../components/SpecCard'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Monetize your MCP server [Charge for tool calls with MPP]
+
+<BaselineStartsFrom />
+
+## Add a paid MCP tool to the baseline
+
+The baseline's `server.ts` stays as it is. The MCP server is a second process that reuses the same `mppx` setup with the MCP transport.
+
+1. **Install the MCP SDK.**
+
+   ```bash [test.sh]
+   npm install @modelcontextprotocol/sdk zod
+   ```
+
+2. **Add `mcp-server.ts`.** Same Tempo `charge` config as the baseline, plus `Transport.mcpSdk()`. The `search` tool charges 0.1 OUSD per call:
+
+   ```ts twoslash [mcp-server.ts]
+   import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+   import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+   import { Mppx, Store, tempo, Transport } from 'mppx/server'
+   import { z } from 'zod'
+
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({
+         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
+         recipient: process.env.MPP_RECIPIENT as `0x${string}`,
+         store: Store.memory(),
+         testnet: true,
+       }),
+     ],
+     secretKey: process.env.MPP_SECRET_KEY,
+     transport: Transport.mcpSdk(),
+   })
+
+   const server = new McpServer({ name: 'baseline-mcp', version: '1.0.0' })
+
+   server.registerTool(
+     'search',
+     { description: 'Search the web', inputSchema: { query: z.string() } },
+     async ({ query }, extra) => {
+       const result = await mppx.charge({ amount: '0.1' })(extra)
+       if (result.status === 402) throw result.challenge
+       return result.withReceipt({
+         content: [{ type: 'text', text: `Results for: ${query}` }],
+       })
+     },
+   )
+
+   await server.connect(new StdioServerTransport())
+   ```
+
+3. **Add `mcp-client.ts`.** Like the baseline `client.ts`, but `McpClient.wrap` pays Challenges on `callTool`. It starts `mcp-server.ts` over stdio and passes it the environment:
+
+   ```ts twoslash [mcp-client.ts]
+   import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+   import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+   import { tempo } from 'mppx/client'
+   import { McpClient } from 'mppx/mcp/client'
+   import { privateKeyToAccount } from 'viem/accounts'
+
+   const account = privateKeyToAccount(process.env.MPP_PRIVATE_KEY as `0x${string}`)
+
+   const client = new Client({ name: 'baseline-client', version: '1.0.0' })
+   await client.connect(
+     new StdioClientTransport({
+       command: 'npx',
+       args: ['tsx', 'mcp-server.ts'],
+       env: { ...process.env } as Record<string, string>,
+     }),
+   )
+
+   const mcp = McpClient.wrap(client, { methods: [tempo.charge({ account })] })
+   const result = await mcp.callTool({ name: 'search', arguments: { query: 'hello' } })
+   console.log(JSON.stringify(result.content), result.receipt?.status)
+   await client.close()
+   ```
+
+4. **Verify.** Use the same funded `MPP_PRIVATE_KEY`, `MPP_RECIPIENT` and `MPP_SECRET_KEY` as the baseline. The client starts the server itself:
+
+   ```bash [test.sh]
+   MPP_PRIVATE_KEY=0x… MPP_RECIPIENT=0x… MPP_SECRET_KEY=… npx tsx mcp-client.ts
+   # [{"type":"text","text":"Results for: hello"}] success
+   ```
+
+The rest of this page explains how MCP payments work.
 
 Add per-call payments to any [MCP](https://modelcontextprotocol.io) server. When an agent calls a paid tool, the server issues a Challenge, the agent pays, and the tool executes—all within the MCP protocol. No API keys or billing portals required.
 
@@ -55,19 +141,23 @@ for the MCP server and Transport.mcpSdk() for the payment transport.`}
 
 ## Manual mode
 
+:::warning[Set MPP_SECRET_KEY before you start]
+You generate `MPP_SECRET_KEY`; run `openssl rand -hex 32` to create one. `Mppx.create()` reads it by default and throws if it is not set. Keep it server-side and never log it. See [Security](/advanced/security).
+:::
+
 ::::steps
 
 ### Install dependencies
 
 :::code-group
 ```bash [npm]
-$ npm install mppx @modelcontextprotocol/sdk viem
+$ npm install mppx @modelcontextprotocol/sdk viem zod
 ```
 ```bash [pnpm]
-$ pnpm add mppx @modelcontextprotocol/sdk viem
+$ pnpm add mppx @modelcontextprotocol/sdk viem zod
 ```
 ```bash [bun]
-$ bun add mppx @modelcontextprotocol/sdk viem
+$ bun add mppx @modelcontextprotocol/sdk viem zod
 ```
 :::
 
@@ -75,16 +165,17 @@ $ bun add mppx @modelcontextprotocol/sdk viem
 
 Set up a standard MCP server with a tool. This tool is **currently free**.
 
-```ts [server.ts]
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp'
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio'
+```ts twoslash [server.ts]
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { z } from 'zod'
 
 const server = new McpServer({ name: 'my-service', version: '1.0.0' })
 
 // [!code focus:start]
 server.registerTool(
   'search',
-  { description: 'Search the web' },
+  { description: 'Search the web', inputSchema: { query: z.string() } },
   async ({ query }) => ({
     content: [{ type: 'text', text: `Results for: ${query}` }],
   }),
@@ -99,17 +190,19 @@ await server.connect(transport)
 
 Create an `Mppx` instance with `Transport.mcpSdk()`. This tells `mppx` to encode Challenges and Receipts as JSON-RPC messages instead of HTTP headers.
 
-```ts [server.ts]
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp'
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio'
-import { Mppx, tempo, Transport } from 'mppx/server' // [!code ++]
+```ts twoslash [server.ts]
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { Mppx, Store, tempo, Transport } from 'mppx/server' // [!code ++]
+import { z } from 'zod'
 
 // [!code focus:start]
 const mppx = Mppx.create({
   methods: [tempo.charge({
-    testnet: true,
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    store: Store.memory(), // local development; use a shared store in production
+    testnet: true,
   })],
   transport: Transport.mcpSdk(), // [!code hl]
 })
@@ -119,7 +212,7 @@ const server = new McpServer({ name: 'my-service', version: '1.0.0' })
 
 server.registerTool(
   'search',
-  { description: 'Search the web' },
+  { description: 'Search the web', inputSchema: { query: z.string() } },
   async ({ query }) => ({
     content: [{ type: 'text', text: `Results for: ${query}` }],
   }),
@@ -133,16 +226,18 @@ await server.connect(transport)
 
 Call `mppx.charge` inside the tool handler. If the agent hasn't paid, throw the Challenge. Otherwise, attach a Receipt to the result.
 
-```ts [server.ts]
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp'
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio'
-import { Mppx, tempo, Transport } from 'mppx/server'
+```ts twoslash [server.ts]
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { Mppx, Store, tempo, Transport } from 'mppx/server'
+import { z } from 'zod'
 
 const mppx = Mppx.create({
   methods: [tempo.charge({
-    testnet: true,
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    store: Store.memory(), // local development; use a shared store in production
+    testnet: true,
   })],
   transport: Transport.mcpSdk(),
 })
@@ -152,7 +247,7 @@ const server = new McpServer({ name: 'my-service', version: '1.0.0' })
 // [!code focus:start]
 server.registerTool(
   'search',
-  { description: 'Search the web' },
+  { description: 'Search the web', inputSchema: { query: z.string() } },
   async ({ query }, extra) => {
     const result = await mppx.charge({ // [!code ++]
       amount: '0.01', // [!code ++]
@@ -178,15 +273,39 @@ Three lines turn a free tool into a paid one:
 - **`throw result.challenge`** sends a `-32042` error with the payment requirements
 - **`result.withReceipt()`** attaches a Receipt to the tool result
 
-### Test with the `mppx` CLI
+### Test with a paying client
+
+Reuse `mcp-client.ts` from [the baseline steps](#add-a-paid-mcp-tool-to-the-baseline), and change its `args` to start this server:
+
+```ts twoslash [mcp-client.ts]
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { tempo } from 'mppx/client'
+import { McpClient } from 'mppx/mcp/client'
+import { privateKeyToAccount } from 'viem/accounts'
+
+const account = privateKeyToAccount(process.env.MPP_PRIVATE_KEY as `0x${string}`)
+
+const client = new Client({ name: 'baseline-client', version: '1.0.0' })
+await client.connect(
+  new StdioClientTransport({
+    command: 'npx',
+    args: ['tsx', 'server.ts'], // [!code hl]
+    env: { ...process.env } as Record<string, string>,
+  }),
+)
+
+const mcp = McpClient.wrap(client, { methods: [tempo.charge({ account })] })
+const result = await mcp.callTool({ name: 'search', arguments: { query: 'hello' } })
+console.log(JSON.stringify(result.content), result.receipt?.status)
+await client.close()
+```
+
+Run it with a funded testnet key. The client gets the Challenge, pays 0.01 OUSD and prints the result with its Receipt status:
 
 ```bash [test.sh]
-# Create and fund a testnet account
-$ npx mppx account create --network testnet
-$ npx mppx account fund --network testnet
-
-# Start the server and call the tool
-$ echo '{"method":"tools/call","params":{"name":"search","arguments":{"query":"hello"}}}' | node server.ts
+$ MPP_PRIVATE_KEY=0x… MPP_SECRET_KEY=… npx tsx mcp-client.ts
+# [{"type":"text","text":"Results for: hello"}] success
 ```
 
 ::::
@@ -195,7 +314,24 @@ $ echo '{"method":"tools/call","params":{"name":"search","arguments":{"query":"h
 
 Use instance `compose()` when one MCP tool accepts multiple methods, currencies, or prices. The server returns every offer in one payment-required Challenge list. The client's Credential selects one offer, and `mppx` dispatches it to exactly one matching handler.
 
-```ts
+```ts twoslash
+import { Mppx, Store, tempo, Transport } from 'mppx/server'
+
+const mppx = Mppx.create({
+  methods: [tempo.charge({
+    currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
+    recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    store: Store.memory(), // local development; use a shared store in production
+    testnet: true,
+  })],
+  transport: Transport.mcpSdk(),
+})
+
+const OUSD = '0x20c0000000000000000000006a37DA5C996874BE'
+const USDCe = '0x20C0000000000000000000009e8d7eB59B783726'
+
+async function handler(extra: Parameters<ReturnType<typeof mppx.charge>>[0]) {
+// ---cut---
 // [!code hl:start]
 const result = await mppx.compose(
   [mppx.tempo.charge, { amount: '0.01', currency: OUSD }],
@@ -207,6 +343,8 @@ if (result.status === 402) throw result.challenge
 return result.withReceipt({
   content: [{ text: 'Paid result', type: 'text' }],
 })
+// ---cut-after---
+}
 ```
 
 Pass configured handler references such as `mppx.tempo.charge` instead of string keys when they're available. Every composed method must use the configured MCP transport. HTTP-only `canOffer` and `selectOffers` policies don't run for MCP composition.
@@ -215,16 +353,18 @@ Pass configured handler references such as `mppx.tempo.charge` instead of string
 
 Set different prices per tool. Free tools don't need `mppx.charge` at all.
 
-```ts [server.ts]
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp'
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio'
-import { Mppx, tempo, Transport } from 'mppx/server'
+```ts twoslash [server.ts]
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { Mppx, Store, tempo, Transport } from 'mppx/server'
+import { z } from 'zod'
 
 const mppx = Mppx.create({
   methods: [tempo.charge({
-    testnet: true,
     currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD on Tempo
     recipient: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    store: Store.memory(), // local development; use a shared store in production
+    testnet: true,
   })],
   transport: Transport.mcpSdk(),
 })
@@ -244,7 +384,7 @@ server.registerTool(
 // $0.01 per call
 server.registerTool(
   'search',
-  { description: 'Search the web' },
+  { description: 'Search the web', inputSchema: { query: z.string() } },
   async ({ query }, extra) => {
     const result = await mppx.charge({ amount: '0.01' })(extra)
     if (result.status === 402) throw result.challenge
@@ -257,7 +397,7 @@ server.registerTool(
 // $0.10 per call
 server.registerTool(
   'generate-image',
-  { description: 'Generate an image from a prompt' },
+  { description: 'Generate an image from a prompt', inputSchema: { prompt: z.string() } },
   async ({ prompt }, extra) => {
     const result = await mppx.charge({ amount: '0.10' })(extra)
     if (result.status === 402) throw result.challenge

@@ -1,0 +1,54 @@
+**1. Setup.** Create a project and install dependencies:
+
+```bash [test.sh]
+mkdir mpp-baseline && cd mpp-baseline
+npm init -y && npm pkg set type=module
+npm install mppx hono @hono/node-server viem tsx
+```
+
+Create `.env`. `MPP_SECRET_KEY` signs Challenges, and `MPP_RECIPIENT` is the address that receives payments:
+
+```ini [.env]
+MPP_SECRET_KEY=   # output of: openssl rand -hex 32
+MPP_RECIPIENT=0x… # your Tempo address
+```
+
+**2. Code.** `GET /free` is free. `GET /resource` costs 0.10 OUSD on Tempo testnet:
+
+:::code-group
+
+```ts [server.ts]
+// [!include ~/snippets/baseline/server.ts]
+```
+
+```ts [client.ts]
+// [!include ~/snippets/baseline/client.ts]
+```
+
+:::
+
+**3. Run.**
+
+```bash [test.sh]
+npx tsx --env-file=.env server.ts
+# Listening on http://localhost:3000
+```
+
+**4. Verify.** In a second terminal, check that the route asks for payment, then pay it with a new faucet-funded testnet wallet:
+
+```bash [test.sh]
+curl -i http://localhost:3000/resource
+# HTTP/1.1 402 Payment Required
+# WWW-Authenticate: Payment id="…", method="tempo", intent="charge", …
+
+npx mppx inspect --pay-testnet http://localhost:3000/resource
+# "price": "0.1 OUSD"
+# "outcome": "testnet payment accepted"
+```
+
+To pay from your own key, [fund a testnet wallet](/quickstart/client#fund-a-testnet-wallet) and run the client:
+
+```bash [test.sh]
+MPP_PRIVATE_KEY=0x… npx tsx client.ts
+# 200 {"data":"paid content"}
+```
