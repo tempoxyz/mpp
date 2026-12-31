@@ -11563,6 +11563,110 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  {
+    id: "sipiteno-compliance",
+    name: "Sipiteno Agent Compliance Checks",
+    owners: [{ id: 275484609, login: "Sipi-bot" }],
+    url: "https://sipiteno.com",
+    serviceUrl: "https://sipiteno.com",
+    description:
+      "Counterparty and compliance checks for AI agents before they pay, onboard or trust a person, company, domain or API. Ten read-only checks with fixed per-request prices.",
+    categories: ["data"],
+    integration: "third-party",
+    tags: ["compliance", "sanctions", "vat", "kyb", "trust"],
+    status: "active",
+    docs: {
+      homepage: "https://sipiteno.com/compliance-pack",
+      llmsTxt: "https://sipiteno.com/llms.txt",
+      apiReference: "https://sipiteno.com/openapi.json",
+    },
+    provider: { name: "Sipiteno", url: "https://sipiteno.com" },
+    realm: "sipiteno.com",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: { path: "/api/x402/sanctions-screen?name=Viktor+Bout" },
+        route: "GET /api/x402/sanctions-screen",
+        desc: "Screen a person, company, vessel or aircraft name against the US Treasury OFAC SDN and Consolidated lists.",
+        amount: "100000",
+        unitType: "request",
+      },
+      {
+        healthCheck: { path: "/api/x402/vat-check?vat=IE6388047V" },
+        route: "GET /api/x402/vat-check",
+        desc: "Validate an EU VAT number and check whether it is active through the European Commission VIES service.",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        healthCheck: { path: "/api/x402/vendor-legal-audit?domain=stripe.com" },
+        route: "GET /api/x402/vendor-legal-audit",
+        desc: "Audit a vendor's public Terms, Privacy Policy and DPA for legal and data risks, with quoted evidence.",
+        amount: "500000",
+        unitType: "request",
+      },
+      {
+        healthCheck: { path: "/api/x402/domain-trust?domain=example.com" },
+        route: "GET /api/x402/domain-trust",
+        desc: "Check a domain before an agent emails it, pays it or trusts its content.",
+        amount: "50000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/api/x402/lookalike-domain-scan?domain=example.com",
+        },
+        route: "GET /api/x402/lookalike-domain-scan",
+        desc: "Find registered lookalike and typosquat domains using DNS and RDAP.",
+        amount: "250000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/api/x402/uk-officers-psc?company_number=00006400",
+        },
+        route: "GET /api/x402/uk-officers-psc",
+        desc: "Get a UK company's profile, directors, secretaries and persons with significant control from Companies House.",
+        amount: "150000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/api/x402/fatca-giin-check?giin=09XCEX.00000.LE.826",
+        },
+        route: "GET /api/x402/fatca-giin-check",
+        desc: "Validate a FATCA GIIN and look it up on the IRS monthly list of foreign financial institutions.",
+        amount: "100000",
+        unitType: "request",
+      },
+      {
+        healthCheck: { path: "/api/x402/store-policy?domain=mudwtr.com" },
+        route: "GET /api/x402/store-policy",
+        desc: "Read a Shopify store's return, exchange and shipping policies, with quoted sources.",
+        amount: "100000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/api/x402/token-safety?address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        },
+        route: "GET /api/x402/token-safety",
+        desc: "Check a Base ERC-20 token's contract permissions, verification and liquidity before trading.",
+        amount: "100000",
+        unitType: "request",
+      },
+      {
+        healthCheck: {
+          path: "/api/x402/trust-check?url=https%3A%2F%2Fsipiteno.com%2Fapi%2Fx402%2Femail-check",
+        },
+        route: "GET /api/x402/trust-check",
+        desc: "Check public trust signals for an x402 endpoint without paying it.",
+        amount: "5000",
+        unitType: "request",
+      },
+    ],
+  },
 ];
 
 export {
