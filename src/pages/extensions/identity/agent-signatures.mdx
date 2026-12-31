@@ -181,7 +181,7 @@ export async function handler(request: Request) {
 
 Web Bot Auth and TAP verifiers use the core `Store.AtomicStore` to retain consumed nonces and block replay. `Store.memory()` is limited to one long-lived server process. In a multi-instance deployment, provide a shared atomic store so every instance claims nonces through their expiration time.
 
-```ts [nonce-store.ts]
+```ts twoslash [nonce-store.ts]
 import type { Store } from 'mppx'
 
 declare const nonceDatabase: {

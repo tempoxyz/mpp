@@ -59,7 +59,9 @@ The client's attestation prover meets the group with the first alternative that 
 
 ## Return type
 
-```ts
+```ts twoslash
+import type * as Identity from 'mppx/identity'
+// ---cut---
 type ReturnType = Identity.Verifier<{
   index: number // index of the first valid member
   value: unknown // that member's value
@@ -72,4 +74,4 @@ type ReturnType = Identity.Verifier<{
 
 - **Type:** `readonly [Identity.Verifier, Identity.Verifier, ...Identity.Verifier[]]`
 
-Two or more request verifiers, passed as arguments. A verifier with the removed `stage: 'payment'` throws a `TypeError`.
+Two or more request verifiers, passed as arguments.

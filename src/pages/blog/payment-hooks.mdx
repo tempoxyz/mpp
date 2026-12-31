@@ -39,7 +39,7 @@ const log = (event: string, data: Record<string, unknown>) => {
   console.log(event, data)
 }
 
-payment.onChallengeCreated(({ challenge, request }) => { // [!code hl]
+payment.on('challenge.created', ({ challenge, request }) => { // [!code hl]
   log('payment.challenge.created', {
     amount: request.amount,
     challengeId: challenge.id,
@@ -53,7 +53,7 @@ payment.on('payment.success', ({ receipt, request }) => { // [!code hl]
   })
 })
 
-payment.onPaymentFailed(({ challenge, error, request }) => { // [!code hl]
+payment.on('payment.failed', ({ challenge, error, request }) => { // [!code hl]
   log('payment.failed', {
     amount: request.amount,
     challengeId: challenge.id,

@@ -155,7 +155,7 @@ describe("parseLink", () => {
         area: "client",
         namespace: "McpClient",
         member: "wrap",
-        entrypoint: "mcp-sdk/client",
+        entrypoint: "mcp/client",
       });
     });
 

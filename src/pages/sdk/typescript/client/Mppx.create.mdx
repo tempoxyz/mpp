@@ -188,6 +188,35 @@ const res = await mppx.fetch('https://mpp.dev/api/ping/paid')
 </Tab>
 </Tabs>
 
+### Inspect and submit a prepared request
+
+Use `prepareRequest` to follow safe redirects before payment and inspect the selected Challenge. `payment.pay()` submits to the prepared destination without following redirects.
+
+```ts twoslash [client.ts]
+import { Mppx, tempo } from 'mppx/client'
+import type { Account } from 'viem'
+
+declare const account: Account
+
+const mppx = Mppx.create({
+  methods: [tempo.charge({ account })],
+  polyfill: false,
+})
+
+// [!code hl:start]
+const { payment } = await mppx.prepareRequest('https://api.example.com/report', undefined, {
+  requirePayment: true,
+})
+console.log(payment.challenge.request.amount)
+// @log: 10000
+const response = await payment.pay()
+// [!code hl:end]
+```
+
+For an uncertain charge, `payment.pay()` emits `payment.failed` with a [`PaymentOutcomeUnknownError`](/sdk/typescript/core/Errors#paymentoutcomeunknownerror) while still returning the response or throwing the transport error. Use the transaction hash, when available, to reconcile before paying again.
+
+Uncertain outcomes include a transport error, `5xx`, a paid `HEAD` returning `402`, and a `402` with a Receipt or `payment-outcome-unknown`. After a push payment, any `402` or identity proof failure also triggers the event. With observers registered, HTTP error bodies are read up to 64 KiB or 2 seconds; a truncated response carries `Mppx-Body-Truncated: true`. MCP-over-HTTP responses return immediately while observers look for the matching response, up to 1 MiB while the stream is open.
+
 ### Manual Credential handling
 
 For full control over the payment flow:
@@ -397,6 +426,10 @@ const raw = await mppx.rawFetch('https://api.example.com/ws-auth') // [!code foc
 
 If a submitted Credential receives `payment-expired`, automatic payment handling doesn't pay a fresh Challenge. It resends the original Credential only if the server offers the same Challenge again; otherwise it returns the response. When no configured method matches, the error lists any available [offer rejection reasons](/sdk/typescript/core/Method.toClient#rejectionreason-optional).
 
+If a Tempo charge returns [`payment-outcome-unknown`](/sdk/typescript/core/Errors#paymentoutcomeunknownerror), the fetch client can retry a pull payment with the same Credential without asking you to approve another payment. For a push payment, it emits `payment.failed` and throws with the transaction hash to reconcile.
+
+If an offer includes a `digest`, fetch checks it against the body it would send before invoking payment hooks or creating a Credential. It can select a later matching offer. A digest-bound request stays unpaid if the SDK can't read its body, such as a single-use stream or a binary body over 1 MiB. If you re-encode the body (for example, to compress it), do that before calling the payment-aware fetch, not in its underlying `fetch` option. The paid retry goes to the URL selected for the Credential, even if you mutate the original `URL` object.
+
 ## Payment hooks
 
 Payment hooks are for logging, monitoring, tracing, and request-local context. Each registration returns an unsubscribe function.
@@ -409,7 +442,7 @@ Payment hooks are for logging, monitoring, tracing, and request-local context. E
 | `payment.failed` | Challenge parsing, Credential creation, retry handling, or a paid retry with an unknown outcome fails |
 | `*` | Any client payment event fires |
 
-Subscribe with `mppx.on(event, handler)`. Handlers are observers: thrown errors are ignored and don't change payment handling. To decide how to pay, use the [`onChallenge`](#onchallenge-optional) option. Returning a Credential from a `challenge.received` handler and the `onChallengeReceived`, `onCredentialCreated`, `onPaymentFailed`, and `onPaymentResponse` shortcuts are deprecated and scheduled for removal in a later release. Until then, a `challenge.received` handler that returns a Credential runs first and skips `onChallenge`, including a `false` decline.
+Subscribe with `mppx.on(event, handler)`. Handlers are observers: thrown errors are ignored and don't change payment handling. To decide how to pay, use the [`onChallenge`](#onchallenge-optional) option. The handler’s return value is ignored. If the handler calls the event’s `createCredential()`, the SDK sends that Credential without calling `onChallenge`. To let `onChallenge` decide, observe the event without creating a Credential.
 
 `payment.response` includes `receipt` when the response carries an MPP Receipt or successful x402 settlement header. For a charge, it also includes the atomic `amount` as a decimal string and the normalized `requirement` (network, asset, amount, recipient, and splits) that the Credential paid. Read the response directly when you need its body.
 

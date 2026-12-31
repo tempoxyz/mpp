@@ -82,7 +82,7 @@ A server-configured method that can be passed to `Mppx.create`.
 
 Implement `validate` and `broadcast` for new server methods. `mppx` runs `validate` before the terminal `broadcast` hook. `validate` is a non-mutating pre-check; `broadcast` must revalidate its state before it reserves, signs, broadcasts, or otherwise accepts payment.
 
-Use this split when a method calls a relay or needs to apply policy between a Credential check and payment acceptance. `verify` is the deprecated combined hook for older methods and cannot be combined with `broadcast`. It's scheduled for removal in a later release; move existing methods to `validate` and `broadcast`.
+Use this split when a method calls a relay or needs to apply policy between a Credential check and payment acceptance. `broadcast` is required. Implement `validate` when the method needs a non-mutating check before settlement.
 
 The `preflight`, `respond`, and `stableBinding` hooks are internal to built-in methods. Don't use them in custom methods.
 
@@ -118,26 +118,6 @@ Returns whether this method's configured offer is available when an HTTP handler
 
 Default request parameters merged into every Challenge issued for this method.
 
-#### onPaymentSuccess (optional, deprecated)
-
-:::warning
-Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
-:::
-
-- **Type:** `Method.OnPaymentSuccessFn<method>`
-
-Runs after this method completes successfully. The hook receives the optional associated `challenge`; the canonical, deeply immutable `request`; its `receipt`; the HTTP `input` when available; and an optional `requestInput` containing server-side method input before request-schema output transforms. Standalone Credential verification omits `requestInput` when no route options are supplied. `Mppx.create` scopes the hook to the method's name and intent, awaits it inline, and ignores thrown errors.
-
-#### rebuildChallengeOnFailure (optional, deprecated)
-
-:::warning
-Deprecated and scheduled for removal in a later release. No built-in method uses it.
-:::
-
-- **Type:** `boolean`
-
-Rebuilds a retry Challenge by calling `request` without a Credential after payment fails. If rebuilding fails or exceeds two seconds, `mppx` returns the original Challenge.
-
 #### request (optional)
 
 - **Type:** `(options: { credential?: Credential; request: request }) => request`
@@ -155,13 +135,3 @@ Override the transport for this method.
 - **Type:** `(parameters: { credential: Credential; operation?: 'broadcast' | 'validate'; request: request }) => Promise<Method.Validation>`
 
 Validates a Credential without settling, reserving, broadcasting, or otherwise consuming payment state. `operation` is `'validate'` for standalone validation and `'broadcast'` when validation immediately precedes the terminal broadcast hook.
-
-#### verify (deprecated)
-
-- **Type:** `(parameters: { credential: Credential; request: request }) => Promise<Receipt>`
-
-:::warning
-Deprecated. `verify` is scheduled for removal in a later release. Use `validate` and `broadcast` instead.
-:::
-
-Legacy combined validation and settlement function.

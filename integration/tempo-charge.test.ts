@@ -58,7 +58,7 @@ describe("Tempo charge integration", () => {
       methods: [
         serverTempo.charge({
           chainId: chain.id,
-          currency: pathUsd,
+          currencies: [pathUsd],
           getClient: () => publicClient,
           recipient: recipient.address,
         }),

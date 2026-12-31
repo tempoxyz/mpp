@@ -7,8 +7,45 @@ import { Cards, Tabs, Tab } from 'vocs'
 import { OneTimePaymentsCard, PayAsYouGoCard, ServerQuickstartCard } from '../../components/cards'
 import { PaymentLinkDemo } from '../../components/PaymentLinkDemo'
 import { PromptBlock } from '../../components/PromptBlock'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Create a payment link [Share a link. Get paid.]
+
+<BaselineStartsFrom />
+
+## Add a payment link to the baseline
+
+1. **Turn on the payment page.** In `server.ts`, set `html: true` on `tempo.charge`. Browsers that open `/resource` now get a payment page instead of a bare `402`:
+
+   ```ts [server.ts]
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({
+         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
+         html: true, // [!code ++]
+         recipient: process.env.MPP_RECIPIENT as `0x${string}`,
+         store: Store.memory(),
+         testnet: true,
+       }),
+     ],
+     secretKey: process.env.MPP_SECRET_KEY,
+   })
+   ```
+
+2. **Verify.** Restart the server. Browsers send `Accept: text/html` and get the page; `client.ts` still pays through the standard `402` flow. Share `http://localhost:3000/resource` as the link:
+
+   ```bash [test.sh]
+   curl -s -H 'Accept: text/html' -o /dev/null -w '%{http_code} %{content_type}\n' localhost:3000/resource
+   # 402 text/html; charset=utf-8
+
+   curl -s -o /dev/null -w '%{http_code} %{content_type}\n' localhost:3000/resource
+   # 402 application/problem+json
+
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts
+   # 200 {"data":"paid content"}
+   ```
+
+The rest of this page explains how payment links work.
 
 Create a full payment page for any API endpoint—no frontend required. Share the link anywhere and buyers pay directly from the page.
 
@@ -70,7 +107,7 @@ $ bun add mppx viem
 
 ### Set up `Mppx` instance with `html: true`
 
-```ts [app/api/photo/route.ts]
+```ts twoslash [app/api/photo/route.ts]
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
@@ -88,7 +125,7 @@ export const mppx = Mppx.create({
 
 Create the photo route with `mppx.charge`. Browsers see a payment page; programmatic clients get the standard `402` flow.
 
-```ts [app/api/photo/route.ts]
+```ts twoslash [app/api/photo/route.ts]
 import { Mppx, tempo } from 'mppx/nextjs'
 
 export const mppx = Mppx.create({
@@ -142,7 +179,7 @@ $ bun add mppx hono viem
 
 ### Set up `Mppx` instance with `html: true`
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -161,7 +198,7 @@ const mppx = Mppx.create({
 
 ### Create the `/api/photo` route
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -218,7 +255,7 @@ $ bun add mppx express viem
 
 ### Set up `Mppx` instance with `html: true`
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
@@ -237,7 +274,7 @@ const mppx = Mppx.create({
 
 ### Create the `/api/photo` route
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import express from 'express'
 import { Mppx, tempo } from 'mppx/express'
 
@@ -299,7 +336,7 @@ $ bun add mppx viem
 
 ### Set up `Mppx` instance with `html: true`
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({
@@ -317,7 +354,9 @@ const mppx = Mppx.create({
 
 The server detects the `Accept` header and returns a payment page for browsers. Programmatic clients get the standard `402` flow.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+declare const Bun: { serve(options: { fetch(request: Request): Response | Promise<Response> }): unknown }
+// ---cut---
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({

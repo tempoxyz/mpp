@@ -61,7 +61,12 @@ const result = await tempo.renewSubscription({
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Subscription } from 'mppx/tempo'
+
+type SubscriptionReceipt = Subscription.SubscriptionReceipt
+type SubscriptionRecord = Subscription.SubscriptionRecord
+// ---cut---
 type ReturnType = Promise<
   | {
       receipt: SubscriptionReceipt

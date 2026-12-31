@@ -2815,7 +2815,7 @@ export const services: ServiceDef[] = [
   {
     categories: ["blockchain", "data"],
     description:
-      "Official Tempo API at api.tempo.xyz for indexed TIP-20 balances, transfers, account activity, blocks, transactions, receipts, stablecoin exchange quotes and orderbooks, Earn vaults, fee-AMM data, and read-only SQL on mainnet and Moderato. Public reads are free within quota; MPP sessions provide paid access without an API key.",
+      "Official Tempo API at api.tempo.xyz for indexed TIP-20 balances, transfers, account activity, blocks, transactions, receipts, stablecoin exchange quotes and orderbooks, Earn vaults, and fee-AMM data on mainnet and Moderato. Public reads are free within quota; MPP sessions provide paid access without an API key.",
     docs: {
       apiReference: "https://api.tempo.xyz/openapi.json",
       homepage: "https://tempo.xyz/developers/docs/api",
@@ -2930,15 +2930,6 @@ export const services: ServiceDef[] = [
         docs: "https://tempo.xyz/developers/docs/api/reference",
         dynamic: true,
         route: "GET /v1/earn/addresses/:address/positions",
-        unitType: "request",
-      },
-      {
-        amountHint:
-          "Server-quoted MPP session price; public reads are free within quota.",
-        desc: "List vaults",
-        docs: "https://tempo.xyz/developers/docs/api/reference",
-        dynamic: true,
-        route: "GET /v1/earn/vaults",
         unitType: "request",
       },
       {
@@ -3074,18 +3065,6 @@ export const services: ServiceDef[] = [
         docs: "https://tempo.xyz/developers/docs/api/reference",
         dynamic: true,
         route: "GET /v1/fee-amm/pools",
-        unitType: "request",
-      },
-      {
-        amountHint:
-          "Server-quoted MPP session price; public reads are free within quota.",
-        desc: "Query indexed chain data",
-        docs: "https://tempo.xyz/developers/docs/api/indexer-api",
-        dynamic: true,
-        healthCheck: {
-          path: "/v1/indexer/query?sql=SELECT%201&limit=1",
-        },
-        route: "GET /v1/indexer/query",
         unitType: "request",
       },
       {
@@ -3291,8 +3270,6 @@ export const services: ServiceDef[] = [
       "transfers",
       "transactions",
       "receipts",
-      "indexer",
-      "sql",
       "dex",
       "exchange",
       "earn",
@@ -11554,6 +11531,35 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // Outside: hardware random bytes, sold by the company that runs the generator.
+  {
+    id: "outside",
+    name: "Outside",
+    owners: [{ id: 1757324, login: "RyanONeill1970" }],
+    url: "https://outside-api.com",
+    serviceUrl: "https://outside-api.com",
+    description:
+      "Hardware random bytes for agents, from a TectroLabs SwiftRNG. Each delivery names the batch and device it came from. Pay per byte on Tempo or by card.",
+    categories: ["data"],
+    integration: "first-party",
+    tags: ["randomness", "random-bytes", "entropy", "hardware-rng", "trng"],
+    status: "active",
+    docs: {
+      homepage: "https://outside-api.com/docs",
+      llmsTxt: "https://outside-api.com/llms.txt",
+      apiReference: "https://outside-api.com/openapi.json",
+    },
+    provider: { name: "R & C O'Neill Ltd", url: "https://outside-api.com" },
+    realm: "outside-api.com",
+    intent: "charge",
+    payments: [TEMPO_PAYMENT, STRIPE_PAYMENT],
+    endpoints: [
+      {
+        healthCheck: { path: "/hardware/bytes?n=32" },
+        route: "GET /hardware/bytes",
+        desc: "Buy 1 to 4,096 hardware random bytes",
+        dynamic: true,
+        amountHint: "$0.00001 per byte on Tempo; $0.50 per card payment",
   // ── Cellect Data Pro ──────────────────────────────────────────────────
   {
     id: "cellect-data-pro",

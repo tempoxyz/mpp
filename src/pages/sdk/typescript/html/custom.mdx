@@ -19,7 +19,14 @@ Adding HTML support requires two pieces:
 
 Pass the `html` option to `Method.toServer`. The server embeds your script into a full HTML page and serves it when the request has `Accept: text/html`.
 
-```ts [methods.server.ts]
+```ts twoslash [methods.server.ts]
+// @filename: raw.d.ts
+declare module '*?raw' {
+  const content: string
+  export default content
+}
+// @filename: methods.server.ts
+// ---cut---
 import { Method, Receipt, z } from 'mppx'
 import type * as Html from 'mppx/html'
 import htmlContent from './html/main.js?raw' // bundled client script
@@ -116,7 +123,11 @@ For a guide on using payment links as a consumer, see [Create a payment link](/g
 
 Create the JavaScript file that renders your payment form. Call `Html.init` to get a typed context, build your UI, and call `context.submit` with the Credential.
 
-```ts [html/main.ts]
+```ts twoslash [html/main.ts]
+import type { Challenge } from 'mppx'
+
+declare function createCredential(challenge: Challenge.Challenge): Promise<string>
+// ---cut---
 import * as Html from 'mppx/html'
 
 const c = Html.init('lightning')
@@ -171,13 +182,24 @@ c.root.appendChild(container)
 
 `content` accepts a single JavaScript string or an async function returning that string. Bundle your client script into one file, then import with `?raw`:
 
-```ts [methods.server.ts]
+```ts twoslash [methods.server.ts]
+// @filename: raw.d.ts
+declare module '*?raw' {
+  const content: string
+  export default content
+}
+// @filename: methods.server.ts
+// ---cut---
 import htmlContent from './html/main.js?raw'
 ```
 
 To keep a large page bundle out of server startup, export its bundled source as `html` from a generated module and load it on demand:
 
-```ts [methods.server.ts]
+```ts twoslash [methods.server.ts]
+// @filename: html.gen.ts
+export const html = ''
+// @filename: methods.server.ts
+// ---cut---
 const content = async () => (await import('./html.gen.js')).html
 ```
 

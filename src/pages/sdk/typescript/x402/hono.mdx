@@ -11,7 +11,7 @@ Requires `@x402/core` and `@x402/hono` 2.22 or later, Hono 4.12.25 or later, and
 
 ## Usage
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { HTTPFacilitatorClient, type RoutesConfig, x402ResourceServer } from '@x402/core/server'
 import { ExactEvmScheme } from '@x402/evm/exact/server'
 import { Hono } from 'hono'
@@ -46,7 +46,9 @@ The wrapper leaves Hono response handling, hooks, cancellation, and post-handler
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { MiddlewareHandler } from 'hono'
+// ---cut---
 type ReturnType = MiddlewareHandler
 ```
 

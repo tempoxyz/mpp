@@ -59,7 +59,7 @@ First constructor argument: context with `storage` and optional `id.name`. Avail
 
 ## Subclass hooks
 
-- [Replay sharding](/sdk/typescript/core/Store.durableObject#shard-replay-claims) stores expiring replay claims in a separate SQLite table; ordinary claims use [replay markers](/sdk/typescript/core/Store.tryClaim#support-replay-claims-in-a-custom-store) alongside values.
+- [Replay sharding](/sdk/typescript/core/Store.durableObject#shard-replay-claims) stores replay claims in a separate SQLite table. Expiring claims schedule cleanup; permanent transfer claims do not. Ordinary claims use [replay markers](/sdk/typescript/core/Store.tryClaim#support-replay-claims-in-a-custom-store) alongside values.
 - Hooks use `State.storage` (protected `this.storage`).
 
 | Member | Type | Behavior |

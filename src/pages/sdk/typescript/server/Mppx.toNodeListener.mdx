@@ -35,6 +35,7 @@ http.createServer(async (req, res) => {
 ## Behavior
 
 - **On an oversized body:** Writes `413 Payload Too Large`. Request bodies default to a 10 MiB limit.
+- **On a request it can't read:** Writes `405 Method Not Allowed` for `CONNECT`, `TRACE`, or `TRACK`, which Fetch can't represent, and `400 Bad Request` when the body doesn't arrive, such as an aborted upload. The listener resolves instead of rejecting.
 - **On `402`:** Writes the Challenge response headers and body, then ends the connection.
 - **On `200`:** Sets the `Payment-Receipt` header; the caller writes the response body.
 

@@ -46,6 +46,37 @@ describe("Worker static content", () => {
       );
     }
   });
+  it("honors Accept quality values", async () => {
+    const response = await serveAsset(
+      new Request("https://mpp.dev/overview", {
+        headers: { Accept: "text/markdown;q=0.3, text/html;q=0.9" },
+      }),
+      store,
+    );
+    expect(await response.text()).toBe("html");
+  });
+  it("serves HTML to terminal clients that ask for it", async () => {
+    const response = await serveAsset(
+      new Request("https://mpp.dev/overview", {
+        headers: { "User-Agent": "curl/8.7.1", Accept: "text/html" },
+      }),
+      store,
+    );
+    expect(await response.text()).toBe("html");
+  });
+  it("serves llms.txt to agents on the home page", async () => {
+    for (const headers of [
+      { Accept: "text/markdown" },
+      { "User-Agent": "curl/8.7.1" },
+      { "User-Agent": "Mozilla/5.0 (compatible; ClaudeBot/1.0)" },
+    ]) {
+      const response = await serveAsset(
+        new Request("https://mpp.dev/", { headers }),
+        store,
+      );
+      expect(await response.text()).toBe("index");
+    }
+  });
   it("keeps HTML for link previews", async () => {
     const response = await serveAsset(
       new Request("https://mpp.dev/overview", {

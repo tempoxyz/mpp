@@ -36,11 +36,11 @@ On a seller, configure the network separately: token metadata does not select th
 
 EVM methods also accept known assets such as `evm.assets.baseSepolia.USDC`, which include the domain name and version for EIP-3009 transfer signatures. A resolved token supplies chain and decimals, not that domain. Configure the `authorization` option when using a resolved token; see [`evm.charge`](/sdk/typescript/server/Method.evm.charge).
 
-Known EVM assets expose `chainId`, derived from their `network` by `assets.define`, so `Currency.chainIdOf` recognizes them as resolved tokens. The EVM `assets.Currency` type accepts every `Currency.Currency` form plus known assets. The older `assets.ViemToken` type alias is deprecated; import `Token` from `viem/tokens` instead.
+Known EVM assets expose `chainId`, derived from their `network` by `assets.define`, so `Currency.chainIdOf` recognizes them as resolved tokens. The EVM `assets.Currency` type accepts every `Currency.Currency` form plus known assets. Import `Token` from `viem/tokens` instead.
 
 ## Return type
 
-```ts
+```ts twoslash
 import type { Address, ResolvedToken } from 'viem'
 import type { Token } from 'viem/tokens'
 

@@ -51,7 +51,32 @@ You can point the same integration at a Tempo API-compatible service with `relay
 
 For any other payment method, connect your relay to the `validate` and `broadcast` hooks with `Method.toServer`:
 
-```ts [method.server.ts]
+```ts twoslash [method.server.ts]
+// @filename: method.ts
+import { Method, z } from 'mppx'
+
+export const charge = Method.from({
+  intent: 'charge',
+  name: 'example',
+  schema: {
+    credential: {
+      payload: z.object({ signature: z.string() }),
+    },
+    request: z.object({
+      amount: z.string(),
+      currency: z.string(),
+    }),
+  },
+})
+
+// @filename: method.server.ts
+import type { Method as M, Receipt } from 'mppx'
+import type { charge as c } from './method'
+declare const relay: {
+  broadcast(parameters: M.VerifyContext<typeof c>): Promise<Receipt.Receipt>
+  validate(parameters: M.ValidateContext<typeof c>): Promise<M.Validation<typeof c>>
+}
+// ---cut---
 import { Method } from 'mppx'
 import { charge } from './method'
 

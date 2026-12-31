@@ -90,7 +90,9 @@ Viem `2.57.1` doesn't include a Moderato OUSD entry. Use the SDK defaults on Mod
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Method } from 'mppx'
+// ---cut---
 type ReturnType = readonly [Method.Server, Method.Server, ...Method.Server[]]
 ```
 
@@ -131,12 +133,6 @@ Defaults to mainnet (`4217`), or Moderato (`42431`) with `testnet: true`. An exp
 
 Ordered accepted addresses, chain-indexed tokens such as `ousd`, or resolved tokens such as `ousd(42431)` from `viem/tokens`. An explicit list replaces the defaults. Tokens resolve on the configured chain; a resolved token only matches its own chain. Unavailable and non-USD tokens are skipped, and duplicate addresses are removed. An empty resolved list throws. Ordering controls presentation, not client selection or automatic swaps. See [`Currency`](/sdk/typescript/core/Currency).
 
-### currency (optional, deprecated)
-
-- **Type:** `string`
-
-Accepts one token address. Use `currencies: [currency]` instead. Don't set both options. Wire Challenges and per-handler overrides still use singular `currency`.
-
 ### decimals (optional)
 
 - **Type:** `number`
@@ -161,16 +157,6 @@ Function that returns a viem client for the given chain ID. Overrides the defaul
 - **Type:** `boolean`
 
 Lets compatible charge clients fund the requested stablecoin payment with MACH through the canonical swapper. This option applies only to `tempo.charge`; it doesn't change Sessions.
-
-### onPaymentSuccess (optional, deprecated)
-
-:::warning
-Deprecated and scheduled for removal in a later release. Use `mppx.on('payment.success', handler)` and check `context.method`.
-:::
-
-- **Type:** `Method.OnPaymentSuccessFn<typeof tempo.Methods.charge> & Method.OnPaymentSuccessFn<typeof tempo.Methods.session>`
-
-Runs after a configured Tempo charge or Sessions result succeeds. The hook receives the optional associated Challenge, verified `payer` when the method reports one, canonical request, its Receipt, the HTTP input when available, and the resolved pre-transform `requestInput` when route options are available. Errors don't change payment handling.
 
 ### recipient (optional)
 

@@ -42,13 +42,9 @@ When several verifiers reject, or every [`Identity.anyOf`](/sdk/typescript/core/
 
 For example, a `forbidden` rejection from one verifier outranks a `missing` one from another, so the route returns `403`.
 
-## Deprecated `code`
-
-`missing` and `invalid` outcomes still accept a deprecated `code`: `403` maps to `forbidden`, `503` to `unavailable`, and any other HTTP error code is sent as is. Return `status: 'forbidden'` or `status: 'unavailable'` instead.
-
 ## Return type
 
-```ts
+```ts twoslash
 type Status = {
   codes: {
     forbidden: 403

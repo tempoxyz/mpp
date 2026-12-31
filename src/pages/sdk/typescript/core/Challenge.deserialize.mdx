@@ -30,7 +30,10 @@ const challenge = Challenge.deserialize(header, { methods: [Methods.charge] })
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Challenge as Challenge_ } from 'mppx'
+type Challenge = Challenge_.Challenge
+// ---cut---
 type ReturnType = Challenge
 ```
 

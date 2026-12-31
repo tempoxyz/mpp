@@ -4,8 +4,46 @@ description: "Let agents pay in the background within limits you set: spending c
 imageDescription: "Keep agent payments within clear limits"
 ---
 
-# Managing agent spend [Control automated payments with scoped budgets]
 import { SigningAccountTabs } from '../../components/SigningAccountTabs'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
+
+# Managing agent spend [Control automated payments with scoped budgets]
+
+<BaselineStartsFrom />
+
+## Add a price cap to the baseline
+
+1. **Cap what the client will pay.** In `client.ts`, set SDK limits on `tempo.charge`. The client rejects any Challenge outside them before signing. `maxAmount` needs `currencies` and `decimals`:
+
+   ```ts [client.ts]
+   const mppx = Mppx.create({
+     methods: [
+       tempo.charge({
+         account,
+         currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD // [!code ++]
+         decimals: 6, // [!code ++]
+         expectedRecipients: [process.env.MPP_RECIPIENT as `0x${string}`], // [!code ++]
+         maxAmount: process.env.MPP_MAX_AMOUNT ?? '0.05', // [!code ++]
+       }),
+     ],
+     polyfill: false,
+   })
+   ```
+
+2. **Verify.** The baseline route costs 0.10 OUSD, so the default 0.05 cap blocks it. Raise the cap to pay:
+
+   ```bash [test.sh]
+   export MPP_RECIPIENT=0x… # same address the server uses
+
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts
+   # Error: No method found for challenges: tempo.charge. Available: tempo.charge. Rejected: tempo.charge: Tempo charge amount exceeds maxAmount
+
+   MPP_MAX_AMOUNT=0.1 MPP_PRIVATE_KEY=0x… npx tsx client.ts
+   # 200 {"data":"paid content"}
+   ```
+
+The rest of this page explains how to scope agent spend with access keys and SDK limits.
+
 
 ## Choose a signing account
 
@@ -30,7 +68,7 @@ Use access keys to set:
 
 Use your existing Tempo Wallet provider. This example asks the wallet to authorize a seven-day access key.
 
-```ts [wallet.ts]
+```ts twoslash [wallet.ts]
 import { Expiry, Provider } from 'accounts'
 
 export const provider = Provider.create()
@@ -54,9 +92,9 @@ If the wallet is already connected, call `wallet_authorizeAccessKey` with the sa
 
 ### Add spending limits and scopes
 
-Replace the basic `accessKey` object with limits and scopes when a runtime should only spend a fixed budget or call specific contracts, functions, or recipients. In this example, the key can spend up to 10 OUSD per day and only transfer OUSD to one recipient.
+Replace the basic `accessKey` object with limits and scopes when a runtime should only spend a fixed budget or call specific contracts, functions, or recipients. In this example, the key can spend up to 10 OUSD per day and only transfer OUSD to one recipient. Charges call `transferWithMemo`, so the key needs that scope as well as `transfer`.
 
-```ts [wallet.ts]
+```ts twoslash [wallet.ts]
 import { Expiry } from 'accounts'
 import { numberToHex, parseUnits } from 'viem'
 import { Scopes } from 'viem/tempo'
@@ -75,6 +113,9 @@ const accessKey = {
   ],
   scopes: [
     Scopes.tip20(ousd).transfer({
+      recipients: [recipientAddress],
+    }),
+    Scopes.tip20(ousd).transferWithMemo({
       recipients: [recipientAddress],
     }),
   ],
