@@ -26,11 +26,7 @@ describe("renderDiff", () => {
       [
         "import { a } from 'a' // [!code --]",
         "import { a, b } from 'a' // [!code ++]",
-        "",
-        "const one = 1",
         "// ...",
-        "const five = 5",
-        "",
         "run() // [!code --]",
         "run(b) // [!code ++]",
       ].join("\n"),
@@ -56,21 +52,12 @@ describe("renderDiff", () => {
       "run()",
     ].join("\n");
     expect(renderDiff(base, target, { region: "step-2" })).toBe(
-      [
-        "const four = 4",
-        "const five = 5",
-        "const six = b(5) // [!code ++]",
-        "",
-        "run()",
-      ].join("\n"),
+      ["const five = 5", "const six = b(5) // [!code ++]"].join("\n"),
     );
     expect(renderDiff(base, target, { region: "step-1" })).toBe(
-      [
-        "import { a } from 'a'",
-        "import { b } from 'b' // [!code ++]",
-        "",
-        "const one = 1",
-      ].join("\n"),
+      ["import { a } from 'a'", "import { b } from 'b' // [!code ++]"].join(
+        "\n",
+      ),
     );
   });
 
@@ -92,6 +79,34 @@ describe("renderDiff", () => {
         "// ...",
         "b() // [!code ++]",
       ].join("\n"),
+    );
+  });
+
+  it("shows an inserted block whole, not shifted by an identical line", () => {
+    const before = ["app.get(", "  '/a',", ")", "", "serve()"].join("\n");
+    const after = [
+      "app.get(",
+      "  '/new',",
+      ")",
+      "",
+      "app.get(",
+      "  '/a',",
+      ")",
+      "",
+      "serve()",
+    ].join("\n");
+    expect(renderDiff(before, after)).toBe(
+      [
+        "app.get( // [!code ++]",
+        "  '/new', // [!code ++]",
+        ") // [!code ++]",
+        "",
+        "app.get(",
+      ].join("\n"),
+    );
+    const methods = ["methods: [", "  a({", "  }),", "],"].join("\n");
+    expect(renderDiff(methods, methods.replace("],", "  b({\n  }),\n],"))).toBe(
+      ["  }),", "  b({ // [!code ++]", "  }), // [!code ++]", "],"].join("\n"),
     );
   });
 

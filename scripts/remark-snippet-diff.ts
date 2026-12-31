@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 export type Options = {
-  /** Unchanged lines shown before and after each change. Default 2. */
+  /** Unchanged lines shown before and after each change. Default 1. */
   context?: number;
   /** Directory `~/` resolves to. Default `src` in the working directory. */
   srcDir?: string;
@@ -100,13 +100,13 @@ export function renderDiff(
   target: string,
   options: { comment?: string; context?: number; region?: string } = {},
 ): string {
-  const { comment = "//", context = 2, region } = options;
+  const { comment = "//", context = 1, region } = options;
   const before = stripRegions(base).lines;
   const after = stripRegions(target, region);
   if (region && !after.found)
     throw new Error(`[!diff] no region "${region}" in the target file`);
 
-  const ops = diffLines(before, after.lines, after.inRegion);
+  const ops = slide(diffLines(before, after.lines, after.inRegion));
   // A change is a run of added and removed lines. With a region, show the
   // changes that add a line inside it, or only remove lines next to it.
   const changes: { end: number; start: number }[] = [];
@@ -150,16 +150,29 @@ export function renderDiff(
     }
     const { kind, text } = ops[i];
     const note = kind === "+" ? "++" : "--";
+    // Blank lines carry no notation, so a page never shows a bare marker.
     out.push(
-      kind === " "
+      kind === " " || !text.trim()
         ? text
-        : `${text}${text ? " " : ""}${comment} [!code ${note}]`,
+        : `${text} ${comment} [!code ${note}]`,
     );
     last = i;
   }
-  while (out[0]?.trim() === "") out.shift();
-  while (out.at(-1)?.trim() === "") out.pop();
-  return out.join("\n");
+  // Drop blank context at the edges and around elisions.
+  const elision = `${comment} ...`;
+  return out
+    .filter((line, i) => {
+      if (line.trim()) return true;
+      const prev = out[i - 1]?.trim();
+      const next = out[i + 1]?.trim();
+      return (
+        prev !== undefined &&
+        next !== undefined &&
+        prev !== elision &&
+        next !== elision
+      );
+    })
+    .join("\n");
 }
 
 function stripRegions(code: string, region?: string) {
@@ -180,6 +193,81 @@ function stripRegions(code: string, region?: string) {
     inRegion.push(depth > 0);
   }
   return { found, inRegion, lines };
+}
+
+/**
+ * Moves each run of only added or only removed lines to where it reads best:
+ * a diff can often place a block one line up or down (`app.get(` ... `)`
+ * before or after an identical line). Prefers a run whose first line is not
+ * blank and is least indented, so whole blocks show as one change.
+ */
+function slide(ops: Op[]): Op[] {
+  // Lower is better: a run that starts a block (after a blank line, at the
+  // least indentation) and doesn't open with a blank line or a closing
+  // bracket. Ties go to the later position.
+  const score = (at: number) => {
+    const text = ops[at].text.trim();
+    if (!text) return 1000;
+    const indent = ops[at].text.match(/^\s*/)?.[0].length ?? 0;
+    return (
+      indent * 2 +
+      (ops[at - 1]?.text.trim() ? 1 : 0) +
+      (/^[)\]}]/.test(text) ? 100 : 0)
+    );
+  };
+  const shift = (from: number, to: number) => {
+    // ops[from] (unchanged) and ops[to] (changed) hold the same text: swap
+    // their kinds, keeping each target line's region flag with its line.
+    const changed = ops[to];
+    const same = ops[from];
+    ops[from] = { ...changed, text: same.text };
+    ops[to] = { ...same, text: changed.text };
+    if (changed.kind === "-") {
+      ops[from].inRegion = false;
+      ops[to].inRegion = same.inRegion;
+    }
+  };
+  for (let start = 0; start < ops.length; ) {
+    const { kind } = ops[start];
+    let end = start;
+    while (end < ops.length && ops[end].kind === kind) end++;
+    if (
+      kind === " " ||
+      ops[end]?.kind === (kind === "+" ? "-" : "+") ||
+      ops[start - 1]?.kind === (kind === "+" ? "-" : "+")
+    ) {
+      start = end;
+      continue;
+    }
+    while (
+      ops[start - 1]?.kind === " " &&
+      ops[start - 1].text === ops[end - 1].text
+    ) {
+      shift(start - 1, end - 1);
+      start--;
+      end--;
+    }
+    let best = start;
+    let bestScore = score(start);
+    let s = start;
+    let e = end;
+    while (ops[e]?.kind === " " && ops[e].text === ops[s].text) {
+      shift(e, s);
+      s++;
+      e++;
+      if (score(s) <= bestScore) {
+        best = s;
+        bestScore = score(s);
+      }
+    }
+    while (s > best) {
+      shift(s - 1, e - 1);
+      s--;
+      e--;
+    }
+    start = e;
+  }
+  return ops;
 }
 
 /** Line diff by longest common subsequence; snippet files are small. */
