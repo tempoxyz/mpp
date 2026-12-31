@@ -109,7 +109,9 @@ export function renderDiff(
 
   const ops = slide(
     diffLines(
-      region ? beforeRegion(before, after.lines, after.inRegion) : before,
+      region
+        ? beforeRegion(before, after.lines, after.inRegion, after.marks)
+        : before,
       after.lines,
     ),
   );
@@ -179,13 +181,21 @@ export function renderDiff(
  * against the finished program shows exactly that step's changes, so other
  * steps' lines appear only as unchanged context.
  */
-function beforeRegion(base: string[], target: string[], inRegion: boolean[]) {
+function beforeRegion(
+  base: string[],
+  target: string[],
+  inRegion: boolean[],
+  marks: Set<number>,
+) {
   const ops = alignToRegion(diffLines(base, target, inRegion));
   const out: string[] = [];
+  // Target lines before ops[i], to place a run against the region markers.
+  let line = 0;
   for (let i = 0; i < ops.length; ) {
     if (ops[i].kind === " ") {
       out.push(ops[i].text);
       i++;
+      line++;
       continue;
     }
     let end = i;
@@ -194,13 +204,16 @@ function beforeRegion(base: string[], target: string[], inRegion: boolean[]) {
     const added = run.filter((op) => op.kind === "+");
     // Removals pair in order with the non-blank added lines that replace
     // them (extra removals go with the last one), and belong to that line's
-    // step. A run that only removes belongs to the region it borders.
+    // step. A run that only removes belongs to the region it borders, or
+    // to an empty region marking where the lines were.
     const code = added.filter((op) => op.text.trim());
     const removals = run.filter((op) => op.kind === "-");
     const owners = removals.map(
       (_, k) => code[Math.min(k, code.length - 1)] ?? added[0],
     );
-    const borders = Boolean(ops[i - 1]?.inRegion || ops[end]?.inRegion);
+    const borders = Boolean(
+      ops[i - 1]?.inRegion || ops[end]?.inRegion || marks.has(line),
+    );
     // Blank added lines next to the region's lines belong to its step too.
     const mine = run.map((op) => op.kind === "+" && op.inRegion);
     const blank = (k: number) => run[k].kind === "+" && !run[k].text.trim();
@@ -221,16 +234,19 @@ function beforeRegion(base: string[], target: string[], inRegion: boolean[]) {
         if (!mine[k]) out.push(op.text);
       });
     }
+    line += added.length;
     i = end;
   }
   return out;
 }
 
 /**
- * Places each run of only added lines that is partly in the region, among
- * the places a diff could put it, where most of its lines are in the region: a step that adds a line already
- * in the file (`app.get(` above another `app.get(`) still owns its copy.
- * Each op keeps its target line's `inRegion`; only the kinds move.
+ * Moves each run of only added lines that a diff could also place wholly
+ * inside the region there, so a step that adds a line already in the file
+ * (`app.get(` above another `app.get(`) still owns its copy. A run that
+ * would land only partly in the region stays put: it would take lines the
+ * region already had. Each op keeps its target line's `inRegion`; only the
+ * kinds move.
  */
 function alignToRegion(ops: Op[]): Op[] {
   for (let start = 0; start < ops.length; ) {
@@ -240,14 +256,10 @@ function alignToRegion(ops: Op[]): Op[] {
     }
     let end = start;
     while (ops[end]?.kind === "+") end++;
-    // Only a run that mixes the region's lines with others' needs placing:
-    // moving any other run could hand it lines the region already had.
-    const run = ops.slice(start, end);
     if (
       ops[start - 1]?.kind === "-" ||
       ops[end]?.kind === "-" ||
-      run.every((op) => op.inRegion) ||
-      !run.some((op) => op.inRegion)
+      ops.slice(start, end).every((op) => op.inRegion)
     ) {
       start = end;
       continue;
@@ -265,11 +277,15 @@ function alignToRegion(ops: Op[]): Op[] {
       ops[last + length].text === ops[last].text
     )
       last++;
-    const inRegion = (at: number) =>
-      ops.slice(at, at + length).filter((op) => op.inRegion).length;
+    const inside = (at: number) =>
+      ops.slice(at, at + length).every((op) => op.inRegion);
     let best = start;
     for (let at = first; at <= last; at++)
-      if (inRegion(at) > inRegion(best)) best = at;
+      if (
+        inside(at) &&
+        (!inside(best) || Math.abs(at - start) < Math.abs(best - start))
+      )
+        best = at;
     for (let at = first; at < last + length; at++)
       ops[at].kind = at >= best && at < best + length ? "+" : " ";
     start = last + length;
@@ -280,6 +296,8 @@ function alignToRegion(ops: Op[]): Op[] {
 function stripRegions(code: string, region?: string) {
   const lines: string[] = [];
   const inRegion: boolean[] = [];
+  // Where the region's markers sit, as the index of the line after each.
+  const marks = new Set<number>();
   let depth = 0;
   let found = false;
   for (const line of code
@@ -291,6 +309,7 @@ function stripRegions(code: string, region?: string) {
       if (match[2] === region) {
         depth += match[1] === "region" ? 1 : -1;
         found = true;
+        marks.add(lines.length);
         if (depth < 0)
           throw new Error(`[!diff] region "${region}" ends before it starts`);
       }
@@ -300,7 +319,7 @@ function stripRegions(code: string, region?: string) {
     inRegion.push(depth > 0);
   }
   if (depth !== 0) throw new Error(`[!diff] region "${region}" is not closed`);
-  return { found, inRegion, lines };
+  return { found, inRegion, lines, marks };
 }
 
 /**

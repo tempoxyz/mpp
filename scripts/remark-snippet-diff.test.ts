@@ -173,6 +173,27 @@ describe("renderDiff", () => {
     );
   });
 
+  it("gives a region a line it adds above an identical line", () => {
+    const after = ["// [!region s]", "a()", "// [!endregion s]", "a()", "b()"];
+    expect(renderDiff("a()\nb()\n", after.join("\n"), { region: "s" })).toBe(
+      ["a() // [!code ++]", "a()"].join("\n"),
+    );
+  });
+
+  it("shows removals marked by an empty region", () => {
+    const after = base
+      .replace("const two = 2\n", "// [!region s]\n// [!endregion s]\n")
+      .replace(
+        "const one = 1",
+        "// [!region t]\nconst one = 1\n// [!endregion t]",
+      );
+    expect(renderDiff(base, after, { region: "s" })).toBe(
+      ["const one = 1", "const two = 2 // [!code --]", "const three = 3"].join(
+        "\n",
+      ),
+    );
+  });
+
   it("rejects an unclosed region and reads CRLF files", () => {
     expect(() =>
       renderDiff(base, `${base}// [!region s]\nx()\n`, { region: "s" }),
