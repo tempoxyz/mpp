@@ -82,6 +82,16 @@ describe("renderDiff", () => {
     );
   });
 
+  it("keeps a removal when its replacement starts with a blank line", () => {
+    const target = base.replace(
+      "run()",
+      ["", "// [!region step]", "run(b)", "// [!endregion step]"].join("\n"),
+    );
+    expect(renderDiff(base, target, { region: "step" })).toBe(
+      ["run() // [!code --]", "", "run(b) // [!code ++]"].join("\n"),
+    );
+  });
+
   it("collects a region that appears more than once", () => {
     const target = [
       "import { a } from 'a'",
