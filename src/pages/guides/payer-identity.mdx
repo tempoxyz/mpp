@@ -17,10 +17,11 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
    ```ts [server.ts]
    import { Credential } from 'mppx' // [!code ++]
+   // ...
 
    app.get(
      '/resource',
-     mppx.charge({ amount: '0.1' }),
+     mppx.charge({ amount: '0.1' }), // 0.10 OUSD per request
      (c) => c.json({ data: 'paid content' }), // [!code --]
      (c) => { // [!code ++]
        const payer = Credential.fromRequest(c.req.raw).source // [!code ++]

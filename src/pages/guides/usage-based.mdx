@@ -51,6 +51,9 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
    ```ts [client.ts]
    import { Mppx, tempo } from 'mppx/client' // [!code --]
    import { tempo } from 'mppx/client' // [!code ++]
+   import { privateKeyToAccount } from 'viem/accounts'
+
+   const account = privateKeyToAccount(process.env.MPP_PRIVATE_KEY as `0x${string}`)
 
    const mppx = Mppx.create({ // [!code --]
      methods: [tempo.charge({ account })], // [!code --]

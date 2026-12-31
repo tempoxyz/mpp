@@ -24,8 +24,8 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
          currencies: ['0x20c0000000000000000000006a37DA5C996874BE'], // OUSD
          html: true, // [!code ++]
          recipient: process.env.MPP_RECIPIENT as `0x${string}`,
-         store: Store.memory(),
-         testnet: true,
+         store: Store.memory(), // use a shared store in production
+         testnet: true, // Tempo testnet (Moderato)
        }),
      ],
      secretKey: process.env.MPP_SECRET_KEY,

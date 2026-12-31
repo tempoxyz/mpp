@@ -20,6 +20,7 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
    ```ts [server.ts]
    import { Mppx, tempo } from 'mppx/hono' // [!code --]
    import { Mppx, stripe, tempo } from 'mppx/hono' // [!code ++]
+   import { Store } from 'mppx/server'
    import Stripe from 'stripe' // [!code ++]
 
    const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!) // [!code ++]

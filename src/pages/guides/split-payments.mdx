@@ -32,13 +32,13 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
    ```ts [client.ts]
    const mppx = Mppx.create({
-     methods: [
-       tempo.charge({ account }), // [!code --]
+     methods: [tempo.charge({ account })], // [!code --]
+     methods: [ // [!code ++]
        tempo.charge({ // [!code ++]
          account, // [!code ++]
          expectedRecipients: [process.env.MPP_RECIPIENT, process.env.PLATFORM] as `0x${string}`[], // [!code ++]
        }), // [!code ++]
-     ],
+     ], // [!code ++]
      polyfill: false,
    })
    ```

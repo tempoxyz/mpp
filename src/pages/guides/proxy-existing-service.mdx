@@ -22,6 +22,10 @@ import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
    import { Store } from 'mppx/server' // [!code --]
    import { Mppx as MppxServer, Store } from 'mppx/server' // [!code ++]
 
+   const mppx = Mppx.create({
+     // ...
+   })
+
    const proxy = Proxy.create({ // [!code ++]
      services: [ // [!code ++]
        Service.from('weather', { // [!code ++]

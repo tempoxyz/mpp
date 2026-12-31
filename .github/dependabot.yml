@@ -10,6 +10,9 @@ updates:
     directory: /
     cooldown:
       default-days: 7
+      # Pick up mppx releases at the next run: the build type-checks every
+      # documentation example against the new version.
+      exclude: [mppx]
     schedule:
       interval: weekly
       day: monday

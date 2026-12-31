@@ -11,6 +11,7 @@
       "**",
       "!public/vendor",
       "!src/snippets/baseline",
+      "!src/snippets/guides",
       "!schemas/discovery.json",
       "!schemas/mpp-proxy.json",
       "!schemas/discovery.example.json"
