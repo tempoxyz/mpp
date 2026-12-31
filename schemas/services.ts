@@ -4436,6 +4436,13 @@ export const services: ServiceDef[] = [
     payments: [STRIPE_PAYMENT],
     endpoints: [
       {
+        healthCheck: { body: {} },
+        route: "POST /v1/pay",
+        desc: "Mail a letter, postcard or USPS Certified Mail and pay for it in one call; 30 minutes to cancel",
+        dynamic: true,
+        amountHint: "$1.49 for a one-page letter, $9.80 for Certified Mail",
+      },
+      {
         healthCheck: false,
         route: "POST /v1/mail",
         desc: "Draft a letter or postcard: address check, exact price, page previews and its pay_url",
@@ -4448,7 +4455,7 @@ export const services: ServiceDef[] = [
       {
         healthCheck: false,
         route: "POST /v1/pay/:order",
-        desc: "Pay for a draft or an order; it is printed and mailed after 30 minutes to cancel",
+        desc: "Pay for a draft or for several letters at once",
         dynamic: true,
         amountHint: "$1.49 for a one-page letter, $9.80 for Certified Mail",
       },
