@@ -4448,6 +4448,52 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── I Hate Licking Envelopes ────────────────────────────────────────────
+  {
+    id: "ihatelickingenvelopes",
+    name: "I Hate Licking Envelopes",
+    owners: [{ id: 371017853, login: "ihatelickingenvelopes" }],
+    url: "https://ihatelickingenvelopes.com",
+    serviceUrl: "https://ihatelickingenvelopes.com",
+    description:
+      "Print and mail real paper letters and USPS Certified Mail in the US, for people and AI agents. No account or API key.",
+
+    categories: ["web"],
+    integration: "first-party",
+    tags: ["mail", "print", "letters", "certified-mail", "physical", "postal", "usps"],
+    docs: {
+      homepage: "https://ihatelickingenvelopes.com",
+      llmsTxt: "https://ihatelickingenvelopes.com/llms.txt",
+      apiReference: "https://ihatelickingenvelopes.com/openapi.json",
+    },
+    provider: { name: "Vistar Ventures LLC", url: "https://ihatelickingenvelopes.com" },
+    realm: "ihatelickingenvelopes.com",
+    intent: "charge",
+    payments: [STRIPE_PAYMENT],
+    endpoints: [
+      {
+        route: "POST /api/v1/mail/letter",
+        desc: "Print and mail a USPS First-Class letter (HTTP 402 MPP challenge without payment)",
+        dynamic: true,
+        amountHint: "$5 for 1-5 pages, $10 for 6-40 pages (black & white); $20 color",
+      },
+      {
+        route: "POST /api/v1/mail/certified",
+        desc: "Print and mail a USPS Certified Mail letter (HTTP 402 MPP challenge without payment)",
+        dynamic: true,
+        amountHint: "$15 with electronic return receipt, $20 with physical green card (1-10 pages)",
+      },
+      {
+        route: "GET /api/quote",
+        desc: "Flat prices, page limits and timing",
+      },
+      {
+        route: "GET /api/orders/:order_ref",
+        desc: "Order status and USPS tracking",
+      },
+    ],
+  },
+
   // ── Prospect Butcher Co ─────────────────────────────────────────────────
   {
     id: "prospect-butcher",
