@@ -432,6 +432,28 @@ export function SolanaSessionCard() {
   );
 }
 
+export function ClearingMethodCard() {
+  return (
+    <Card
+      description="One deposit for every seller, settled net through 4Mica"
+      icon="lucide:merge"
+      title="Clearing"
+      to="/payment-methods/clearing"
+    />
+  );
+}
+
+export function ClearingChargeCard() {
+  return (
+    <Card
+      description="One-time payments backed by a 4Mica guarantee"
+      icon="lucide:merge"
+      title="Clearing charge"
+      to="/payment-methods/clearing#charge"
+    />
+  );
+}
+
 export function MonadMethodCard() {
   return (
     <Card
@@ -713,6 +735,8 @@ export const staticCards = [
   CardChargeCard,
   CardMethodCard,
   ChallengesCard,
+  ClearingChargeCard,
+  ClearingMethodCard,
   ClientQuickstartCard,
   CredentialsCard,
   CustomMethodCard,
