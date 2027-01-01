@@ -133,7 +133,11 @@ Each service is mounted at `/{serviceId}/`—for example, requests to `/openai/v
 
 Creates an OpenAI service definition. Injects `Authorization: Bearer` header for upstream authentication.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+// ---cut---
 import { openai } from 'mppx/proxy'
 
 openai({
@@ -160,7 +164,11 @@ openai({
 
 Creates an Anthropic service definition. Injects `x-api-key` header for upstream authentication.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+// ---cut---
 import { anthropic } from 'mppx/proxy'
 
 anthropic({
@@ -185,7 +193,11 @@ anthropic({
 
 Creates a Stripe service definition. Injects `Authorization: Basic` header (API key as username) for upstream authentication. This is a proxy service for the Stripe API—not a payment method.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+// ---cut---
 import { stripe } from 'mppx/proxy'
 
 stripe({
@@ -236,7 +248,11 @@ const proxy = Proxy.create({
 
 ### With `headers` shorthand
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+// ---cut---
 import { Service } from 'mppx/proxy'
 
 Service.from('custom-api', {
@@ -255,7 +271,11 @@ Service.from('custom-api', {
 
 For full control over the upstream request, use `rewriteRequest`. The context includes per-endpoint options set via the `options` field on an endpoint definition.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import { Mppx, tempo } from 'mppx/server'
+
+const mppx = Mppx.create({ methods: [tempo.charge({ testnet: true })] })
+// ---cut---
 import { Service } from 'mppx/proxy'
 
 Service.from('advanced-api', {

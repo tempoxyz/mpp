@@ -10,11 +10,13 @@ const account = privateKeyToAccount(
     "0x0000000000000000000000000000000000000000000000000000000000000001") as `0x${string}`,
 );
 
+const currency = import.meta.env.VITE_DEFAULT_CURRENCY;
+
 export const mppx = Mppx.create({
   methods: [
     tempo({
       account,
-      currency: import.meta.env.VITE_DEFAULT_CURRENCY!,
+      currencies: currency ? [currency] : undefined,
       feePayer: true,
       getClient() {
         return createClient({

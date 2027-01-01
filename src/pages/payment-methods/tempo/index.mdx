@@ -29,6 +29,20 @@ Tempo is purpose-built for the payment patterns MPP enables:
 - **Payment lane**—Dedicated transaction ordering for payment channel operations, providing reliable channel management UX
 - **High throughput**—Tempo's throughput handles the on-chain settlement and channel management volume that payment sessions generate at scale
 
+## Networks and currencies
+
+| | **Mainnet** | **Testnet (Moderato)** |
+|---|---|---|
+| **Chain ID** | `4217` | `42431` |
+| **RPC** | `https://rpc.tempo.xyz` | `https://rpc.moderato.tempo.xyz` |
+| **OUSD** | `0x20c0000000000000000000006a37DA5C996874BE` | `0x20c0000000000000000000006a37DA5C996874BE` (same address) |
+| **USDC.e** | `0x20C000000000000000000000b9537d11c60E8b50` | `0x20C0000000000000000000009e8d7eB59B783726` |
+| **pathUSD** | `0x20c0000000000000000000000000000000000000` | `0x20c0000000000000000000000000000000000000` |
+| **`tempo()` accepts by default** | OUSD, then USDC.e | OUSD, then pathUSD |
+| **Single-intent default** | USDC.e | pathUSD |
+
+Server `tempo()` in `mppx/server` offers OUSD first, then the network fallback. Pass `currencies` to replace that list. Single-intent methods such as `tempo.charge()` from `mppx/tempo` default to one currency per network. Fund testnet wallets with the [Tempo faucet](https://tempo.com/developers/docs/quickstart/faucet), which sends test OUSD and pathUSD.
+
 ## Choosing a payment method 
 
 | | **Charge** | **Session** <Badge variant="info">Recommended</Badge> | **Subscription** |
@@ -87,7 +101,7 @@ const mppx = Mppx.create({
 
 Point `feePayer` to a fee service that supports the [`Handler.feePayer`](https://docs.tempo.xyz/sdk/typescript/server/handler.feePayer) endpoint. Use the object form to authenticate requests:
 
-```ts
+```ts twoslash
 import { Mppx, tempo } from 'mppx/server'
 
 const mppx = Mppx.create({

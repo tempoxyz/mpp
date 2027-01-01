@@ -34,11 +34,11 @@ WWW-Authenticate: Payment id="abc123",
 | Resource requires payment | **`402`** |
 | Client lacks authentication | `401` |
 | Client authenticated but unauthorized | `403` |
-| Tempo charge Credential already consumed or claimed | `403` |
+| Replayed Tempo charge Credential | `402` |
 | Resource doesn't exist | `404` |
 | Valid Credential, but the resource no longer exists | `404` or `410` |
 
-MPP uses `402` when a server offers a payment Challenge, including retryable Credential validation failures. This differs from other HTTP authentication schemes that use `401` for failed Credentials. `mppx` returns `403` without a new Challenge for a consumed or claimed Tempo charge Credential, or a settled transfer bound to another Challenge, so clients don't pay again.
+MPP uses `402` when a server offers a payment Challenge, including retryable Credential validation failures. This differs from other HTTP authentication schemes that use `401` for failed Credentials. For an ordinary Tempo charge replay, `mppx` replies with an `invalid-challenge` problem. Reconcile the original payment before accepting another offer.
 
 If a client presents a valid Credential but the requested resource no longer exists, return `404` or `410`. Don't issue a new Challenge, consume the Credential, or settle the payment.
 
@@ -57,6 +57,8 @@ With `mppx`, set `requiresAuth: true` to advertise `Payment-Authorization` for t
 :::
 
 ## Error responses
+
+A TypeScript SDK charge that may still settle can return `402` with a [`payment-outcome-unknown` problem](/sdk/typescript/core/Errors#paymentoutcomeunknownerror) and no Challenge. Reconcile the original payment or retry with the same Credential; don't start another payment.
 
 Retryable payment failures return `402` with a fresh Challenge and a Problem Details body:
 

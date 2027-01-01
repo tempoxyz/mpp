@@ -27,7 +27,9 @@ Bind the database as `DB`. Writes use single SQL statements; updates use compare
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Store } from 'mppx'
+// ---cut---
 type ReturnType = Store.AtomicStore
 ```
 

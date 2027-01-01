@@ -280,7 +280,7 @@ Account to use for this request.
 
 `tempo.subscription()` doesn't expose a client-side cancel method. Call the service's cancellation endpoint so the server can mark the subscription `canceledAt`. You can also revoke the Tempo access key from the payer account as a wallet-level backstop.
 
-```ts [client.ts]
+```ts twoslash [client.ts]
 await fetch('https://api.example.com/subscription/cancel', {
   method: 'POST',
 })

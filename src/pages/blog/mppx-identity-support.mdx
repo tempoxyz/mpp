@@ -32,7 +32,12 @@ On the client, configure Web Bot Auth, TAP, or both through [`Mppx.create`](/sdk
 
 ::::code-group
 
-```ts [Web Bot Auth]
+```ts twoslash [Web Bot Auth]
+import { privateKeyToAccount } from 'viem/accounts'
+import * as Wba from 'mppx/extensions/identity/web-bot-auth'
+const account = privateKeyToAccount('0x1234567890123456789012345678901234567890123456789012345678901234')
+declare const webBotAuthKeys: Parameters<typeof Wba.Client.prover>[0]['key']
+// ---cut---
 import { Mppx, tempo } from 'mppx/client'
 import * as WebBotAuth from 'mppx/extensions/identity/web-bot-auth'
 
@@ -49,7 +54,13 @@ const client = Mppx.create({
 })
 ```
 
-```ts [TAP]
+```ts twoslash [TAP]
+import { privateKeyToAccount } from 'viem/accounts'
+import * as T from 'mppx/extensions/identity/tap'
+const account = privateKeyToAccount('0x1234567890123456789012345678901234567890123456789012345678901234')
+declare const tapKeys: Parameters<typeof T.Client.prover>[0]['key']
+declare const tapKeyId: string
+// ---cut---
 import { Mppx, tempo } from 'mppx/client'
 import * as Tap from 'mppx/extensions/identity/tap'
 
@@ -73,7 +84,13 @@ const client = Mppx.create({
 
 The server creates matching verifiers and requires one accepted protocol on each protected route. Each verifier resolves keys from an application-selected trust source. The [generic identity framework](/extensions/identity/build-your-own#build-your-own-protocol) also supports third-party identity protocols through its lower-level Client and Server APIs.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import type * as T from 'mppx/extensions/identity/tap'
+import type * as W from 'mppx/extensions/identity/web-bot-auth'
+declare const resolveTapKey: Parameters<typeof T.Server.verifier>[0]['keyResolver']
+declare const resolveWebBotAuthKey: Parameters<typeof W.Server.verifier>[0]['keyResolver']
+declare const nonceStore: Parameters<typeof T.Server.verifier>[0]['nonceStore']
+// ---cut---
 import * as Tap from 'mppx/extensions/identity/tap'
 import * as WebBotAuth from 'mppx/extensions/identity/web-bot-auth'
 import { Mppx, tempo } from 'mppx/server'

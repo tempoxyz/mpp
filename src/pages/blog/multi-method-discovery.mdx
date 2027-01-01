@@ -89,7 +89,10 @@ This is especially useful for services that mix fixed and dynamic pricing, or co
 
 The `mppx` SDK already generates multi-offer discovery documents. If you use `discovery()` with multiple methods configured, the `offers` array is populated automatically:
 
-```ts [server.ts]
+```ts twoslash [server.ts]
+import Stripe from 'stripe'
+const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!)
+// ---cut---
 import { Hono } from 'hono'
 import { Mppx, discovery } from 'mppx/hono'
 import { tempo, stripe } from 'mppx/server'

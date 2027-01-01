@@ -24,7 +24,7 @@ Pass route amounts as decimal strings without currency symbols. For example, use
 
 Register multiple methods with the same intent, then use the intent shorthand. `mppx.charge()` configures every matching charge method and implicitly composes them into one handler.
 
-```ts
+```ts twoslash
 import Stripe from 'stripe'
 import { Mppx, stripe, tempo } from 'mppx/server'
 
@@ -151,7 +151,7 @@ const payment = Mppx.create({
 
 ### With payment hooks
 
-Register handlers with `payment.on(event, handler)` to observe Challenges, successful payments, and failures. The `onChallengeCreated`, `onPaymentFailed`, and `onPaymentSuccess` shortcuts are deprecated and scheduled for removal in a later release.
+Register handlers with `payment.on(event, handler)` to observe Challenges, successful payments, and failures.
 
 ```ts twoslash
 import { Mppx, tempo } from 'mppx/server'
@@ -175,14 +175,14 @@ payment.on('payment.success', ({ payer, receipt, request, requestInput }) => {
 
 ## Return type
 
-```ts
+```ts twoslash
 import type { Method } from 'mppx'
 import type { Mppx, Transport } from 'mppx/server'
 
-type ReturnType = Mppx<[Method.Server], Transport.Http>
+type ReturnType = Mppx.Mppx<[Method.Server], Transport.Http>
 ```
 
-The returned object includes intent functions (for example, `charge`), `broadcastCredential`, `challenge`, `compose`, payment hooks, `validateCredential`, and `verifyCredential`. An intent function calls its only matching method directly or implicitly composes every matching method.
+The returned object includes intent functions (for example, `charge`), `broadcastCredential`, `challenge`, `compose`, payment hooks, and `validateCredential`. An intent function calls its only matching method directly or implicitly composes every matching method.
 
 Payment-success hooks receive the canonical `request` included in the Challenge and an optional `requestInput`. `requestInput` contains the resolved server-side method input before request-schema output transforms, including fields intentionally omitted from the Challenge. Both values are immutable snapshots. Standalone Credential verification omits `requestInput` when you don't pass route options.
 
@@ -202,7 +202,7 @@ Route verification compares all application and scope metadata while excluding t
 
 When a route rejects the request's identity, the result stays on the non-`200` branch: `result.challenge` holds the rejection response (`401`, `403`, or `503`, with no Payment Challenge) and `result.rejection` is set. Return `result.challenge` as is. See [Route identity](#route-identity).
 
-```ts
+```ts twoslash
 type Rejection = {
   reason: string
   stage: 'payment' | 'request' // 'payment' for the payment check on the paid retry
@@ -216,7 +216,7 @@ On a successful result, `result.identity?.get(verifier)` returns a verifier's or
 
 ### Validate and broadcast Credentials
 
-Use `validateCredential` to pre-check a Credential without consuming payment state. Use `broadcastCredential` to validate again and complete the payment. `verifyCredential` remains as a deprecated alias for the mutating broadcast operation.
+The server compares hexadecimal currency and recipient addresses case-insensitively when it binds a submitted Challenge to its route. Use `validateCredential` to pre-check a Credential without consuming payment state. Use `broadcastCredential` to validate again and complete the payment.
 
 ```ts twoslash
 import { Mppx, tempo } from 'mppx/server'
@@ -255,7 +255,7 @@ Rejections use the fixed [`Identity.Status`](/sdk/typescript/core/Identity.Statu
 - `403`: the proof verified, but the identity isn't allowed (`forbidden`), such as an untrusted or unresolvable signing key.
 - `503`: the proof can't be checked right now (`unavailable`).
 
-Verifiers with `stage: 'payment'` throw a `TypeError`. Use a payment check instead.
+Use a payment check to verify identity on the paid retry.
 
 ### Check the payer before settlement
 
@@ -357,7 +357,7 @@ Uses `Payment-Authorization` for Payment Credentials so `Authorization` remains 
 - **Type:** `string | readonly string[]`
 - **Default:** Auto-detected from `MPP_SECRET_KEY` environment variable. Throws if neither provided nor set.
 
-Secret key for HMAC-bound Challenge IDs. Enables stateless verification—the server verifies that a Challenge was issued by itself without storing state. During rotation, pass the new key first and previous keys after it; new Challenges use the first key and existing Challenges verify against every key. Treat keys as root-of-trust material: store them in your secret manager, keep them server-side, and never log them. See [Security](/advanced/security).
+Secret key for HMAC-bound Challenge IDs. Each key must be at least 32 bytes; shorter keys throw. Generate one with `openssl rand -base64 32`. Enables stateless verification—the server verifies that a Challenge was issued by itself without storing state. During rotation, pass the new key first and previous keys after it; new Challenges use the first key and existing Challenges verify against every key. Treat keys as root-of-trust material: store them in your secret manager, keep them server-side, and never log them. See [Security](/advanced/security).
 
 ```ts twoslash
 import { Mppx, tempo } from 'mppx/server'

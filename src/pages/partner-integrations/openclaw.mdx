@@ -53,7 +53,7 @@ The current `openclaw-mpp` plugin accepts a Tempo Wallet access key; it does not
 ## Install from ClawHub
 
 ```bash [test.sh]
-$ openclaw plugins install clawhub:openclaw-mpp
+$ openclaw plugins install clawhub:openclaw-mpp --accept-capabilities
 ```
 
 ```text [output]
@@ -61,10 +61,12 @@ Installed plugin: mpp
 Restart the gateway to load plugins.
 ```
 
+OpenClaw 2026.11 and later don't install a plugin until you accept the capabilities it declares, so the command passes `--accept-capabilities`.
+
 Use npm only as an explicit fallback:
 
 ```bash [test.sh]
-$ openclaw plugins install npm:openclaw-mpp
+$ openclaw plugins install npm:openclaw-mpp --accept-capabilities
 ```
 
 The plugin adds `mpp_fetch` for agent-initiated HTTP requests, plus `mpp_wallet_setup` and `mpp_wallet_status` for connecting and inspecting a Tempo account.

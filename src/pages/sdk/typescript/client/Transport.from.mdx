@@ -32,7 +32,13 @@ const http = Transport.from<RequestInit, Response>({
 
 ## Return type
 
-```ts
+```ts twoslash
+import type { Challenge as ChallengeModule } from 'mppx'
+import type { Transport as ClientTransport } from 'mppx/client'
+
+type Challenge = ChallengeModule.Challenge
+type SetCredentialOptions = ClientTransport.setCredential.Options
+// ---cut---
 type Transport<request, response> = {
   /** Extracts every Challenge from a payment-required response. */
   getChallenges: (response: response, request?: request) => Challenge[] | Promise<Challenge[]>

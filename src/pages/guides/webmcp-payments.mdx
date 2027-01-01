@@ -7,8 +7,41 @@ import { Card, Cards } from 'vocs'
 import { MppxCreateReferenceCard, OneTimePaymentsCard } from '../../components/cards'
 import { MermaidDiagram } from '../../components/MermaidDiagram'
 import { PromptBlock } from '../../components/PromptBlock'
+import BaselineStartsFrom from '../../snippets/baseline/starts-from.mdx'
 
 # Add payments to WebMCP tools [Charge for actions on your website]
+
+<BaselineStartsFrom />
+
+## Add a paid WebMCP endpoint to the baseline
+
+1. **Add a paid `/api/analyze` route.** In `server.ts`, charge `0.01` OUSD for the endpoint the WebMCP tool will call. Validate `topic` before payment:
+
+   ```ts [server.ts]
+   app.get('/free', (c) => c.json({ data: 'free content' }))
+
+   app.get( // [!code ++]
+     '/api/analyze', // [!code ++]
+     async (c, next) => { // [!code ++]
+       if (!c.req.query('topic')?.trim()) return c.json({ error: 'topic is required' }, 400) // [!code ++]
+       await next() // [!code ++]
+     }, // [!code ++]
+     mppx.charge({ amount: '0.01', description: 'Topic analysis' }), // [!code ++]
+     (c) => c.json({ summary: `Analysis for ${c.req.query('topic')}`, topic: c.req.query('topic') }), // [!code ++]
+   ) // [!code ++]
+   ```
+
+2. **Verify.** Restart the server, then call the route with the baseline client. `mppx.fetch` is the same call the WebMCP tool makes in the browser. Without a topic the route returns `400` before any payment:
+
+   ```bash [test.sh]
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts 'http://localhost:3000/api/analyze?topic=payments'
+   # 200 {"summary":"Analysis for payments","topic":"payments"}
+
+   MPP_PRIVATE_KEY=0x… npx tsx client.ts http://localhost:3000/api/analyze
+   # 400 {"error":"topic is required"}
+   ```
+
+The rest of this page explains how to register this endpoint as a WebMCP tool in the browser.
 
 [WebMCP](https://webmachinelearning.github.io/webmcp/) lets a website expose actions to an agent through JavaScript. `mppx` lets those actions call paid HTTP endpoints. The agent discovers the tool from the open page, and the page uses the visitor's connected wallet to complete the MPP payment.
 
@@ -81,7 +114,7 @@ $ bun add accounts hono mppx viem
 
 Create a server-side `Mppx` instance and add a one-time charge to the endpoint. Replace `recipient` with the address that receives payments.
 
-```ts [server.ts]
+```ts twoslash [server.ts]
 import { Hono } from 'hono'
 import { Mppx, tempo } from 'mppx/hono'
 
@@ -132,7 +165,7 @@ The validation middleware rejects missing input before payment. The paid handler
 
 Use the site's existing wallet when it already has one. Otherwise, connect with the Tempo Accounts SDK and pass the signable account to `mppx`.
 
-```ts [client/payments.ts]
+```ts twoslash [client/payments.ts]
 import { Provider } from 'accounts'
 import { Mppx, tempo } from 'mppx/client'
 
@@ -157,7 +190,7 @@ export const mppx = Mppx.create({
 
 WebMCP is still a draft browser API, so add the small type declaration your tool uses.
 
-```ts [client/webmcp.d.ts]
+```ts twoslash [client/webmcp.d.ts]
 type WebMcpTool = {
   annotations?: {
     readOnlyHint?: boolean
@@ -184,7 +217,49 @@ interface Document {
 
 Feature-detect WebMCP so the website continues to work in browsers that do not support it. Describe the price in the tool metadata and leave `readOnlyHint` unset because calling the tool creates a payment.
 
-```ts [client/webmcp.ts]
+```ts twoslash [client/webmcp.ts]
+// @filename: client/payments.ts
+import { Provider } from 'accounts'
+import { Mppx, tempo } from 'mppx/client'
+
+export const provider = Provider.create({ mpp: false })
+
+await provider.request({ method: 'wallet_connect' })
+
+export const mppx = Mppx.create({
+  methods: [
+    tempo({
+      account: provider.getAccount({ signable: true }),
+      getClient: provider.getClient,
+    }),
+  ],
+  polyfill: false,
+})
+
+// @filename: client/webmcp.d.ts
+type WebMcpTool = {
+  annotations?: {
+    readOnlyHint?: boolean
+    untrustedContentHint?: boolean
+  }
+  description: string
+  execute(input: Record<string, unknown>): Promise<unknown>
+  inputSchema: Record<string, unknown>
+  name: string
+  title?: string
+}
+
+interface Document {
+  modelContext?: {
+    registerTool(
+      tool: WebMcpTool,
+      options?: { signal?: AbortSignal },
+    ): Promise<void>
+  }
+}
+
+// @filename: client/webmcp.ts
+// ---cut---
 import { mppx } from './payments.js'
 
 if (typeof document.modelContext?.registerTool === 'function') {
