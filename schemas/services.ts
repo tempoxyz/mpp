@@ -1563,6 +1563,81 @@ export const services: ServiceDef[] = [
     ],
   },
 
+  // ── messagebox.live ────────────────────────────────────────────────────
+  {
+    id: "messagebox",
+    name: "messagebox.live",
+    owners: [{ id: 253993927, login: "RWA-ID" }],
+    url: "https://messagebox.live",
+    serviceUrl: "https://messagebox.live",
+    description:
+      "Receive-only email inboxes for AI agents: an address like mybot@messagebox.live for sign-up confirmations, one-time codes and receipts, read over HTTP or MCP. Paid once a year from the agent's wallet, no account or API key; the paying wallet owns the plan and addresses are never reassigned.",
+    categories: ["ai", "social"],
+    integration: "first-party",
+    tags: ["email", "inbox", "agent-inbox", "receive-only", "otp", "mcp"],
+    status: "active",
+    docs: {
+      homepage: "https://messagebox.live/api",
+      apiReference: "https://messagebox.live/openapi.json",
+    },
+    provider: { name: "messagebox.live", url: "https://messagebox.live" },
+    realm: "messagebox.live",
+    intent: "charge",
+    payments: [
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+    ],
+    endpoints: [
+      {
+        healthCheck: { body: {} },
+        route: "POST /api/buy/inbox",
+        desc: 'Inbox plan: 1 address for one year (body {"address": "mybot"})',
+        amount: "5000000",
+        unitType: "request",
+        docs: "https://messagebox.live/api",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /api/buy/builder",
+        desc: "Builder plan: 10 inboxes for one year",
+        amount: "29000000",
+        unitType: "request",
+        docs: "https://messagebox.live/api",
+      },
+      {
+        healthCheck: { body: {} },
+        route: "POST /api/buy/fleet",
+        desc: "Fleet plan: 150 inboxes for one year",
+        amount: "249000000",
+        unitType: "request",
+        docs: "https://messagebox.live/api",
+      },
+      {
+        healthCheck: false,
+        route: "POST /api/plans/:id/renew",
+        desc: "Renew a plan for one more year at its price",
+        dynamic: true,
+        amountHint: "$5, $29 or $249, the plan's price",
+        docs: "https://messagebox.live/api",
+      },
+      {
+        healthCheck: { path: "/api/check?address=mybot" },
+        route: "GET /api/check",
+        desc: "Is an address free?",
+        docs: "https://messagebox.live/api",
+      },
+      {
+        route: "GET /api/inboxes/:address/messages",
+        desc: "List an inbox's messages (Bearer token from the purchase)",
+        docs: "https://messagebox.live/api",
+      },
+      {
+        route: "GET /api/inboxes/:address/messages/:id",
+        desc: "Read one message (Bearer token)",
+        docs: "https://messagebox.live/api",
+      },
+    ],
+  },
+
   // ── Allium ──────────────────────────────────────────────────────────────
   {
     id: "allium",
