@@ -1048,7 +1048,7 @@ export const services: ServiceDef[] = [
     url: "https://livecheck.fly.dev",
     serviceUrl: "https://livecheck.fly.dev",
     description:
-      "Verify live status: is this job posting still open (Greenhouse, Lever, Ashby, Workday)? Is this product still available or sold out (Shopify, eBay)? Returns live (open or in stock), closed, or unknown, with evidence from the listing page.",
+      "Verify live status: is this job posting still open? Best for Greenhouse, Lever, Ashby and BambooHR. Workday: some employers. Workable, LinkedIn and Oracle Cloud return unknown (free). Is this product still available or sold out (Shopify, eBay)? Returns live (open or in stock), closed, or unknown, with evidence from the listing page.",
 
     categories: ["data", "web"],
     integration: "first-party",
@@ -1079,7 +1079,7 @@ export const services: ServiceDef[] = [
       },
       {
         route: "POST /v1/verify/job",
-        desc: "Is this job posting still open (Greenhouse, Lever, Ashby, Workday)? Returns live/closed/unknown + evidence",
+        desc: "Is this job posting still open? Best for Greenhouse, Lever, Ashby and BambooHR. Workday: some employers. Workable, LinkedIn and Oracle Cloud return unknown (free). $0.01 per live or closed answer.",
         amount: "10000",
       },
       {
