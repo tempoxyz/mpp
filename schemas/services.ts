@@ -11611,7 +11611,7 @@ export const services: ServiceDef[] = [
         docs: "https://docs.quidli.xyz/guides/handle-resolution/",
       },
       {
-        healthCheck: { path: "/scores/u/luso" },
+        healthCheck: { path: "/scores/u/justin" },
         route: "GET /scores/u/:username",
         desc: "Fetch social reputation signals for a Quidli Connect username",
         amount: "5000",
@@ -11640,7 +11640,7 @@ export const services: ServiceDef[] = [
       {
         healthCheck: {
           body: {
-            from: { type: "username", id: "luso" },
+            from: { type: "username", id: "justin" },
             targets: [{ type: "farcaster", id: "8004" }],
           },
         },
