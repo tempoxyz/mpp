@@ -11563,6 +11563,103 @@ export const services: ServiceDef[] = [
       },
     ],
   },
+  // Quidli Connect: social identity resolution, social reputation, and EAS trust graph APIs.
+  {
+    id: "quidli-connect",
+    name: "Quidli Connect",
+    owners: [{ id: 46169522, login: "justinquidli" }],
+    url: "https://connect.quidli.xyz",
+    serviceUrl: "https://api.connect.quid.li",
+    description:
+      "Resolve social handles and onchain names to EVM and Solana payout wallets, fetch cross-platform social reputation signals, and query the onchain EAS trust graph.",
+    categories: ["social", "data"],
+    integration: "first-party",
+    tags: [
+      "identity",
+      "wallets",
+      "reputation",
+      "trust",
+      "social",
+      "farcaster",
+      "github",
+      "bluesky",
+      "ens",
+    ],
+    status: "active",
+    docs: {
+      homepage: "https://docs.quidli.xyz",
+      llmsTxt: "https://docs.quidli.xyz/llms.txt",
+      apiReference: "https://api.connect.quid.li/openapi.json",
+    },
+    provider: { name: "Quidli", url: "https://quidli.xyz" },
+    realm: "api.connect.quid.li",
+    intent: "charge",
+    payments: [
+      { method: "tempo", currency: ousd(4217).address, decimals: 6 },
+      TEMPO_PAYMENT,
+    ],
+    endpoints: [
+      {
+        healthCheck: {
+          body: { recipients: [{ type: "farcaster", id: "8004" }] },
+        },
+        route: "POST /lookup",
+        desc: "Resolve social handles, emails, phones, and onchain names (.eth, .base.eth, .sns) to EVM and Solana payout wallets",
+        dynamic: true,
+        amountHint: "$0.005 per recipient",
+        unitType: "recipient",
+        docs: "https://docs.quidli.xyz/guides/handle-resolution/",
+      },
+      {
+        healthCheck: { path: "/scores/u/luso" },
+        route: "GET /scores/u/:username",
+        desc: "Fetch social reputation signals for a Quidli Connect username",
+        amount: "5000",
+        unitType: "request",
+        docs: "https://docs.quidli.xyz/guides/reputation-and-trust/",
+      },
+      {
+        healthCheck: { path: "/scores/farcaster/8004" },
+        route: "GET /scores/:platform/:identifier",
+        desc: "Fetch social reputation signals for a linked social account or wallet",
+        amount: "5000",
+        unitType: "request",
+        docs: "https://docs.quidli.xyz/guides/reputation-and-trust/",
+      },
+      {
+        healthCheck: {
+          body: { users: [{ type: "farcaster", id: "8004" }] },
+        },
+        route: "POST /scores",
+        desc: "Batch-fetch social reputation signals across multiple social identities or wallets",
+        dynamic: true,
+        amountHint: "$0.005 per identity",
+        unitType: "identity",
+        docs: "https://docs.quidli.xyz/guides/reputation-and-trust/",
+      },
+      {
+        healthCheck: {
+          body: {
+            from: { type: "username", id: "luso" },
+            targets: [{ type: "farcaster", id: "8004" }],
+          },
+        },
+        route: "POST /trust/check",
+        desc: "Check depth-1 EAS trust attestations between identities",
+        amount: "5000",
+        unitType: "request",
+        docs: "https://docs.quidli.xyz/guides/reputation-and-trust/",
+      },
+      {
+        healthCheck: { path: "/trust/graph/farcaster/8004" },
+        route: "GET /trust/graph/:platform/:identifier",
+        desc: "Inspect outgoing or incoming onchain EAS trust edges for an identity",
+        amount: "5000",
+        unitType: "request",
+        docs: "https://docs.quidli.xyz/guides/reputation-and-trust/",
+      },
+    ],
+  },
 ];
 
 export {
